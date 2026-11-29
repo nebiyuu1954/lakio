@@ -1,28 +1,46 @@
 # Environment
 .env
 .env.*
+!.env.example
 
 # Python
 *.pyc
 *.pyo
+*.pyd
 __pycache__/
 .venv/
 venv/
+.cache/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.import_linter_cache/
 htmlcov/
 .coverage
+.coverage.*
 coverage.xml
+*.egg-info/
+.eggs/
+build/
+dist/
 
-# Django
-db.sqlite3
+# Django / Celery / Local Services
+db.sqlite3*
+staticfiles/
+media/
+celerybeat-schedule*
+dump.rdb
 *.log
+*.pid
 
 # Editors / OS
 .idea/
 .vscode/
+*.swp
+*.swo
 .DS_Store
+Thumbs.db
+Desktop.ini
 
 # Project-local scratch
 verify_docs.py
