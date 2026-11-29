@@ -1,0 +1,40 @@
+- **Status:** proposed
+- **Last reviewed:** 2026-11-27
+- **Owner:** unassigned
+
+# ADR-0006: Celery and Redis Background Job Architecture
+
+- **Status:** Proposed
+- **Date:** 2026-11-27
+
+## Context
+
+Email sending, SES/SNS feedback ingestion, domain verification polling, campaign batching, and workflow delays cannot execute safely inside synchronous HTTP requests. In Plunk ([`backend-architecture.md`](../../research/plunk/backend-architecture.md), [`authorization-and-tenancy.md`](../../research/plunk/workflows/authorization-and-tenancy.md)), BullMQ separates HTTP acceptance from SES delivery and uses durable database status columns paired with repeatable sweep jobs so Redis restarts or dropped timers do not silently drop scheduled messages.
+
+Plunk also revealed risks we must avoid: relying on unguarded Redis cache reads for auth/disabled state (`wrapRedis` failing 500 on outage) and delaying Redis cache invalidation when a project is suspended.
+
+## Decision
+
+Use **Celery + Redis** for asynchronous task execution and **Celery Beat** for periodic sweeps:
+
+- **Explicit tenant task arguments:** Every tenant-scoped Celery task signature carries `(workspace_id, object_id)` explicitly. Inside the task body, re-query the record through `for_workspace(workspace_id)` and verify `workspace.status == ACTIVE` (and `!workspace.is_disabled`) directly against PostgreSQL before performing external SES I/O (never rely on Redis caches for tenant authorization or pause enforcement).
+- **Post-commit enqueueing + crash recovery:** Enqueue Celery tasks inside `transaction.on_commit(...)` hooks so workers never pick up uncommitted database IDs and rolled-back transactions never dispatch ghost emails. Because `on_commit()` alone does not guarantee broker publication if the web process crashes *after* commit and *before* Redis publish, every asynchronous delivery workflow must persist a durable PostgreSQL status row (`PENDING` / `SCHEDULED`) paired with idempotent Celery Beat recovery sweeps (and an optional persisted transactional outbox table if `mail` sending requires zero-lag guaranteed dispatch in Task 4/6).
+- **Durable truth + self-healing sweeps:** Treat PostgreSQL status rows (`Message.status`, `scheduled_for`, `Campaign.status`) as the authoritative source of truth for recovery sweeps if Redis loses volatile queue state or a post-commit publish fails.
+- **Deferred queue & Redis isolation details:** Exact Celery queue names, concurrency, priority routing, DLQ policy, SES timeout reconciliation, and broker vs. cache Redis isolation remain deferred until Task 6 ([`../backend/workers/README.md`](../backend/workers/README.md), [`../infrastructure/README.md`](../infrastructure/README.md)).
+
+## Consequences
+
+- **Positive:** Prevents race conditions on uncommitted transactions, makes Celery workers resilient to stale cache state and Redis restarts, and guarantees tenant isolation across async code paths.
+- **Negative:** Enqueue-after-commit adds slight structural discipline in service layers and tests (`pytest` `django_capture_on_commit_callbacks`).
+- **Neutral:** Shares Redis with Django cache/throttling, so operational configuration must isolate broker persistence/eviction policies cleanly (to be finalized in infrastructure docs).
+
+## Alternatives Considered
+
+- **Synchronous HTTP SES calls:** Rejected due to API latency, connection timeouts, and inability to respect SES per-second quotas or retry transient failures cleanly.
+- **Redis-cached tenant pause flags inside workers:** Rejected to avoid `60s` enforcement gaps seen in Plunk when suspending abusive senders.
+
+## Links to Affected Docs
+
+- [`../backend/workers/README.md`](../backend/workers/README.md)
+- [`../backend/email-delivery.md`](../backend/email-delivery.md)
+- [`0005-tenancy-model.md`](0005-tenancy-model.md)

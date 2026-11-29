@@ -1,0 +1,26 @@
+- **Status:** accepted
+- **Last reviewed:** 2026-11-29
+- **Owner:** unassigned
+
+# Architecture Decision Records (ADRs)
+
+This directory is the **single source of truth** for cross-cutting architectural decisions.
+
+- **Immutability rule:** The decision body (`Context`, `Decision`, `Consequences`, `Decision Confirmed`) of an accepted ADR is immutable—never rewrite history. Only the top `Status` metadata and an append-only cross-reference banner pointing to a superseding or extending ADR may be added when a newer ADR changes or narrows a decision.
+- **Requirement:** Any change affecting app boundaries, authentication, tenancy, persistence, queues, or public API conventions requires an ADR here before implementation.
+
+## Decision Log
+
+| ADR | Title | Status | Date |
+| :--- | :--- | :--- | :--- |
+| [0001](0001-modular-monolith.md) | Three-App Modular Monolith with Single PostgreSQL Schema | `accepted` *(updated by 0008, 0009)* | 2026-11-27 |
+| [0002](0002-dashboard-auth-sessions.md) | Django Session Authentication for Dashboard Users | `accepted` | 2026-11-27 |
+| [0003](0003-api-key-hashing.md) | Hashed, Scoped Multi-Key Architecture (`eg_live_`) | `superseded by 0007` | 2026-11-27 |
+| [0004](0004-api-framework.md) | Django REST Framework for Public and Dashboard APIs | `accepted` | 2026-11-27 |
+| [0005](0005-tenancy-model.md) | Workspace Tenant Boundary & Mandatory QuerySet Scoping | `accepted` *(extended by 0008)* | 2026-11-27 |
+| [0006](0006-background-jobs.md) | Celery and Redis Background Job Architecture | `proposed` | 2026-11-27 |
+| [0007](0007-api-key-lookup-and-sandbox-keys.md) | Direct `key_hash` Lookup, Versioned Pepper Rotation & `eg_test_` Sandbox Keys | `accepted` *(updated by 0010)* | 2026-11-28 |
+| [0008](0008-workspace-ownership-and-lifecycle.md) | Workspace Ownership Role (`OWNER`) & Workspace Lifecycle State Machine | `accepted` *(updated by 0010, extended by 0011)* | 2026-11-28 |
+| [0009](0009-p0-delivery-core-scope.md) | Scope `mail` to P0 Delivery Core (Defer `marketing` & `workflows` Apps to P1/P2) | `accepted` | 2026-11-28 |
+| [0010](0010-lakio-naming-and-key-prefixes.md) | Lakio Brand Naming & `lk_live_` / `lk_test_` API Key Prefixes | `accepted` | 2026-11-29 |
+| [0011](0011-suspended-workspace-recovery-and-archiving.md) | Suspended Workspace Recovery Writes, Workspace Archiving (`ARCHIVED`), & Member-Removal Key Handling | `accepted` | 2026-11-29 |
