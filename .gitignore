@@ -1,0 +1,28 @@
+# Environment
+.env
+.env.*
+
+# Python
+*.pyc
+*.pyo
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Django
+db.sqlite3
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Project-local scratch
+verify_docs.py
