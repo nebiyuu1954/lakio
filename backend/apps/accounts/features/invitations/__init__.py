@@ -1,0 +1,1 @@
+"""Workspace invitations feature slice."""

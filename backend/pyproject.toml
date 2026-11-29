@@ -1,0 +1,115 @@
+[project]
+name = "lakio-backend"
+version = "0.1.0"
+description = "Lakio backend modular monolith (Django 5.x, DRF, PostgreSQL, Celery)"
+requires-python = ">=3.12"
+dependencies = [
+    "celery[redis]>=5.4,<6.0",
+    "django>=5.2,<6.0",
+    "django-environ>=0.11,<1.0",
+    "django-filter>=24.3",
+    "djangorestframework>=3.15,<4.0",
+    "drf-spectacular>=0.28,<1.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "redis>=5.2,<7.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=5.1",
+    "djangorestframework-stubs>=3.15",
+    "import-linter>=2.1",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+cache-dir = ".cache/ruff"
+exclude = [
+    ".cache",
+    ".venv",
+    "*/migrations/*",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config", "core"]
+
+[tool.mypy]
+python_version = "3.13"
+cache_dir = ".cache/mypy"
+plugins = [
+    "mypy_django_plugin.main",
+    "mypy_drf_plugin.main",
+]
+strict = true
+warn_unused_configs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = [
+    "apps.*.migrations.*",
+    "celery.*",
+    "environ.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "apps.*.migrations.*",
+]
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.local"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+testpaths = ["tests", "apps"]
+python_files = ["test_*.py", "*_test.py"]
+cache_dir = ".cache/pytest"
+
+[tool.importlinter]
+root_packages = ["apps", "core", "config"]
+
+[[tool.importlinter.contracts]]
+name = "Domain apps may only communicate via facade.py"
+type = "independence"
+modules = [
+    "apps.accounts",
+    "apps.mail",
+    "apps.billing",
+]
+ignore_imports = [
+    "apps.accounts.** -> apps.mail.facade",
+    "apps.accounts.** -> apps.billing.facade",
+    "apps.mail.** -> apps.accounts.facade",
+    "apps.mail.** -> apps.billing.facade",
+    "apps.billing.** -> apps.accounts.facade",
+    "apps.billing.** -> apps.mail.facade",
+]
+unmatched_ignore_imports_alerting = "none"
+broken_contract_guidance = "Cross-app imports are forbidden except through <app>/facade.py (ADR-0001)."
+
+[[tool.importlinter.contracts]]
+name = "Core must not import domain apps"
+type = "forbidden"
+source_modules = ["core"]
+forbidden_modules = [
+    "apps.accounts",
+    "apps.mail",
+    "apps.billing",
+]
