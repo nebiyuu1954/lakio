@@ -77,6 +77,6 @@ Load **only** the docs needed for your current slice:
 | [`architecture/backend/workers/README.md`](architecture/backend/workers/README.md) | `planned` | unassigned | 2026-11-27 |
 | [`architecture/frontend/README.md`](architecture/frontend/README.md) | `planned` | unassigned | 2026-11-29 |
 | [`architecture/infrastructure/README.md`](architecture/infrastructure/README.md) | `planned` | unassigned | 2026-11-27 |
-| [`development/local-setup.md`](development/local-setup.md) | `planned` | unassigned | 2026-11-27 |
+| [`development/local-setup.md`](development/local-setup.md) | `draft` | unassigned | 2026-11-29 |
 | [`development/testing.md`](development/testing.md) | `planned` | unassigned | 2026-11-27 |
 | [`development/coding-standards.md`](development/coding-standards.md) | `accepted` | unassigned | 2026-11-28 |
