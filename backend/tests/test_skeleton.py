@@ -11,6 +11,7 @@ def test_domain_apps_registered() -> None:
     """All three modular-monolith apps are installed with expected labels."""
     labels = {app_config.label for app_config in apps.get_app_configs()}
     assert {"accounts", "mail", "billing"}.issubset(labels)
+    assert settings.AUTH_USER_MODEL == "accounts.User"
 
 
 def test_admin_url_resolves() -> None:
