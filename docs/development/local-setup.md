@@ -60,7 +60,13 @@ Set-Location backend
 
 ## Verification & Tool Cache Rules
 
-Run all backend checks inside `lakio/backend/` using `backend/.venv/`:
+Run all backend checks in one command from `lakio/backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check.py
+```
+
+Or run individual steps manually:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check

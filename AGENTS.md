@@ -17,6 +17,7 @@ Rules in this file apply to every AI coding agent working in this repository.
 7. **ADR governance:** Any cross-cutting architectural change requires a new Architecture Decision Record under [`docs/architecture/decisions/`](docs/architecture/decisions/README.md), which is the single source of truth for architectural decisions.
 8. **Folder-structure fidelity:** Follow [`docs/architecture/backend/application-structure.md`](docs/architecture/backend/application-structure.md) strictly. Do not create new apps, files, or folders outside that layout without proposing the improvement and getting human confirmation first.
 9. **Local environment & Docker hygiene:** Follow [`docs/development/local-setup.md`](docs/development/local-setup.md) for local tooling (`uv` + `backend/.venv`), unified caches (`backend/.cache/`), and Docker Compose (`postgres` `5432`, `redis` `6379`, `minio` `9010`/`9011`). Never switch project settings/migrations from PostgreSQL to SQLite, never run `docker compose down -v` (which wipes persistent volumes), and never commit `.env`, `.venv/`, or `.cache/`.
+10. **Per-feature documentation:** Every implemented feature or vertical slice must create or update `docs/features/<app>/<feature>/overview.md` (what it does, architectural decisions, and rejected alternatives) and `docs/features/<app>/<feature>/request-response.md` (concrete JSON request/response scenarios, tagging any pending endpoints if the slice is schema-only), and update [`docs/README.md`](docs/README.md).
 
 ## 2. Non-Negotiable Architectural Constraints
 

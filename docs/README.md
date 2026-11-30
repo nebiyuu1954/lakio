@@ -80,3 +80,7 @@ Load **only** the docs needed for your current slice:
 | [`development/local-setup.md`](development/local-setup.md) | `draft` | unassigned | 2026-11-29 |
 | [`development/testing.md`](development/testing.md) | `planned` | unassigned | 2026-11-27 |
 | [`development/coding-standards.md`](development/coding-standards.md) | `accepted` | unassigned | 2026-11-28 |
+| [`features/core/overview.md`](features/core/overview.md) | `accepted` | unassigned | 2026-11-30 |
+| [`features/core/request-response.md`](features/core/request-response.md) | `accepted` | unassigned | 2026-11-30 |
+| [`features/accounts/schema-and-tenancy/overview.md`](features/accounts/schema-and-tenancy/overview.md) | `accepted` | unassigned | 2026-11-30 |
+| [`features/accounts/schema-and-tenancy/request-response.md`](features/accounts/schema-and-tenancy/request-response.md) | `draft` | unassigned | 2026-11-30 |
