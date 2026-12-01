@@ -31,12 +31,12 @@ CHECKS: tuple[tuple[str, list[str]], ...] = (
 def main() -> int:
     """Run all backend verification checks sequentially, stopping on first failure."""
     for label, command in CHECKS:
-        print(f"\n==> {label}")
+        print(f"\n==> {label}", flush=True)
         result = subprocess.run(command, cwd=BACKEND_DIR, check=False)
         if result.returncode != 0:
-            print(f"\nFAILED: {label} (exit code {result.returncode})", file=sys.stderr)
+            print(f"\nFAILED: {label} (exit code {result.returncode})", file=sys.stderr, flush=True)
             return result.returncode
-    print("\nAll backend checks passed!")
+    print("\nAll backend checks passed!", flush=True)
     return 0
 
 
