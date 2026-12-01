@@ -15,3 +15,5 @@ CACHES = {
 }
 
 CELERY_TASK_ALWAYS_EAGER = False
+
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"

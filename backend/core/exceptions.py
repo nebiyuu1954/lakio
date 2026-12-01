@@ -6,7 +6,7 @@ import uuid
 from typing import Any
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
-from django.http import Http404
+from django.http import Http404, HttpRequest, JsonResponse
 from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
@@ -144,3 +144,20 @@ def custom_exception_handler(exc: Exception, context: dict[str, Any]) -> Respons
         "request_id": request_id,
     }
     return response
+
+
+def csrf_failure_view(request: HttpRequest, reason: str = "") -> JsonResponse:
+    """Return canonical JSON 403 when Django CSRF protection rejects a request."""
+    del reason  # Avoid leaking internal CSRF validation details to clients.
+    request_id = getattr(request, "request_id", None)
+    if not isinstance(request_id, str) or not request_id:
+        request_id = get_current_request_id() or str(uuid.uuid4())
+    return JsonResponse(
+        {
+            "code": "CSRF_FAILED",
+            "message": "CSRF verification failed.",
+            "details": {},
+            "request_id": request_id,
+        },
+        status=status.HTTP_403_FORBIDDEN,
+    )

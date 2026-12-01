@@ -100,10 +100,21 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
 # Session & CSRF defaults per ADR-0002
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_FAILURE_VIEW = "core.exceptions.csrf_failure_view"
+
+# Auth & onboarding defaults
+EMAIL_VERIFICATION_REQUIRED: bool = env.bool("EMAIL_VERIFICATION_REQUIRED", default=True)
+EMAIL_VERIFICATION_TOKEN_TTL_SECONDS = 3600
+PASSWORD_RESET_TIMEOUT = 3600
+CURRENT_TERMS_VERSION: str | None = env.str("CURRENT_TERMS_VERSION", default="2026-11")
+FRONTEND_URL: str = env.str("FRONTEND_URL", default="http://localhost:3000")
+DEFAULT_FROM_EMAIL: str = env.str("DEFAULT_FROM_EMAIL", default="Lakio <no-reply@lakio.et>")
 
 # DRF & OpenAPI defaults per ADR-0004
 REST_FRAMEWORK: dict[str, Any] = {
@@ -115,6 +126,16 @@ REST_FRAMEWORK: dict[str, Any] = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
+    "DEFAULT_THROTTLE_RATES": {
+        "auth_login_ip": "5/min",
+        "auth_login_email": "5/min",
+        "auth_register": "5/hour",
+        "auth_password_reset_ip": "3/hour",
+        "auth_password_reset_email": "3/hour",
+        "auth_password_reset_confirm": "5/hour",
+        "auth_verify_resend_ip": "3/hour",
+        "auth_verify_resend_email": "3/hour",
+    },
 }
 
 SPECTACULAR_SETTINGS: dict[str, Any] = {
