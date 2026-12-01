@@ -18,6 +18,7 @@ Rules in this file apply to every AI coding agent working in this repository.
 8. **Folder-structure fidelity:** Follow [`docs/architecture/backend/application-structure.md`](docs/architecture/backend/application-structure.md) strictly. Do not create new apps, files, or folders outside that layout without proposing the improvement and getting human confirmation first.
 9. **Local environment & Docker hygiene:** Follow [`docs/development/local-setup.md`](docs/development/local-setup.md) for local tooling (`uv` + `backend/.venv`), unified caches (`backend/.cache/`), and Docker Compose (`postgres` `5432`, `redis` `6379`, `minio` `9010`/`9011`). Never switch project settings/migrations from PostgreSQL to SQLite, never run `docker compose down -v` (which wipes persistent volumes), and never commit `.env`, `.venv/`, or `.cache/`.
 10. **Per-feature documentation:** Every implemented feature or vertical slice must create or update `docs/features/<app>/<feature>/overview.md` (what it does, architectural decisions, and rejected alternatives) and `docs/features/<app>/<feature>/request-response.md` (concrete JSON request/response scenarios, tagging any pending endpoints if the slice is schema-only), and update [`docs/README.md`](docs/README.md).
+11. **Security review & v1 exit audit:** Review [`docs/development/security-guidelines.md`](docs/development/security-guidelines.md) on every auth, tenancy, mail, webhook, billing, or SMTP slice. When finishing v1 (`P0`), remind the user in plain text to run a full security audit before starting v2 (`P1`).
 
 ## 2. Non-Negotiable Architectural Constraints
 
@@ -39,5 +40,6 @@ Every design spec and implementation slice must uphold these nine rules:
 - Master directory & task-to-doc routing table: [`docs/README.md`](docs/README.md) (check here first to load only the docs relevant to your slice)
 - Decisions index: [`docs/architecture/decisions/README.md`](docs/architecture/decisions/README.md)
 - Coding and review standards: [`docs/development/coding-standards.md`](docs/development/coding-standards.md)
+- Security review checklist & v1 audit gate: [`docs/development/security-guidelines.md`](docs/development/security-guidelines.md)
 - Local development & Docker workflow: [`docs/development/local-setup.md`](docs/development/local-setup.md)
 - Contributor guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)

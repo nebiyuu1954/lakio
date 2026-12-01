@@ -103,6 +103,7 @@ Strict build sequence (`accounts -> mail (with billing/facade.py stub) -> billin
 - [ ] **3. `mail` Send Path & Feedback:** `POST /v1/emails` (single + batch), `lk_test_` Sandbox Inbox, `Idempotency-Key`, durable `Message` status machine, Celery + `boto3` SES delivery (calling a thin `billing/facade.py` allow-all stub until step 4 ships), SNS/SQS bounce/complaint suppression, custom domains (DKIM/SPF/DMARC/`MAIL FROM`), and signed outbound webhooks.
 - [ ] **4. `billing` Money & Quota:** ETB wallet, manual CBE/Telebirr receipt upload + Admin approval, VAT fields, and real `reserve_quota()` / `commit_usage()` / `release_quota()` replacing the step-3 facade stub.
 - [ ] **5. SMTP Sidecar & Ops/Abuse:** Separate SMTP relay authenticating via API keys, workspace pause/KYC guardrails, Sentry, rate limits -> **Beta with 5–10 Ethiopian developers/offices**.
+- [ ] **6. V1 Exit Security Audit Gate:** Before starting v2 (`P1`), remind the user and run a full security audit on the completed v1 codebase (using `security-audit-skill` against [`docs/development/security-guidelines.md`](docs/development/security-guidelines.md)) and resolve confirmed findings before building `marketing` or Chapa features.
 
 ### Step 5: Phase 4 (P1 Growth) & Phase 5 (P2 Scale) — `[ ]` LATER
 

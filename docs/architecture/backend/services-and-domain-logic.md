@@ -1,24 +1,31 @@
-- **Status:** planned
-- **Last reviewed:** 2026-11-28
+- **Status:** draft
+- **Last reviewed:** 2026-11-30
 - **Owner:** unassigned
-
-> **Placeholder (`[PLACEHOLDER]`):** Service-layer patterns will be codified after we build and review the first two vertical slices so conventions reflect real code rather than abstract guesses.
 
 # Services and Domain Logic Conventions
 
-## Planned Contents
+Conventions established during Slice 1A (`core/`) and Slice 1B (`accounts/features/auth/`) governing business logic, transactions, domain exceptions, and cross-app DTOs.
 
-- **Selectors vs. Services split:** Clear rules for when read queries belong in `features/<feature>/selectors.py` versus state mutations in `features/<feature>/services.py` (per [`application-structure.md`](application-structure.md)).
-- **Database transaction & lock boundaries:** Standard `transaction.atomic()` usage, `select_for_update()` ordering to prevent deadlocks, and `transaction.on_commit()` integration.
-- **Error translation:** Mapping domain exceptions cleanly to DRF error codes and `{code, message, details, request_id}`.
-- **Domain events & audit trail:** Emitting structured `AuditEvent` records and cross-app facade events without leaking ORM objects across `accounts`, `mail`, and `billing`.
+## 1. Service Function Style & Selectors Split
 
-## Open Questions
+- **Module-level typed functions** live in `apps/<app>/features/<feature>/services.py` (mutations, transactions, password/token operations) and `selectors.py` (workspace-scoped read queries).
+- Views and serializers stay thin: serializers validate HTTP payload structure, views handle HTTP-only boundaries (sessions, cookies, `login()`, `logout()`, `update_session_auth_hash()`, HTTP status codes), and services own domain rules.
 
-1. **Service function style:** Should mutations be module-level typed functions (e.g. `services.create_api_key(...)`) or stateless service classes? *(Rationale: Picking one idiomatic Python pattern keeps AI-generated slices and reviews uniform.)*
-2. **Domain exception hierarchy:** Should each app define typed domain exception classes caught by a custom DRF exception handler, rather than raising DRF `APIException` inside business logic? *(Rationale: Keeping HTTP framework exceptions out of `services.py` ensures Celery tasks and CLI commands can reuse services cleanly.)*
-3. **Audit logging guarantee:** Should `AuditEvent` writes sit inside the same database transaction as the mutation they record, or dispatch asynchronously? *(Rationale: Transactional audit writes prevent silent audit gaps on security events while risking rollback coupling on failures.)*
-4. **Facade DTO versioning:** How will frozen dataclass DTOs returned by `<app>/facade.py` handle evolving fields cleanly across `accounts`, `mail`, and `billing`? *(Rationale: Unchecked DTO changes could create friction equivalent to tight coupling.)*
-5. **Phase 1 outbox vs. `transaction.on_commit()`:** At what exact consumer count do we graduate from direct `transaction.on_commit(task.delay)` to a persisted transactional outbox table? *(Rationale: Premature outbox tables add operational weight before multiple consumers exist, while late adoption risks missed side effects.)*
+## 2. Domain Exception Hierarchy (`core/exceptions.py`)
 
-This document will be promoted to `draft` when: the first vertical slice (`accounts` workspace/API key management) is implemented and reviewed.
+- Services and Celery tasks **never** raise DRF `APIException`s directly. Instead, they raise typed subclasses of `core.exceptions.DomainError` (`code`, `message`, `status_code`, `details`).
+- `core.exceptions.custom_exception_handler` translates `DomainError` subclasses cleanly into the canonical `{code, message, details, request_id}` HTTP JSON envelope.
+
+## 3. Transactions & Lock Ordering
+
+- Multi-row mutations and concurrency-sensitive reads (such as `verify_email_token` `select_for_update()` or future ownership transfer and quota reservations) run inside `with transaction.atomic():`.
+- External I/O (sending emails, enqueueing Celery jobs) runs **after** the `transaction.atomic()` block commits (or inside `transaction.on_commit()` hooks once Celery workers handle dispatch per [ADR-0006](../decisions/0006-background-jobs.md)) so rolled-back transactions never trigger side effects.
+
+## 4. Cross-App Facade Boundary (`ADR-0001`)
+
+- Sibling apps (`accounts`, `mail`, `billing`) communicate strictly through `<app>/facade.py` returning `@dataclass(frozen=True)` DTOs or primitive types, verified automatically by `import-linter`.
+
+## Remaining Open Items (To Finalize in Slice 1C–2)
+
+- **Audit logging transaction boundary:** Confirm in Slice 1C whether `AuditEvent` writes always sit inside the same `transaction.atomic()` block as workspace/API-key mutations.
+- **Transactional outbox threshold:** Decide in Task 4/6 whether `mail` sending needs a persisted outbox table alongside `transaction.on_commit()`.

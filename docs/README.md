@@ -26,7 +26,7 @@ Load **only** the docs needed for your current slice:
 
 | Task / App | Required Reading | Update / Promote When Done |
 | :--- | :--- | :--- |
-| **Always (every session)** | [`../PLAN.md`](../PLAN.md), [`../AGENTS.md`](../AGENTS.md), [`development/coding-standards.md`](development/coding-standards.md), [`product/domain-glossary.md`](product/domain-glossary.md) | — |
+| **Always (every session)** | [`../PLAN.md`](../PLAN.md), [`../AGENTS.md`](../AGENTS.md), [`development/coding-standards.md`](development/coding-standards.md), [`development/security-guidelines.md`](development/security-guidelines.md), [`product/domain-glossary.md`](product/domain-glossary.md) | — |
 | **P0 `accounts` (Auth, Workspaces, RBAC, API Keys)** | [`ADR-0001`](architecture/decisions/0001-modular-monolith.md), [`ADR-0002`](architecture/decisions/0002-dashboard-auth-sessions.md), [`ADR-0007`](architecture/decisions/0007-api-key-lookup-and-sandbox-keys.md), [`ADR-0004`](architecture/decisions/0004-api-framework.md), [`ADR-0005`](architecture/decisions/0005-tenancy-model.md), [`ADR-0008`](architecture/decisions/0008-workspace-ownership-and-lifecycle.md), [`ADR-0010`](architecture/decisions/0010-lakio-naming-and-key-prefixes.md), [`ADR-0011`](architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md), [`backend/database-design.md`](architecture/backend/database-design.md), [`backend/authentication.md`](architecture/backend/authentication.md), [`backend/authorization-and-tenancy.md`](architecture/backend/authorization-and-tenancy.md) | Promote `database-design.md`, `authorization-and-tenancy.md`, `api/README.md`, `services-and-domain-logic.md` |
 | **Task 4 / P0 `mail` (Send Pipeline, SES, SNS, Domains)** | [`ADR-0009`](architecture/decisions/0009-p0-delivery-core-scope.md), [`research/plunk/backend-architecture.md`](research/plunk/backend-architecture.md), [`research/plunk/workflows/README.md`](research/plunk/workflows/README.md), [`backend/email-delivery.md`](architecture/backend/email-delivery.md) | Add Plunk email-pipeline snapshot under `research/plunk/workflows/`; promote `email-delivery.md` |
 | **P0 `billing` (ETB Wallet, CBE/Telebirr Receipts, VAT, Quota)** | [`ADR-0001`](architecture/decisions/0001-modular-monolith.md), [`backend/application-structure.md`](architecture/backend/application-structure.md), [`backend/billing.md`](architecture/backend/billing.md) | Promote `billing.md` from `planned` -> `draft` |
@@ -70,7 +70,7 @@ Load **only** the docs needed for your current slice:
 | [`architecture/backend/authentication.md`](architecture/backend/authentication.md) | `accepted` | unassigned | 2026-11-29 |
 | [`architecture/backend/authorization-and-tenancy.md`](architecture/backend/authorization-and-tenancy.md) | `draft` | unassigned | 2026-11-29 |
 | [`architecture/backend/database-design.md`](architecture/backend/database-design.md) | `draft` | unassigned | 2026-11-29 |
-| [`architecture/backend/services-and-domain-logic.md`](architecture/backend/services-and-domain-logic.md) | `planned` | unassigned | 2026-11-28 |
+| [`architecture/backend/services-and-domain-logic.md`](architecture/backend/services-and-domain-logic.md) | `draft` | unassigned | 2026-11-30 |
 | [`architecture/backend/email-delivery.md`](architecture/backend/email-delivery.md) | `planned` | unassigned | 2026-11-29 |
 | [`architecture/backend/billing.md`](architecture/backend/billing.md) | `planned` | unassigned | 2026-11-27 |
 | [`architecture/backend/smtp/README.md`](architecture/backend/smtp/README.md) | `planned` | unassigned | 2026-11-29 |
@@ -80,7 +80,10 @@ Load **only** the docs needed for your current slice:
 | [`development/local-setup.md`](development/local-setup.md) | `draft` | unassigned | 2026-11-29 |
 | [`development/testing.md`](development/testing.md) | `planned` | unassigned | 2026-11-27 |
 | [`development/coding-standards.md`](development/coding-standards.md) | `accepted` | unassigned | 2026-11-28 |
+| [`development/security-guidelines.md`](development/security-guidelines.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/core/overview.md`](features/core/overview.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/core/request-response.md`](features/core/request-response.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/accounts/schema-and-tenancy/overview.md`](features/accounts/schema-and-tenancy/overview.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/accounts/schema-and-tenancy/request-response.md`](features/accounts/schema-and-tenancy/request-response.md) | `draft` | unassigned | 2026-11-30 |
+| [`features/accounts/auth/overview.md`](features/accounts/auth/overview.md) | `accepted` | unassigned | 2026-11-30 |
+| [`features/accounts/auth/request-response.md`](features/accounts/auth/request-response.md) | `accepted` | unassigned | 2026-11-30 |
