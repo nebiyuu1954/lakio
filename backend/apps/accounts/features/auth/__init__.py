@@ -1,1 +1,1 @@
-"""Authentication feature slice."""
+"""Authentication feature."""

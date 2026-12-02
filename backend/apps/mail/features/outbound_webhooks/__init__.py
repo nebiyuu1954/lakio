@@ -1,1 +1,1 @@
-"""Signed outbound webhooks feature slice."""
+"""Signed outbound webhooks feature."""

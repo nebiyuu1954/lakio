@@ -4,7 +4,7 @@
 
 # Services and Domain Logic Conventions
 
-Conventions established during Slice 1A (`core/`) and Slice 1B (`accounts/features/auth/`) governing business logic, transactions, domain exceptions, and cross-app DTOs.
+Conventions established during Feat 1A (`core/`) and Feat 1B (`accounts/features/auth/`) governing business logic, transactions, domain exceptions, and cross-app DTOs.
 
 ## 1. Service Function Style & Selectors Split
 
@@ -25,7 +25,7 @@ Conventions established during Slice 1A (`core/`) and Slice 1B (`accounts/featur
 
 - Sibling apps (`accounts`, `mail`, `billing`) communicate strictly through `<app>/facade.py` returning `@dataclass(frozen=True)` DTOs or primitive types, verified automatically by `import-linter`.
 
-## Remaining Open Items (To Finalize in Slice 1C–2)
+## Remaining Open Items (To Finalize in Feat 1C–2)
 
-- **Audit logging transaction boundary:** Confirm in Slice 1C whether `AuditEvent` writes always sit inside the same `transaction.atomic()` block as workspace/API-key mutations.
+- **Audit logging transaction boundary:** Confirm in Feat 1C whether `AuditEvent` writes always sit inside the same `transaction.atomic()` block as workspace/API-key mutations.
 - **Transactional outbox threshold:** Decide in Task 4/6 whether `mail` sending needs a persisted outbox table alongside `transaction.on_commit()`.

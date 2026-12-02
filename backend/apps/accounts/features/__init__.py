@@ -1,1 +1,1 @@
-"""Vertical feature slices for the accounts app."""
+"""Vertical feats for the accounts app."""

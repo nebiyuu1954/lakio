@@ -6,7 +6,7 @@
 
 **Lakio** (*"Email delivery, made simple."*) is a **Django 5.x + Django REST Framework (DRF) modular monolith** backed by a single PostgreSQL schema, Redis + Celery background workers, Amazon SES, S3/MinIO, and local Ethiopian payment rails (v1 manual CBE/Telebirr receipt approval, Chapa later).
 
-> **Design phase note:** We are currently completing foundation design before Slice 1 implementation. No Django application code has been written yet. Pipelines not yet deep-dived (email delivery, workers, SMTP, frontend, deployment topology) are tracked as [`planned`](backend/email-delivery.md) placeholders.
+> **Design phase note:** We are currently completing foundation design before Feat 1 implementation. No Django application code has been written yet. Pipelines not yet deep-dived (email delivery, workers, SMTP, frontend, deployment topology) are tracked as [`planned`](backend/email-delivery.md) placeholders.
 
 ## Context Map
 

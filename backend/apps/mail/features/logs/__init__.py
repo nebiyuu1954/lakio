@@ -1,1 +1,1 @@
-"""Delivery and API request logs feature slice."""
+"""Delivery and API request logs feature."""

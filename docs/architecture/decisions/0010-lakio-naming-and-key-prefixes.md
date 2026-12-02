@@ -28,7 +28,7 @@ Standardize project naming and API token prefixes across all code, packages, and
 ## Consequences
 
 - **Positive:** Aligns token prefixes (`lk_live_` / `lk_test_`), repository naming, and future SDK packages with the final **Lakio** brand before any code or migrations are created.
-- **Negative:** None prior to Slice 1 implementation.
+- **Negative:** None prior to Feat 1 implementation.
 
 ## Links to Affected Docs
 

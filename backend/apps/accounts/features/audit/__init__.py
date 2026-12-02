@@ -1,1 +1,1 @@
-"""Audit events feature slice."""
+"""Audit events feature."""

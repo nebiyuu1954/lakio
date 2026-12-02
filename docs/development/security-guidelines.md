@@ -6,7 +6,7 @@
 
 Distilled from `security-audit-skill` and verified lessons from [`docs/research/plunk/`](../research/plunk/README.md), tailored to **Lakio**'s Django 5.x, DRF, PostgreSQL, Redis, Celery, MinIO, AWS SES/SNS, and SMTP architecture.
 
-Use this document **during every vertical slice** (design, implementation, and self-review) and as the baseline checklist before closing **v1 (`P0`)**.
+Use this document **during every vertical feat** (design, implementation, and self-review) and as the baseline checklist before closing **v1 (`P0`)**.
 
 ---
 

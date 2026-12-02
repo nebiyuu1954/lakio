@@ -40,6 +40,6 @@ Do not emit raw unhandled stack traces or ad-hoc per-view error shapes.
 
 ## Commits, ADRs & Documentation Updates
 
-- **Commit format:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`). One cohesive slice per PR/commit series.
+- **Commit format:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`). One cohesive feat per PR/commit series.
 - **ADR requirement:** Cross-cutting decisions (app boundaries, auth, tenancy, API style, queues, billing/provider integrations) require an ADR under [`../architecture/decisions/`](../architecture/decisions/README.md) before code merges.
 - **Keep docs synchronized:** Whenever an accepted ADR or domain rule changes, update the affected architecture doc, `docs/product/domain-glossary.md`, and the status table in [`../README.md`](../README.md) in the same change set.

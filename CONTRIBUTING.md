@@ -6,8 +6,8 @@
 
 ## Branching & Commits
 
-- **Branch naming:** `feat/<slice>`, `fix/<slice>`, `docs/<topic>`, `chore/<topic>`, `refactor/<slice>`.
-- **Commit style:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`). Keep commits focused on one slice or document update.
+- **Branch naming:** `feat/<feat>`, `fix/<feat>`, `docs/<topic>`, `chore/<topic>`, `refactor/<feat>`.
+- **Commit style:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`). Keep commits focused on one feat or document update.
 
 ## Where Decisions Live
 

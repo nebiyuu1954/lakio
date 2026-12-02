@@ -1,1 +1,1 @@
-"""Vertical feature slices for the billing app."""
+"""Vertical feats for the billing app."""

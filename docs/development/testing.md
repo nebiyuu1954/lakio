@@ -2,7 +2,7 @@
 - **Last reviewed:** 2026-11-27
 - **Owner:** unassigned
 
-> **Placeholder (`[PLACEHOLDER]`):** Testing conventions and harnesses are planned outlines pending Django project scaffolding and the first `accounts` vertical slice.
+> **Placeholder (`[PLACEHOLDER]`):** Testing conventions and harnesses are planned outlines pending Django project scaffolding and the first `accounts` vertical feat.
 
 # Testing Strategy & Conventions
 

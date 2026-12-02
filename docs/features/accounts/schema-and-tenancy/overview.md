@@ -2,9 +2,9 @@
 - **Last reviewed:** 2026-11-30
 - **Owner:** unassigned
 
-# `accounts` Schema & Multi-Tenancy Foundation (Slice 1A)
+# `accounts` Schema & Multi-Tenancy Foundation (Feat 1A)
 
-This slice implements the six PostgreSQL tables and database-level invariants backing authentication, workspaces, role-based access control (RBAC), team invitations, scoped API keys, and immutable audit logs inside [apps/accounts/models/](../../../backend/apps/accounts/models/__init__.py).
+This feat implements the six PostgreSQL tables and database-level invariants backing authentication, workspaces, role-based access control (RBAC), team invitations, scoped API keys, and immutable audit logs inside [apps/accounts/models/](../../../backend/apps/accounts/models/__init__.py).
 
 ## What Each Model Does
 

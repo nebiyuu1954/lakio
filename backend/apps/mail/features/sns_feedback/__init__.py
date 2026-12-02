@@ -1,1 +1,1 @@
-"""SES/SNS bounce and complaint feedback feature slice."""
+"""SES/SNS bounce and complaint feedback feature."""

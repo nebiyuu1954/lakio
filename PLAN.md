@@ -11,7 +11,7 @@
 Build **Lakio** (`lakio`)—a reliable, multi-tenant **Amazon SES email infrastructure platform** for Ethiopia and regional developers (priced in ETB with local payment workflows)—while deeply learning **Django, PostgreSQL, Celery, and backend architecture** as a solo/small-team engineer.
 
 - **Architecture:** 3-app P0 Django modular monolith (`accounts`, `billing`, and `mail` as pure Delivery Core) on one PostgreSQL schema ([ADR-0001](docs/architecture/decisions/0001-modular-monolith.md), [ADR-0009](docs/architecture/decisions/0009-p0-delivery-core-scope.md)), reserving `marketing` and `workflows` for P1/P2; **Option C** hybrid feature-sliced layout inside each app ([`application-structure.md`](docs/architecture/backend/application-structure.md)).
-- **Core rule:** Understand every decision before writing code; build one vertical slice at a time with tests.
+- **Core rule:** Understand every decision before writing code; build one vertical feat at a time with tests.
 
 ---
 
@@ -24,7 +24,7 @@ Build **Lakio** (`lakio`)—a reliable, multi-tenant **Amazon SES email infrastr
 - [x] Audited Resend, Twilio SendGrid, Postmark, Mailgun, Mailtrap, Brevo, and Plunk to finalize our v1/v2/v3 feature roadmap, roles (`OWNER`, `ADMIN`, `DEVELOPER`, `ACCOUNTANT`, `VIEWER` in v1; `MARKETER` in v2), and P0 target upgrades (`lk_test_` Sandbox Inbox, `Workspace.status` lifecycle, `stream` separation, custom `MAIL FROM` + DNS drift alerts, manual suppression override, and `WorkspaceInvitation`).
 - [x] Locked foundational stack, naming, and security decisions ([ADR-0001](docs/architecture/decisions/0001-modular-monolith.md) through [ADR-0010](docs/architecture/decisions/0010-lakio-naming-and-key-prefixes.md), with [ADR-0003](docs/architecture/decisions/0003-api-key-hashing.md) superseded by [ADR-0007](docs/architecture/decisions/0007-api-key-lookup-and-sandbox-keys.md)), Option C folder layout ([`application-structure.md`](docs/architecture/backend/application-structure.md)), and P0 `accounts` design ([`database-design.md`](docs/architecture/backend/database-design.md), [`authentication.md`](docs/architecture/backend/authentication.md), [`authorization-and-tenancy.md`](docs/architecture/backend/authorization-and-tenancy.md)).
 - [x] Created [`docs/README.md`](docs/README.md) with a **Task-to-Doc Routing Table** and [`billing.md`](docs/architecture/backend/billing.md) placeholder for the v1 manual CBE/Telebirr receipt flow.
-- [x] Completed full documentation consistency & architecture review (all `accounts` Slice-1 specs ready under **Lakio** branding).
+- [x] Completed full documentation consistency & architecture review (all `accounts` Feat-1 specs ready under **Lakio** branding).
 
 ---
 
@@ -93,11 +93,11 @@ Walked through all 4 doc batches in plain English and aligned every `accounts` s
 - [ ] **Task 4 (Plunk Send Pipeline & Feedback):** Inspect Plunk's email send path, MIME builder, retries, and SNS bounce/complaint handling -> promote [`email-delivery.md`](docs/architecture/backend/email-delivery.md) and design `mail` P0 tables.
 - [ ] **P0 Billing Design:** Design `billing` P0 tables and flows in [`billing.md`](docs/architecture/backend/billing.md) (ETB prepaid wallet, manual CBE/Telebirr receipt screenshot upload to S3/MinIO + Admin approval, VAT invoice fields, quota reserve/commit/release).
 - [ ] **Task 6 (Workers, Queues & SMTP):** Finalize Celery queue topology, sweeps, and SMTP sidecar auth boundary -> accept [ADR-0006](docs/architecture/decisions/0006-background-jobs.md) and promote [`workers/README.md`](docs/architecture/backend/workers/README.md), [`smtp/README.md`](docs/architecture/backend/smtp/README.md), and [`infrastructure/README.md`](docs/architecture/infrastructure/README.md).
-- [ ] **API & Service Conventions:** Finalize [`api/README.md`](docs/architecture/backend/api/README.md) and [`services-and-domain-logic.md`](docs/architecture/backend/services-and-domain-logic.md) alongside the first vertical slice.
+- [ ] **API & Service Conventions:** Finalize [`api/README.md`](docs/architecture/backend/api/README.md) and [`services-and-domain-logic.md`](docs/architecture/backend/services-and-domain-logic.md) alongside the first vertical feat.
 
 ### Step 4: Phase 3 — Build P0 (Sellable Developer MVP) — `[ ]`
 
-Strict build sequence (`accounts -> mail (with billing/facade.py stub) -> billing -> smtp -> ops`), one vertical slice per week (`model -> service -> endpoint -> tests -> explain-back`):
+Strict build sequence (`accounts -> mail (with billing/facade.py stub) -> billing -> smtp -> ops`), one vertical feat per week (`model -> service -> endpoint -> tests -> explain-back`):
 - [ ] **1. Skeleton & CI:** Django 5.x project (`accounts`, `mail`, `billing`), Docker Compose (Postgres, Redis, MinIO), `ruff`, `mypy`, `import-linter`, `pytest`, OpenAPI check; promote [`local-setup.md`](docs/development/local-setup.md) and [`testing.md`](docs/development/testing.md).
 - [ ] **2. `accounts` Foundation:** Custom `User` (`email` login), session auth + DRF CSRF bootstrap, `Workspace` (`SANDBOX`/`PENDING_REVIEW`/`ACTIVE`/`SUSPENDED`), `WorkspaceMembership` (`OWNER`, `ADMIN`, `DEVELOPER`, `ACCOUNTANT`, `VIEWER`), `WorkspaceInvitation`, hashed `ApiKey` (`lk_live_`/`lk_test_`, `pepper_version`), `AuditEvent`, DRF error envelope, and cross-tenant isolation tests.
 - [ ] **3. `mail` Send Path & Feedback:** `POST /v1/emails` (single + batch), `lk_test_` Sandbox Inbox, `Idempotency-Key`, durable `Message` status machine, Celery + `boto3` SES delivery (calling a thin `billing/facade.py` allow-all stub until step 4 ships), SNS/SQS bounce/complaint suppression, custom domains (DKIM/SPF/DMARC/`MAIL FROM`), and signed outbound webhooks.

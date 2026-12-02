@@ -1,1 +1,1 @@
-"""Per-tenant suppressions feature slice."""
+"""Per-tenant suppressions feature."""

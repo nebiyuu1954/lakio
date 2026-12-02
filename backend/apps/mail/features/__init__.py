@@ -1,1 +1,1 @@
-"""Vertical feature slices for the mail delivery core app."""
+"""Vertical feats for the mail delivery core app."""

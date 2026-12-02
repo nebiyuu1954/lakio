@@ -1,1 +1,1 @@
-"""Transactional and Sandbox Inbox sending feature slice."""
+"""Transactional and Sandbox Inbox sending feature."""

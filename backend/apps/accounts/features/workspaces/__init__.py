@@ -1,1 +1,1 @@
-"""Workspaces feature slice."""
+"""Workspaces feature."""

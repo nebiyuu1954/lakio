@@ -2,13 +2,13 @@
 - **Last reviewed:** 2026-11-30
 - **Owner:** unassigned
 
-> **Scope Note (`[Planned — Endpoints Implemented in Slices 1B–1D]`):** Slice 1A implements the PostgreSQL models, constraints, `WorkspaceScopedMixin`, `RequestIDMiddleware`, and DRF error envelope. The HTTP routes below are target JSON contracts for **Slices 1B–1D** (and `mail` in Slice 2) exercising these Slice 1A models.
+> **Scope Note (`[Planned — Endpoints Implemented in Feats 1B–1D]`):** Feat 1A implements the PostgreSQL models, constraints, `WorkspaceScopedMixin`, `RequestIDMiddleware`, and DRF error envelope. The HTTP routes below are target JSON contracts for **Feats 1B–1D** (and `mail` in Feat 2) exercising these Feat 1A models.
 
 # `accounts` Schema & Tenancy — Target JSON Scenarios
 
 ---
 
-## 1. User Registration & Case-Insensitive Email (`Slice 1B`)
+## 1. User Registration & Case-Insensitive Email (`Feat 1B`)
 
 **Request:**
 ```http
@@ -48,7 +48,7 @@ X-CSRFToken: <csrf-token>
 
 ---
 
-## 2. Create Workspace (`SANDBOX` Default + Single `OWNER`) (`Slice 1C`)
+## 2. Create Workspace (`SANDBOX` Default + Single `OWNER`) (`Feat 1C`)
 
 **Request:**
 ```http
@@ -77,7 +77,7 @@ X-CSRFToken: <csrf-token>
 
 ---
 
-## 3. Team Invitation & Duplicate Open-Invite Guard (`Slice 1C`)
+## 3. Team Invitation & Duplicate Open-Invite Guard (`Feat 1C`)
 
 **Request:**
 ```http
@@ -118,7 +118,7 @@ X-CSRFToken: <csrf-token>
 
 ---
 
-## 4. Scoped API Keys (`lk_test_` / `lk_live_`) One-Time Reveal vs. List (`Slice 1D`)
+## 4. Scoped API Keys (`lk_test_` / `lk_live_`) One-Time Reveal vs. List (`Feat 1D`)
 
 **Create Sandbox Key Request:**
 ```http
@@ -166,7 +166,7 @@ X-CSRFToken: <csrf-token>
 
 ---
 
-## 5. `SUSPENDED` Workspace Write Block vs. Recovery Allowlist (`ADR-0011`, `Slice 1C–1D`)
+## 5. `SUSPENDED` Workspace Write Block vs. Recovery Allowlist (`ADR-0011`, `Feat 1C–1D`)
 
 **Blocked write while `Workspace.status == "SUSPENDED"` (`403`):**
 ```json

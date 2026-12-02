@@ -26,4 +26,4 @@
 5. **Rate-limit headers:** Which standard headers (`RateLimit-Limit`, `RateLimit-Remaining`, `Retry-After`) must custom DRF throttles emit, and when are throttles enabled in local/CI environments? *(Rationale: SDK retry behavior relies on deterministic header names across environments.)*
 6. **`ApiRequest` log scope & retention:** Which routes are logged to `ApiRequest` vs. skipped, should logging run asynchronously/post-response, and is a 30-day retention window sufficient? *(Rationale: Logging every `/users/@me` or `/health` call floods PostgreSQL without helping developers debug `/v1/*` sends.)*
 
-This document will be promoted to `draft` when: the first vertical slice (`accounts` workspace & API key endpoints) API contract is designed.
+This document will be promoted to `draft` when: the first vertical feat (`accounts` workspace & API key endpoints) API contract is designed.

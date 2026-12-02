@@ -22,7 +22,7 @@ This is the single master index for all documentation in this repository.
 
 ## Task-to-Doc Routing Table (Start Here Per Session)
 
-Load **only** the docs needed for your current slice:
+Load **only** the docs needed for your current feat:
 
 | Task / App | Required Reading | Update / Promote When Done |
 | :--- | :--- | :--- |

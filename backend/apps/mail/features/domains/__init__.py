@@ -1,1 +1,1 @@
-"""Sending domains and DNS verification feature slice."""
+"""Sending domains and DNS verification feature."""

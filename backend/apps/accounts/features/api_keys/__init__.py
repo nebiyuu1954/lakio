@@ -1,1 +1,1 @@
-"""API keys feature slice."""
+"""API keys feature."""

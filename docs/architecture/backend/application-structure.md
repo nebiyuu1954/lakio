@@ -27,9 +27,9 @@ project/
 └── docs/                     # Architecture, research, and development docs
 ```
 
-## Inside Each App (Hybrid Core + Feature Slices)
+## Inside Each App (Hybrid Core + Feats)
 
-To prevent Plunk-style 1,000+ line `views.py` and `services.py` monoliths while keeping Django migrations and model discovery native, each app uses **shared Django entrypoints at the app root** and **vertical feature slices under `features/`**:
+To prevent Plunk-style 1,000+ line `views.py` and `services.py` monoliths while keeping Django migrations and model discovery native, each app uses **shared Django entrypoints at the app root** and **vertical feats under `features/`**:
 
 ```text
 backend/apps/<app>/
@@ -40,7 +40,7 @@ backend/apps/<app>/
 ├── permissions.py           # Shared app DRF permission classes
 ├── facade.py                # ONLY public Python interface exposed to sibling apps
 ├── urls.py                  # Composes features/*/urls.py
-├── features/                # Vertical feature slices (views, serializers, services, selectors, tasks as needed)
+├── features/                # Vertical feats (views, serializers, services, selectors, tasks as needed)
 │   └── <feature_name>/
 └── tests/                   # Mirrors features/ plus cross-tenant isolation tests
 ```
