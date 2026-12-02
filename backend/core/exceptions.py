@@ -7,13 +7,22 @@ from typing import Any
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.http import Http404, HttpRequest, JsonResponse
-from rest_framework import exceptions, status
+from rest_framework import exceptions, serializers, status
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 
 from core.middleware import get_current_request_id
 
 logger = logging.getLogger(__name__)
+
+
+class ErrorEnvelopeSerializer(serializers.Serializer[Any]):
+    """Canonical Lakio JSON error payload (`{code, message, details, request_id}`)."""
+
+    code = serializers.CharField(read_only=True)
+    message = serializers.CharField(read_only=True)
+    details = serializers.DictField(read_only=True)
+    request_id = serializers.UUIDField(read_only=True)
 
 
 class DomainError(Exception):
