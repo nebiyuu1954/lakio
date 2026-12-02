@@ -18,6 +18,7 @@ SECRET_KEY: str = env.str(
 )
 
 DEBUG: bool = env.bool("DJANGO_DEBUG", default=False)
+ENABLE_API_DOCS: bool = env.bool("ENABLE_API_DOCS", default=DEBUG)
 
 ALLOWED_HOSTS: list[str] = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 
@@ -112,9 +113,22 @@ CSRF_FAILURE_VIEW = "core.exceptions.csrf_failure_view"
 EMAIL_VERIFICATION_REQUIRED: bool = env.bool("EMAIL_VERIFICATION_REQUIRED", default=True)
 EMAIL_VERIFICATION_TOKEN_TTL_SECONDS = 3600
 PASSWORD_RESET_TIMEOUT = 3600
+INVITATION_TTL_DAYS: int = env.int("INVITATION_TTL_DAYS", default=7)
 CURRENT_TERMS_VERSION: str | None = env.str("CURRENT_TERMS_VERSION", default="2026-11")
 FRONTEND_URL: str = env.str("FRONTEND_URL", default="http://localhost:3000")
 DEFAULT_FROM_EMAIL: str = env.str("DEFAULT_FROM_EMAIL", default="Lakio <no-reply@lakio.et>")
+
+# Versioned HMAC peppers (ADR-0007 — used for invitation tokens & API keys)
+CURRENT_PEPPER_VERSION: int = env.int("CURRENT_PEPPER_VERSION", default=1)
+SERVER_PEPPERS: dict[int, bytes] = {
+    1: env.str("SERVER_PEPPER_V1", default="change-me-to-a-random-64-char-hex-secret").encode(
+        "utf-8"
+    ),
+}
+for _pepper_version in range(2, 10):
+    _pepper_val = env.str(f"SERVER_PEPPER_V{_pepper_version}", default="")
+    if _pepper_val:
+        SERVER_PEPPERS[_pepper_version] = _pepper_val.encode("utf-8")
 
 # DRF & OpenAPI defaults per ADR-0004
 REST_FRAMEWORK: dict[str, Any] = {
@@ -140,9 +154,51 @@ REST_FRAMEWORK: dict[str, Any] = {
 
 SPECTACULAR_SETTINGS: dict[str, Any] = {
     "TITLE": "Lakio API",
-    "DESCRIPTION": "Email delivery, made simple.",
+    "DESCRIPTION": (
+        "Email delivery, made simple.\n\n"
+        "### Authentication & CSRF\n"
+        "- Dashboard routes (`/auth/*`, `/workspaces/*`, `/invitations/*`) use Django "
+        "`sessionid` cookies paired with double-submit CSRF (`X-CSRFToken` header matching "
+        "`csrftoken` cookie).\n"
+        "- In local Swagger UI (`Try it out`), visiting `/api/docs/` sets `csrftoken` and the "
+        "request interceptor automatically injects the live `X-CSRFToken` cookie even after login "
+        "or logout rotates it.\n\n"
+        "### Standard Error Envelope\n"
+        "All `4xx`/`5xx` errors return `{code, message, details, request_id}`."
+    ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "TAGS": [
+        {
+            "name": "Auth",
+            "description": "Human dashboard authentication, sessions & account lifecycle.",
+        },
+        {
+            "name": "Workspaces",
+            "description": "Multi-tenant workspaces, members, roles & ownership.",
+        },
+        {"name": "Invitations", "description": "Hashed single-use email team invitations."},
+        {
+            "name": "Audit",
+            "description": "Immutable workspace security and compliance audit trail.",
+        },
+    ],
+    "SWAGGER_UI_SETTINGS": """{
+        "deepLinking": true,
+        "persistAuthorization": true,
+        "docExpansion": "list",
+        "filter": true,
+        "withCredentials": true,
+        "requestInterceptor": (req) => {
+            if (!["GET", "HEAD", "OPTIONS", undefined].includes(req.method)) {
+                const match = document.cookie.match(/(?:^|;\\s*)csrftoken=([^;]+)/);
+                if (match && !req.headers["X-CSRFToken"] && !req.headers["x-csrftoken"]) {
+                    req.headers["X-CSRFToken"] = decodeURIComponent(match[1]);
+                }
+            }
+            return req;
+        }
+    }""",
 }
 
 # Celery configuration per ADR-0006
