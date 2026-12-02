@@ -66,9 +66,9 @@ Load **only** the docs needed for your current feat:
 | [`architecture/decisions/0010-lakio-naming-and-key-prefixes.md`](architecture/decisions/0010-lakio-naming-and-key-prefixes.md) | `accepted` | unassigned | 2026-11-29 |
 | [`architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md`](architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md) | `accepted` | unassigned | 2026-11-29 |
 | [`architecture/backend/application-structure.md`](architecture/backend/application-structure.md) | `accepted` | unassigned | 2026-11-28 |
-| [`architecture/backend/api/README.md`](architecture/backend/api/README.md) | `planned` | unassigned | 2026-11-27 |
+| [`architecture/backend/api/README.md`](architecture/backend/api/README.md) | `draft` | unassigned | 2026-12-02 |
 | [`architecture/backend/authentication.md`](architecture/backend/authentication.md) | `accepted` | unassigned | 2026-11-29 |
-| [`architecture/backend/authorization-and-tenancy.md`](architecture/backend/authorization-and-tenancy.md) | `draft` | unassigned | 2026-11-29 |
+| [`architecture/backend/authorization-and-tenancy.md`](architecture/backend/authorization-and-tenancy.md) | `accepted` | unassigned | 2026-12-02 |
 | [`architecture/backend/database-design.md`](architecture/backend/database-design.md) | `draft` | unassigned | 2026-11-29 |
 | [`architecture/backend/services-and-domain-logic.md`](architecture/backend/services-and-domain-logic.md) | `draft` | unassigned | 2026-11-30 |
 | [`architecture/backend/email-delivery.md`](architecture/backend/email-delivery.md) | `planned` | unassigned | 2026-11-29 |
@@ -85,5 +85,11 @@ Load **only** the docs needed for your current feat:
 | [`features/core/request-response.md`](features/core/request-response.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/accounts/schema-and-tenancy/overview.md`](features/accounts/schema-and-tenancy/overview.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/accounts/schema-and-tenancy/request-response.md`](features/accounts/schema-and-tenancy/request-response.md) | `draft` | unassigned | 2026-11-30 |
-| [`features/accounts/auth/overview.md`](features/accounts/auth/overview.md) | `accepted` | unassigned | 2026-11-30 |
-| [`features/accounts/auth/request-response.md`](features/accounts/auth/request-response.md) | `accepted` | unassigned | 2026-11-30 |
+| [`features/accounts/auth/overview.md`](features/accounts/auth/overview.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/auth/request-response.md`](features/accounts/auth/request-response.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/workspaces/overview.md`](features/accounts/workspaces/overview.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/workspaces/request-response.md`](features/accounts/workspaces/request-response.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/invitations/overview.md`](features/accounts/invitations/overview.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/invitations/request-response.md`](features/accounts/invitations/request-response.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/audit/overview.md`](features/accounts/audit/overview.md) | `accepted` | unassigned | 2026-12-02 |
+| [`features/accounts/audit/request-response.md`](features/accounts/audit/request-response.md) | `accepted` | unassigned | 2026-12-02 |

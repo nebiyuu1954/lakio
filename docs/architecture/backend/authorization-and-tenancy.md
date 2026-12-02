@@ -1,5 +1,5 @@
-- **Status:** draft
-- **Last reviewed:** 2026-11-29
+- **Status:** accepted
+- **Last reviewed:** 2026-12-02
 - **Owner:** unassigned
 
 # Authorization and Multi-Tenancy Design

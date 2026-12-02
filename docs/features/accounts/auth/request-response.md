@@ -261,3 +261,28 @@ X-CSRFToken: <token>
   "request_id": "23456789-8888-4888-8888-9999aaaabbbb"
 }
 ```
+
+---
+
+## 8. Delete Account (`DELETE /auth/me`)
+
+**Request (authenticated + `X-CSRFToken`):**
+```json
+{
+  "current_password": "StrongPassword123!"
+}
+```
+
+**Response:** `204 No Content` (when the caller does not own any non-`ARCHIVED` workspace).
+
+**Blocked While Owning Non-`ARCHIVED` Workspaces (`409 Conflict`):**
+```json
+{
+  "code": "OWNER_OF_ACTIVE_WORKSPACES",
+  "message": "Transfer ownership or archive your active workspaces before deleting your account.",
+  "details": {
+    "workspace_ids": ["b4c1d2e3-4411-489a-8c22-112233445566"]
+  },
+  "request_id": "34567890-9999-4999-8999-aaaabbbbcccc"
+}
+```

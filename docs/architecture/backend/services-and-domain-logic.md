@@ -16,16 +16,16 @@ Conventions established during Feat 1A (`core/`) and Feat 1B (`accounts/features
 - Services and Celery tasks **never** raise DRF `APIException`s directly. Instead, they raise typed subclasses of `core.exceptions.DomainError` (`code`, `message`, `status_code`, `details`).
 - `core.exceptions.custom_exception_handler` translates `DomainError` subclasses cleanly into the canonical `{code, message, details, request_id}` HTTP JSON envelope.
 
-## 3. Transactions & Lock Ordering
+## 3. Transactions, Audit Atomicity & Lock Ordering
 
-- Multi-row mutations and concurrency-sensitive reads (such as `verify_email_token` `select_for_update()` or future ownership transfer and quota reservations) run inside `with transaction.atomic():`.
-- External I/O (sending emails, enqueueing Celery jobs) runs **after** the `transaction.atomic()` block commits (or inside `transaction.on_commit()` hooks once Celery workers handle dispatch per [ADR-0006](../decisions/0006-background-jobs.md)) so rolled-back transactions never trigger side effects.
+- Multi-row mutations and concurrency-sensitive reads (such as `verify_email_token`, `accept_invitation`, or `transfer_workspace_ownership` `select_for_update().order_by("id")`) run inside `with transaction.atomic():`.
+- Security and compliance `AuditEvent` writes (`record_audit_event()`) always sit inside the same `transaction.atomic()` block as the workspace, membership, invitation, or API-key mutation so rolled-back mutations never emit phantom audit logs and committed mutations never lack audit trails.
+- External I/O (sending emails, enqueueing Celery jobs) runs **after** the `transaction.atomic()` block commits (or inside `transaction.on_commit()` hooks) so rolled-back transactions never trigger side effects.
 
 ## 4. Cross-App Facade Boundary (`ADR-0001`)
 
 - Sibling apps (`accounts`, `mail`, `billing`) communicate strictly through `<app>/facade.py` returning `@dataclass(frozen=True)` DTOs or primitive types, verified automatically by `import-linter`.
 
-## Remaining Open Items (To Finalize in Feat 1C–2)
+## Remaining Open Items (To Finalize in Feat 2)
 
-- **Audit logging transaction boundary:** Confirm in Feat 1C whether `AuditEvent` writes always sit inside the same `transaction.atomic()` block as workspace/API-key mutations.
 - **Transactional outbox threshold:** Decide in Task 4/6 whether `mail` sending needs a persisted outbox table alongside `transaction.on_commit()`.
