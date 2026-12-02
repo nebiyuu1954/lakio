@@ -87,3 +87,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer[dict[str, Any]]):
     uid = serializers.CharField()
     token = serializers.CharField()
     new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
+class AccountDeleteSerializer(serializers.Serializer[dict[str, Any]]):
+    """Input serializer for authenticated self-service account deletion."""
+
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False)

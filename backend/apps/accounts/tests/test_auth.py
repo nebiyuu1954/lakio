@@ -11,7 +11,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.features.auth.services import build_verification_token
-from apps.accounts.models import User
+from apps.accounts.models import AuditEvent, User, Workspace, WorkspaceMembership
 
 
 def _csrf_client() -> APIClient:
@@ -433,3 +433,70 @@ def test_auth_throttles_per_ip_and_per_normalized_email() -> None:
     )
     assert throttled_reset.status_code == 429
     assert throttled_reset.json()["code"] == "RATE_LIMIT_EXCEEDED"
+
+
+@pytest.mark.django_db
+def test_delete_account_me_guard_and_audit_preservation() -> None:
+    """DELETE /auth/me blocks active OWNERs with 409 and preserves AuditEvent when allowed."""
+    owner = User.objects.create_user(
+        email="leave@fintech.et",
+        password="StrongPassword123!",
+        email_verified_at=timezone.now(),
+    )
+    ws = Workspace.objects.create(name="Archived Later Org")
+    WorkspaceMembership.objects.create(
+        workspace=ws, user=owner, role=WorkspaceMembership.Role.OWNER
+    )
+    audit = AuditEvent.objects.create(
+        workspace=ws,
+        actor=owner,
+        action="workspace.created",
+        target_type="Workspace",
+        target_id=ws.id,
+    )
+
+    client = _csrf_client()
+    login_resp = _post_with_csrf(
+        client,
+        "/auth/login",
+        {"email": "leave@fintech.et", "password": "StrongPassword123!"},
+    )
+    assert login_resp.status_code == 200
+    csrf_token = client.cookies["csrftoken"].value
+
+    # Wrong current_password -> 400 VALIDATION_ERROR.
+    bad_pw = client.delete(
+        "/auth/me",
+        data={"current_password": "WrongPassword999!"},
+        format="json",
+        headers={"X-CSRFToken": csrf_token},
+    )
+    assert bad_pw.status_code == 400
+    assert bad_pw.json()["code"] == "VALIDATION_ERROR"
+
+    # Active non-ARCHIVED OWNER -> 409 OWNER_OF_ACTIVE_WORKSPACES.
+    blocked = client.delete(
+        "/auth/me",
+        data={"current_password": "StrongPassword123!"},
+        format="json",
+        headers={"X-CSRFToken": csrf_token},
+    )
+    assert blocked.status_code == 409
+    assert blocked.json()["code"] == "OWNER_OF_ACTIVE_WORKSPACES"
+    assert User.objects.filter(pk=owner.id).exists()
+
+    # Once archived (or ownership transferred), DELETE /auth/me succeeds and keeps AuditEvent.
+    ws.status = Workspace.Status.ARCHIVED
+    ws.save(update_fields=["status", "updated_at"])
+
+    deleted = client.delete(
+        "/auth/me",
+        data={"current_password": "StrongPassword123!"},
+        format="json",
+        headers={"X-CSRFToken": csrf_token},
+    )
+    assert deleted.status_code == 204
+    assert not User.objects.filter(pk=owner.id).exists()
+    assert client.get("/auth/me").status_code in (401, 403)
+    audit.refresh_from_db()
+    assert audit.actor is None

@@ -4,7 +4,7 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.features.auth import services
 from apps.accounts.features.auth.serializers import (
+    AccountDeleteSerializer,
     CsrfTokenResponseSerializer,
     LoginSerializer,
     MessageDetailSerializer,
@@ -38,6 +39,7 @@ from apps.accounts.features.auth.throttles import (
     VerifyResendIPRateThrottle,
 )
 from apps.accounts.models import User
+from core.exceptions import ErrorEnvelopeSerializer
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
@@ -50,6 +52,9 @@ class CsrfCookieView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Bootstrap CSRF cookie",
+        description=(
+            "Issues a `csrftoken` cookie (`HttpOnly=False`, `SameSite=Lax`) and returns it."
+        ),
         responses={200: CsrfTokenResponseSerializer},
     )
     def get(self, request: Request) -> Response:
@@ -68,8 +73,26 @@ class RegisterView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Register account",
+        description=(
+            "Normalizes email to lowercase, validates password strength, stamps server-controlled "
+            "`terms_version`, creates an unverified user, and emails a 1-hour verification link."
+        ),
         request=RegisterSerializer,
-        responses={201: RegisterResponseSerializer},
+        responses={
+            201: RegisterResponseSerializer,
+            400: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Validation error (duplicate email or weak password).",
+            ),
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="CSRF verification failed.",
+            ),
+            429: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Registration rate limit exceeded (5/hour per IP).",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = RegisterSerializer(data=request.data)
@@ -97,8 +120,21 @@ class VerifyEmailView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Verify email address",
+        description=(
+            "Validates a single-use HMAC-signed verification token and sets `email_verified_at`."
+        ),
         request=VerifyEmailSerializer,
-        responses={200: VerifyEmailResponseSerializer},
+        responses={
+            200: VerifyEmailResponseSerializer,
+            400: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Invalid, expired, or already-used verification token.",
+            ),
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="CSRF verification failed.",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = VerifyEmailSerializer(data=request.data)
@@ -124,8 +160,19 @@ class VerifyEmailResendView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Resend verification email",
+        description="Always returns `200 OK` without leaking whether an unverified account exists.",
         request=VerifyEmailResendSerializer,
-        responses={200: MessageDetailSerializer},
+        responses={
+            200: MessageDetailSerializer,
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="CSRF verification failed.",
+            ),
+            429: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Resend rate limit exceeded (3/hour per IP and email).",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = VerifyEmailResendSerializer(data=request.data)
@@ -152,8 +199,26 @@ class LoginView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Sign in with email and password",
+        description=(
+            "Validates credentials first, enforces `email_verified_at is not None`, sets "
+            "`sessionid` (`cached_db`), and rotates the `csrftoken` cookie."
+        ),
         request=LoginSerializer,
-        responses={200: UserMeSerializer},
+        responses={
+            200: UserMeSerializer,
+            401: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Invalid email or password.",
+            ),
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Email not verified (`EMAIL_NOT_VERIFIED`) or CSRF failed.",
+            ),
+            429: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Login rate limit exceeded (5/min per IP and email).",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = LoginSerializer(data=request.data)
@@ -176,8 +241,15 @@ class LogoutView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Sign out",
+        description="Flushes the server-side session in Redis and PostgreSQL immediately.",
         request=None,
-        responses={204: None},
+        responses={
+            204: None,
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Unauthenticated or CSRF verification failed.",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         logout(request._request)
@@ -185,7 +257,7 @@ class LogoutView(APIView):
 
 
 class MeView(APIView):
-    """Return the currently authenticated dashboard user."""
+    """Return or delete the currently authenticated dashboard user."""
 
     authentication_classes = (SessionAuthentication,)
     permission_classes = (IsAuthenticated,)
@@ -193,10 +265,51 @@ class MeView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Get current user",
-        responses={200: UserMeSerializer},
+        responses={
+            200: UserMeSerializer,
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Authentication credentials missing or invalid.",
+            ),
+        },
     )
     def get(self, request: Request) -> Response:
         return Response(UserMeSerializer(request.user).data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        tags=["Auth"],
+        summary="Delete current user account",
+        description=(
+            "Requires `current_password`. Blocked with `409` while the caller owns any "
+            "non-`ARCHIVED` workspace; preserves `AuditEvent` rows with `actor = NULL`."
+        ),
+        request=AccountDeleteSerializer,
+        responses={
+            204: None,
+            400: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Incorrect `current_password`.",
+            ),
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Unauthenticated or CSRF verification failed.",
+            ),
+            409: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Caller still owns active non-ARCHIVED workspaces.",
+            ),
+        },
+    )
+    def delete(self, request: Request) -> Response:
+        serializer = AccountDeleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        assert isinstance(request.user, User)
+        services.delete_user_account(
+            user=request.user,
+            current_password=serializer.validated_data["current_password"],
+        )
+        logout(request._request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class PasswordChangeView(APIView):
@@ -208,8 +321,21 @@ class PasswordChangeView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Change password",
+        description=(
+            "Updates password and rotates session hash, keeping only the current session active."
+        ),
         request=PasswordChangeSerializer,
-        responses={200: MessageDetailSerializer},
+        responses={
+            200: MessageDetailSerializer,
+            400: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Incorrect current password or weak new password.",
+            ),
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Unauthenticated or CSRF verification failed.",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = PasswordChangeSerializer(data=request.data)
@@ -238,8 +364,21 @@ class PasswordResetRequestView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Request password reset",
+        description=(
+            "Non-enumerating reset trigger; emails `uid` + single-use token if active user matches."
+        ),
         request=PasswordResetRequestSerializer,
-        responses={200: MessageDetailSerializer},
+        responses={
+            200: MessageDetailSerializer,
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="CSRF verification failed.",
+            ),
+            429: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Reset rate limit exceeded (3/hour per IP and email).",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = PasswordResetRequestSerializer(data=request.data)
@@ -262,8 +401,23 @@ class PasswordResetConfirmView(APIView):
     @extend_schema(
         tags=["Auth"],
         summary="Confirm password reset",
+        description="Consumes `uid` + single-use token and invalidates all active sessions.",
         request=PasswordResetConfirmSerializer,
-        responses={200: MessageDetailSerializer},
+        responses={
+            200: MessageDetailSerializer,
+            400: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Invalid/expired reset token or weak new password.",
+            ),
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="CSRF verification failed.",
+            ),
+            429: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Reset confirm rate limit exceeded (5/hour per IP).",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
         serializer = PasswordResetConfirmSerializer(data=request.data)

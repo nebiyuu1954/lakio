@@ -16,7 +16,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 
-from apps.accounts.models import User
+from apps.accounts.models import User, Workspace, WorkspaceMembership
 from apps.accounts.models.user import UserManager
 from core.exceptions import DomainError
 
@@ -53,6 +53,16 @@ class InvalidResetTokenError(DomainError):
     default_code = "INVALID_RESET_TOKEN"
     default_message = "Password reset link is invalid or has expired."
     status_code = status.HTTP_400_BAD_REQUEST
+
+
+class OwnerOfActiveWorkspacesError(DomainError):
+    """Raised when a user tries to delete their account while owning non-archived workspaces."""
+
+    default_code = "OWNER_OF_ACTIVE_WORKSPACES"
+    default_message = (
+        "Transfer ownership or archive your active workspaces before deleting your account."
+    )
+    status_code = status.HTTP_409_CONFLICT
 
 
 class DuplicateEmailError(DomainError):
@@ -262,3 +272,30 @@ def confirm_password_reset(*, uid: str, token: str, new_password: str) -> None:
     _validate_user_password(new_password, field_name="new_password", user=user)
     user.set_password(new_password)
     user.save(update_fields=["password", "updated_at"])
+
+
+def delete_user_account(*, user: User, current_password: str) -> None:
+    """Delete a user account unless they still own non-ARCHIVED workspaces."""
+    if not user.check_password(current_password):
+        raise DomainError(
+            "Request validation failed.",
+            code="VALIDATION_ERROR",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            details={"current_password": ["Current password is incorrect."]},
+        )
+
+    with transaction.atomic():
+        locked_user = User.objects.select_for_update().get(pk=user.pk)
+        blocking_workspace_ids = list(
+            WorkspaceMembership.objects.filter(
+                user=locked_user,
+                role=WorkspaceMembership.Role.OWNER,
+            )
+            .exclude(workspace__status=Workspace.Status.ARCHIVED)
+            .values_list("workspace_id", flat=True)
+        )
+        if blocking_workspace_ids:
+            raise OwnerOfActiveWorkspacesError(
+                details={"workspace_ids": [str(wid) for wid in blocking_workspace_ids]},
+            )
+        locked_user.delete()
