@@ -24,3 +24,4 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0009](0009-p0-delivery-core-scope.md) | Scope `mail` to P0 Delivery Core (Defer `marketing` & `workflows` Apps to P1/P2) | `accepted` | 2026-11-28 |
 | [0010](0010-lakio-naming-and-key-prefixes.md) | Lakio Brand Naming & `lk_live_` / `lk_test_` API Key Prefixes | `accepted` | 2026-11-29 |
 | [0011](0011-suspended-workspace-recovery-and-archiving.md) | Suspended Workspace Recovery Writes, Workspace Archiving (`ARCHIVED`), & Member-Removal Key Handling | `accepted` | 2026-11-29 |
+| [0012](0012-frontend-stack-and-structure.md) | Frontend Stack, Same-Origin `/api` Proxy & Feature-Sliced Structure | `accepted` | 2026-12-02 |
