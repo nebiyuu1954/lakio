@@ -31,7 +31,7 @@ def _request_with_csrf(
     data: dict[str, Any] | None = None,
 ) -> Any:
     if "csrftoken" not in client.cookies:
-        resp = client.get("/auth/csrf")
+        resp = client.get("/api/auth/csrf")
         assert resp.status_code == 200
     csrf_token = client.cookies["csrftoken"].value
     fn = getattr(client, method.lower())
@@ -51,7 +51,12 @@ def _make_verified_user(email: str, password: str = "StrongPassword123!") -> Use
 
 def _login_client(email: str, password: str = "StrongPassword123!") -> APIClient:
     client = _csrf_client()
-    resp = _request_with_csrf(client, "post", "/auth/login", {"email": email, "password": password})
+    resp = _request_with_csrf(
+        client,
+        "post",
+        "/api/auth/login",
+        {"email": email, "password": password},
+    )
     assert resp.status_code == 200
     return client
 
@@ -82,7 +87,7 @@ def test_create_and_list_workspaces_sets_sandbox_owner_and_audit() -> None:
     resp = _request_with_csrf(
         client,
         "post",
-        "/workspaces",
+        "/api/workspaces",
         {"name": "  AddisPay OTP  ", "billing_email": "Finance@Fintech.ET"},
     )
     assert resp.status_code == 201
@@ -102,7 +107,7 @@ def test_create_and_list_workspaces_sets_sandbox_owner_and_audit() -> None:
     ).exists()
     assert AuditEvent.objects.for_workspace(ws_id).filter(action="workspace.created").exists()
 
-    list_resp = client.get("/workspaces")
+    list_resp = client.get("/api/workspaces")
     assert list_resp.status_code == 200
     assert len(list_resp.json()) == 1
     assert list_resp.json()[0]["id"] == data["id"]
@@ -124,14 +129,14 @@ def test_create_workspace_blocked_when_user_has_suspended_workspace() -> None:
     )
     client = _login_client("evader@fintech.et")
 
-    blocked = _request_with_csrf(client, "post", "/workspaces", {"name": "Fresh Bypass"})
+    blocked = _request_with_csrf(client, "post", "/api/workspaces", {"name": "Fresh Bypass"})
     assert blocked.status_code == 403
     assert blocked.json()["code"] == "SUSPENDED_WORKSPACE_EXISTS"
 
     suspended_ws.status = Workspace.Status.ARCHIVED
     suspended_ws.save(update_fields=["status", "updated_at"])
 
-    allowed = _request_with_csrf(client, "post", "/workspaces", {"name": "Legit Next Org"})
+    allowed = _request_with_csrf(client, "post", "/api/workspaces", {"name": "Legit Next Org"})
     assert allowed.status_code == 201
 
 
@@ -168,18 +173,18 @@ def test_cross_tenant_isolation_returns_404_not_403() -> None:
     client_a = _login_client("user.a@fintech.et")
 
     for method, path in (
-        ("get", f"/workspaces/{ws_b.id}"),
-        ("patch", f"/workspaces/{ws_b.id}"),
-        ("post", f"/workspaces/{ws_b.id}/submit-review"),
-        ("post", f"/workspaces/{ws_b.id}/archive"),
-        ("post", f"/workspaces/{ws_b.id}/transfer-ownership"),
-        ("get", f"/workspaces/{ws_b.id}/members"),
-        ("patch", f"/workspaces/{ws_b.id}/members/{b_membership.id}"),
-        ("delete", f"/workspaces/{ws_b.id}/members/{b_membership.id}"),
-        ("get", f"/workspaces/{ws_b.id}/members/{b_membership.id}/created-keys"),
-        ("get", f"/workspaces/{ws_b.id}/invitations"),
-        ("delete", f"/workspaces/{ws_b.id}/invitations/{b_invite.id}"),
-        ("get", f"/workspaces/{ws_b.id}/audit-events"),
+        ("get", f"/api/workspaces/{ws_b.id}"),
+        ("patch", f"/api/workspaces/{ws_b.id}"),
+        ("post", f"/api/workspaces/{ws_b.id}/submit-review"),
+        ("post", f"/api/workspaces/{ws_b.id}/archive"),
+        ("post", f"/api/workspaces/{ws_b.id}/transfer-ownership"),
+        ("get", f"/api/workspaces/{ws_b.id}/members"),
+        ("patch", f"/api/workspaces/{ws_b.id}/members/{b_membership.id}"),
+        ("delete", f"/api/workspaces/{ws_b.id}/members/{b_membership.id}"),
+        ("get", f"/api/workspaces/{ws_b.id}/members/{b_membership.id}/created-keys"),
+        ("get", f"/api/workspaces/{ws_b.id}/invitations"),
+        ("delete", f"/api/workspaces/{ws_b.id}/invitations/{b_invite.id}"),
+        ("get", f"/api/workspaces/{ws_b.id}/audit-events"),
     ):
         resp = _request_with_csrf(client_a, method, path, {})
         assert resp.status_code == 404, f"Expected 404 for {method} {path}, got {resp.status_code}"
@@ -191,7 +196,7 @@ def test_cross_tenant_isolation_returns_404_not_403() -> None:
     foreign_transfer = _request_with_csrf(
         client_a,
         "post",
-        f"/workspaces/{ws_a.id}/transfer-ownership",
+        f"/api/workspaces/{ws_a.id}/transfer-ownership",
         {"target_member_id": str(b_membership.id)},
     )
     assert foreign_transfer.status_code == 404
@@ -200,7 +205,7 @@ def test_cross_tenant_isolation_returns_404_not_403() -> None:
     foreign_role = _request_with_csrf(
         client_a,
         "patch",
-        f"/workspaces/{ws_a.id}/members/{b_membership.id}",
+        f"/api/workspaces/{ws_a.id}/members/{b_membership.id}",
         {"role": "ADMIN"},
     )
     assert foreign_role.status_code == 404
@@ -208,7 +213,7 @@ def test_cross_tenant_isolation_returns_404_not_403() -> None:
     foreign_invite = _request_with_csrf(
         client_a,
         "delete",
-        f"/workspaces/{ws_a.id}/invitations/{b_invite.id}",
+        f"/api/workspaces/{ws_a.id}/invitations/{b_invite.id}",
     )
     assert foreign_invite.status_code == 404
 
@@ -245,21 +250,22 @@ def test_workspace_role_matrix_settings_and_submit_review() -> None:
 
     for low_email in ("dev.rbac@fintech.et", "acct.rbac@fintech.et", "viewer.rbac@fintech.et"):
         c = _login_client(low_email)
-        assert c.get(f"/workspaces/{ws.id}").status_code == 200
+        assert c.get(f"/api/workspaces/{ws.id}").status_code == 200
         assert (
-            _request_with_csrf(c, "patch", f"/workspaces/{ws.id}", {"name": "Hack"}).status_code
+            _request_with_csrf(c, "patch", f"/api/workspaces/{ws.id}", {"name": "Hack"}).status_code
             == 403
         )
         assert (
-            _request_with_csrf(c, "post", f"/workspaces/{ws.id}/submit-review").status_code == 403
+            _request_with_csrf(c, "post", f"/api/workspaces/{ws.id}/submit-review").status_code
+            == 403
         )
-        assert c.get(f"/workspaces/{ws.id}/members").status_code == 403
+        assert c.get(f"/api/workspaces/{ws.id}/members").status_code == 403
 
     admin_client = _login_client("admin.rbac@fintech.et")
     patch_resp = _request_with_csrf(
         admin_client,
         "patch",
-        f"/workspaces/{ws.id}",
+        f"/api/workspaces/{ws.id}",
         {"name": "RBAC Updated", "billing_email": "Billing@Fintech.ET"},
     )
     assert patch_resp.status_code == 200
@@ -269,7 +275,7 @@ def test_workspace_role_matrix_settings_and_submit_review() -> None:
     clear_billing = _request_with_csrf(
         admin_client,
         "patch",
-        f"/workspaces/{ws.id}",
+        f"/api/workspaces/{ws.id}",
         {"billing_email": None},
     )
     assert clear_billing.status_code == 200
@@ -277,24 +283,27 @@ def test_workspace_role_matrix_settings_and_submit_review() -> None:
 
     # ADMIN cannot archive or transfer ownership (OWNER only).
     assert (
-        _request_with_csrf(admin_client, "post", f"/workspaces/{ws.id}/archive").status_code == 403
+        _request_with_csrf(admin_client, "post", f"/api/workspaces/{ws.id}/archive").status_code
+        == 403
     )
     assert (
         _request_with_csrf(
             admin_client,
             "post",
-            f"/workspaces/{ws.id}/transfer-ownership",
+            f"/api/workspaces/{ws.id}/transfer-ownership",
             {"target_member_id": str(admin_m.id)},
         ).status_code
         == 403
     )
 
     # ADMIN submits SANDBOX -> PENDING_REVIEW; second submit conflicts cleanly.
-    review_resp = _request_with_csrf(admin_client, "post", f"/workspaces/{ws.id}/submit-review")
+    review_resp = _request_with_csrf(admin_client, "post", f"/api/workspaces/{ws.id}/submit-review")
     assert review_resp.status_code == 200
     assert review_resp.json()["status"] == Workspace.Status.PENDING_REVIEW
 
-    second_review = _request_with_csrf(admin_client, "post", f"/workspaces/{ws.id}/submit-review")
+    second_review = _request_with_csrf(
+        admin_client, "post", f"/api/workspaces/{ws.id}/submit-review"
+    )
     assert second_review.status_code == 409
     assert second_review.json()["code"] == "INVALID_WORKSPACE_STATE"
 
@@ -327,7 +336,9 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     owner_client = _login_client("owner.susp@fintech.et")
 
     # Reads work on SUSPENDED workspace.
-    created_keys_resp = owner_client.get(f"/workspaces/{ws_a.id}/members/{dev_m.id}/created-keys")
+    created_keys_resp = owner_client.get(
+        f"/api/workspaces/{ws_a.id}/members/{dev_m.id}/created-keys"
+    )
     assert created_keys_resp.status_code == 200
     keys_payload = created_keys_resp.json()
     assert len(keys_payload) == 1
@@ -338,7 +349,7 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     blocked_patch = _request_with_csrf(
         owner_client,
         "patch",
-        f"/workspaces/{ws_a.id}",
+        f"/api/workspaces/{ws_a.id}",
         {"name": "Cannot Rename"},
     )
     assert blocked_patch.status_code == 403
@@ -349,7 +360,7 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     blocked_role = _request_with_csrf(
         owner_client,
         "patch",
-        f"/workspaces/{ws_a.id}/members/{dev_m.id}",
+        f"/api/workspaces/{ws_a.id}/members/{dev_m.id}",
         {"role": "VIEWER"},
     )
     assert blocked_role.status_code == 403
@@ -359,7 +370,7 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     bad_revoke = _request_with_csrf(
         owner_client,
         "delete",
-        f"/workspaces/{ws_a.id}/members/{dev_m.id}",
+        f"/api/workspaces/{ws_a.id}/members/{dev_m.id}",
         {"revoke_key_ids": [str(foreign_key.id)]},
     )
     assert bad_revoke.status_code == 404
@@ -369,7 +380,7 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     mismatch_revoke = _request_with_csrf(
         owner_client,
         "delete",
-        f"/workspaces/{ws_a.id}/members/{dev_m.id}",
+        f"/api/workspaces/{ws_a.id}/members/{dev_m.id}",
         {"revoke_key_ids": [str(owner_key.id)]},
     )
     assert mismatch_revoke.status_code == 404
@@ -378,7 +389,7 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     remove_resp = _request_with_csrf(
         owner_client,
         "delete",
-        f"/workspaces/{ws_a.id}/members/{dev_m.id}",
+        f"/api/workspaces/{ws_a.id}/members/{dev_m.id}",
         {"revoke_key_ids": [str(dev_key.id)]},
     )
     assert remove_resp.status_code == 200
@@ -404,7 +415,7 @@ def test_suspended_vs_archived_member_removal_and_created_keys() -> None:
     archived_remove = _request_with_csrf(
         owner_client,
         "delete",
-        f"/workspaces/{ws_a.id}/members/{other_m.id}",
+        f"/api/workspaces/{ws_a.id}/members/{other_m.id}",
     )
     assert archived_remove.status_code == 403
     assert archived_remove.json()["code"] == "WORKSPACE_DISABLED"
@@ -443,7 +454,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
         _request_with_csrf(
             admin_client,
             "patch",
-            f"/workspaces/{ws.id}/members/{owner_m.id}",
+            f"/api/workspaces/{ws.id}/members/{owner_m.id}",
             {"role": "VIEWER"},
         ).status_code
         == 409
@@ -452,7 +463,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
         _request_with_csrf(
             admin_client,
             "delete",
-            f"/workspaces/{ws.id}/members/{owner_m.id}",
+            f"/api/workspaces/{ws.id}/members/{owner_m.id}",
         ).status_code
         == 409
     )
@@ -460,7 +471,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
         _request_with_csrf(
             admin_client,
             "delete",
-            f"/workspaces/{ws.id}/members/{admin_m.id}",
+            f"/api/workspaces/{ws.id}/members/{admin_m.id}",
         ).status_code
         == 403
     )
@@ -469,7 +480,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
     role_resp = _request_with_csrf(
         admin_client,
         "patch",
-        f"/workspaces/{ws.id}/members/{viewer_m.id}",
+        f"/api/workspaces/{ws.id}/members/{viewer_m.id}",
         {"role": "DEVELOPER"},
     )
     assert role_resp.status_code == 200
@@ -479,7 +490,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
     xfer_resp = _request_with_csrf(
         owner_client,
         "post",
-        f"/workspaces/{ws.id}/transfer-ownership",
+        f"/api/workspaces/{ws.id}/transfer-ownership",
         {"target_member_id": str(admin_m.id)},
     )
     assert xfer_resp.status_code == 200
@@ -504,7 +515,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
         expires_at=timezone.now() + timedelta(days=7),
     )
 
-    archive_resp = _request_with_csrf(admin_client, "post", f"/workspaces/{ws.id}/archive")
+    archive_resp = _request_with_csrf(admin_client, "post", f"/api/workspaces/{ws.id}/archive")
     assert archive_resp.status_code == 200
     assert archive_resp.json() == {
         "id": str(ws.id),
@@ -525,7 +536,7 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
         _request_with_csrf(
             admin_client,
             "post",
-            f"/workspaces/{ws.id}/archive",
+            f"/api/workspaces/{ws.id}/archive",
         ).status_code
         == 403
     )

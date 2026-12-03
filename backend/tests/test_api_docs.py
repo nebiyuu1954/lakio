@@ -33,10 +33,10 @@ def test_api_docs_accessible_in_debug_with_csrf_and_error_envelope() -> None:
     assert "ErrorEnvelope" in schema["components"]["schemas"]
     tag_names = {tag["name"] for tag in schema.get("tags", [])}
     assert {"Auth", "Workspaces", "Invitations", "Audit"}.issubset(tag_names)
-    assert "/auth/login" in schema["paths"]
-    assert "/workspaces" in schema["paths"]
-    assert "/invitations/accept" in schema["paths"]
-    assert "/workspaces/{workspace_id}/audit-events" in schema["paths"]
+    assert "/api/auth/login" in schema["paths"]
+    assert "/api/workspaces" in schema["paths"]
+    assert "/api/invitations/accept" in schema["paths"]
+    assert "/api/workspaces/{workspace_id}/audit-events" in schema["paths"]
     assert "/api/schema/" not in schema["paths"]
 
 

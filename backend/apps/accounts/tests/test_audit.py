@@ -23,10 +23,10 @@ def _make_verified_user(email: str, password: str = "StrongPassword123!") -> Use
 
 def _login_client(email: str, password: str = "StrongPassword123!") -> APIClient:
     client = _csrf_client()
-    csrf = client.get("/auth/csrf")
+    csrf = client.get("/api/auth/csrf")
     assert csrf.status_code == 200
     resp = client.post(
-        "/auth/login",
+        "/api/auth/login",
         data={"email": email, "password": password},
         format="json",
         headers={"X-CSRFToken": client.cookies["csrftoken"].value},
@@ -84,7 +84,7 @@ def test_audit_events_pagination_filters_sanitization_and_rbac() -> None:
 
     # OWNER and ADMIN can read paginated audit events.
     admin_client = _login_client("admin.audit@fintech.et")
-    page1: Any = admin_client.get(f"/workspaces/{ws.id}/audit-events?page=1&page_size=2")
+    page1: Any = admin_client.get(f"/api/workspaces/{ws.id}/audit-events?page=1&page_size=2")
     assert page1.status_code == 200
     payload1 = page1.json()
     assert payload1["count"] == 3
@@ -94,23 +94,30 @@ def test_audit_events_pagination_filters_sanitization_and_rbac() -> None:
     assert payload1["results"][0]["action"] == "member.role_updated"
     assert payload1["results"][0]["actor_email"] == "owner.audit@fintech.et"
 
-    page2 = admin_client.get(f"/workspaces/{ws.id}/audit-events?page=2&page_size=2")
+    page2 = admin_client.get(f"/api/workspaces/{ws.id}/audit-events?page=2&page_size=2")
     assert page2.status_code == 200
     assert len(page2.json()["results"]) == 1
 
     filtered = admin_client.get(
-        f"/workspaces/{ws.id}/audit-events?action=workspace.updated&target_type=Workspace"
+        f"/api/workspaces/{ws.id}/audit-events?action=workspace.updated&target_type=Workspace"
     )
     assert filtered.status_code == 200
     assert filtered.json()["count"] == 2
 
     # Non-admin roles get 403; non-members get 404.
     assert (
-        _login_client("dev.audit@fintech.et").get(f"/workspaces/{ws.id}/audit-events").status_code
+        _login_client("dev.audit@fintech.et")
+        .get(f"/api/workspaces/{ws.id}/audit-events")
+        .status_code
         == 403
     )
     assert (
-        _login_client("acct.audit@fintech.et").get(f"/workspaces/{ws.id}/audit-events").status_code
+        _login_client("acct.audit@fintech.et")
+        .get(f"/api/workspaces/{ws.id}/audit-events")
+        .status_code
         == 403
     )
-    assert _login_client(outsider.email).get(f"/workspaces/{ws.id}/audit-events").status_code == 404
+    assert (
+        _login_client(outsider.email).get(f"/api/workspaces/{ws.id}/audit-events").status_code
+        == 404
+    )

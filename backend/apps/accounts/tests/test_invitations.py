@@ -31,7 +31,7 @@ def _request_with_csrf(
     data: dict[str, Any] | None = None,
 ) -> Any:
     if "csrftoken" not in client.cookies:
-        resp = client.get("/auth/csrf")
+        resp = client.get("/api/auth/csrf")
         assert resp.status_code == 200
     csrf_token = client.cookies["csrftoken"].value
     fn = getattr(client, method.lower())
@@ -51,7 +51,12 @@ def _make_verified_user(email: str, password: str = "StrongPassword123!") -> Use
 
 def _login_client(email: str, password: str = "StrongPassword123!") -> APIClient:
     client = _csrf_client()
-    resp = _request_with_csrf(client, "post", "/auth/login", {"email": email, "password": password})
+    resp = _request_with_csrf(
+        client,
+        "post",
+        "/api/auth/login",
+        {"email": email, "password": password},
+    )
     assert resp.status_code == 200
     return client
 
@@ -81,7 +86,7 @@ def test_create_accept_invitation_happy_path_and_hashed_token(
         create_resp = _request_with_csrf(
             owner_client,
             "post",
-            f"/workspaces/{ws.id}/invitations",
+            f"/api/workspaces/{ws.id}/invitations",
             {"email": "  Selam@Fintech.ET ", "role": WorkspaceInvitation.Role.ACCOUNTANT},
         )
     assert create_resp.status_code == 201
@@ -102,7 +107,7 @@ def test_create_accept_invitation_happy_path_and_hashed_token(
     dup_resp = _request_with_csrf(
         owner_client,
         "post",
-        f"/workspaces/{ws.id}/invitations",
+        f"/api/workspaces/{ws.id}/invitations",
         {"email": "SELAM@FINTECH.ET", "role": WorkspaceInvitation.Role.VIEWER},
     )
     assert dup_resp.status_code == 409
@@ -114,7 +119,7 @@ def test_create_accept_invitation_happy_path_and_hashed_token(
     accept_resp = _request_with_csrf(
         selam_client,
         "post",
-        "/invitations/accept",
+        "/api/invitations/accept",
         {"token": raw_token},
     )
     assert accept_resp.status_code == 200
@@ -133,7 +138,7 @@ def test_create_accept_invitation_happy_path_and_hashed_token(
     replay_resp = _request_with_csrf(
         selam_client,
         "post",
-        "/invitations/accept",
+        "/api/invitations/accept",
         {"token": raw_token},
     )
     assert replay_resp.status_code == 400
@@ -143,7 +148,7 @@ def test_create_accept_invitation_happy_path_and_hashed_token(
     already_resp = _request_with_csrf(
         owner_client,
         "post",
-        f"/workspaces/{ws.id}/invitations",
+        f"/api/workspaces/{ws.id}/invitations",
         {"email": "selam@fintech.et", "role": WorkspaceInvitation.Role.ADMIN},
     )
     assert already_resp.status_code == 409
@@ -171,7 +176,7 @@ def test_invitation_email_mismatch_expiry_autorevoke_and_disabled_workspace(
         first_resp = _request_with_csrf(
             owner_client,
             "post",
-            f"/workspaces/{ws.id}/invitations",
+            f"/api/workspaces/{ws.id}/invitations",
             {"email": "victim@fintech.et", "role": WorkspaceInvitation.Role.DEVELOPER},
         )
     assert first_resp.status_code == 201
@@ -182,7 +187,7 @@ def test_invitation_email_mismatch_expiry_autorevoke_and_disabled_workspace(
     mismatch_resp = _request_with_csrf(
         attacker_client,
         "post",
-        "/invitations/accept",
+        "/api/invitations/accept",
         {"token": first_token},
     )
     assert mismatch_resp.status_code == 403
@@ -198,7 +203,7 @@ def test_invitation_email_mismatch_expiry_autorevoke_and_disabled_workspace(
         reinvite_resp = _request_with_csrf(
             owner_client,
             "post",
-            f"/workspaces/{ws.id}/invitations",
+            f"/api/workspaces/{ws.id}/invitations",
             {"email": "victim@fintech.et", "role": WorkspaceInvitation.Role.ADMIN},
         )
     assert reinvite_resp.status_code == 201
@@ -211,7 +216,7 @@ def test_invitation_email_mismatch_expiry_autorevoke_and_disabled_workspace(
     expired_accept = _request_with_csrf(
         victim_client,
         "post",
-        "/invitations/accept",
+        "/api/invitations/accept",
         {"token": first_token},
     )
     assert expired_accept.status_code == 400
@@ -226,7 +231,7 @@ def test_invitation_email_mismatch_expiry_autorevoke_and_disabled_workspace(
     disabled_accept = _request_with_csrf(
         victim_client,
         "post",
-        "/invitations/accept",
+        "/api/invitations/accept",
         {"token": second_token},
     )
     assert disabled_accept.status_code == 403
@@ -270,7 +275,7 @@ def test_list_revoke_invitation_rbac_and_cross_tenant_404(
         inv_resp = _request_with_csrf(
             owner_client,
             "post",
-            f"/workspaces/{ws_a.id}/invitations",
+            f"/api/workspaces/{ws_a.id}/invitations",
             {"email": "guest.a@fintech.et", "role": WorkspaceInvitation.Role.VIEWER},
         )
     assert inv_resp.status_code == 201
@@ -278,12 +283,12 @@ def test_list_revoke_invitation_rbac_and_cross_tenant_404(
     raw_token = _extract_invite_token(mail.outbox[0].body)
 
     # DEVELOPER cannot list or revoke A's invitations (403).
-    assert dev_client.get(f"/workspaces/{ws_a.id}/invitations").status_code == 403
+    assert dev_client.get(f"/api/workspaces/{ws_a.id}/invitations").status_code == 403
     assert (
         _request_with_csrf(
             dev_client,
             "delete",
-            f"/workspaces/{ws_a.id}/invitations/{inv_id}",
+            f"/api/workspaces/{ws_a.id}/invitations/{inv_id}",
         ).status_code
         == 403
     )
@@ -293,20 +298,20 @@ def test_list_revoke_invitation_rbac_and_cross_tenant_404(
         _request_with_csrf(
             owner_client,
             "delete",
-            f"/workspaces/{ws_a.id}/invitations/{b_invite.id}",
+            f"/api/workspaces/{ws_a.id}/invitations/{b_invite.id}",
         ).status_code
         == 404
     )
 
     # OWNER lists and revokes A's invitation.
-    list_resp = owner_client.get(f"/workspaces/{ws_a.id}/invitations")
+    list_resp = owner_client.get(f"/api/workspaces/{ws_a.id}/invitations")
     assert list_resp.status_code == 200
     assert len(list_resp.json()) == 1
 
     revoke_resp = _request_with_csrf(
         owner_client,
         "delete",
-        f"/workspaces/{ws_a.id}/invitations/{inv_id}",
+        f"/api/workspaces/{ws_a.id}/invitations/{inv_id}",
     )
     assert revoke_resp.status_code == 200
     assert revoke_resp.json()["revoked_at"] is not None
@@ -318,7 +323,7 @@ def test_list_revoke_invitation_rbac_and_cross_tenant_404(
         _request_with_csrf(
             guest_client,
             "post",
-            "/invitations/accept",
+            "/api/invitations/accept",
             {"token": raw_token},
         ).status_code
         == 400
