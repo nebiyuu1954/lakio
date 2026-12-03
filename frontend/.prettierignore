@@ -1,0 +1,6 @@
+dist
+coverage
+node_modules
+src/app/routeTree.gen.ts
+src/core/api/schema.d.ts
+openapi/schema.json

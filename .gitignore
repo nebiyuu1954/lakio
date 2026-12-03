@@ -42,5 +42,10 @@ dump.rdb
 Thumbs.db
 Desktop.ini
 
+# Node / Vite (frontend/)
+node_modules/
+.vite/
+coverage/
+
 # Project-local scratch
 verify_docs.py
