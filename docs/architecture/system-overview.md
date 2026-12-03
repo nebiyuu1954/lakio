@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-29
+- **Last reviewed:** 2026-12-02
 - **Owner:** unassigned
 
 # Lakio Target System Overview
@@ -10,7 +10,7 @@
 
 ## Context Map
 
-- **Dashboard client (browser):** Authenticates human users via same-site Django `HttpOnly` session cookies + explicit CSRF enforcement and communicates exclusively with dashboard endpoints under `/workspaces/<uuid>/...` (pending frontend architecture decision; see [`frontend/README.md`](frontend/README.md)).
+- **Dashboard client (browser):** Authenticates human users via same-site Django `HttpOnly` session cookies + explicit CSRF enforcement (`ADR-0002`, `ADR-0012`) and communicates exclusively with `/api/*` dashboard endpoints under `/api/workspaces/<uuid>/...` via React + Vite + TanStack Router (`frontend/README.md` — see [`frontend/README.md`](frontend/README.md)).
 - **Developer / Integration clients:** Authenticate via scoped hashed API keys (`Authorization: Bearer lk_live_...` or `lk_test_...`) targeting public `/v1/*` endpoints.
 - **Modular Monolith (`accounts`, `mail`, `billing`):** Three cohesive P0 Django apps sharing one PostgreSQL database with normal foreign keys and enforced cross-app `<app>/facade.py` boundaries ([ADR-0001](decisions/0001-modular-monolith.md), [ADR-0009](decisions/0009-p0-delivery-core-scope.md), [`backend/application-structure.md`](backend/application-structure.md)).
 - **Celery Workers + Redis:** Execute asynchronous email sends, feedback processing, sweeps, and billing commits out-of-band from HTTP request handlers ([ADR-0006](decisions/0006-background-jobs.md), [`backend/workers/README.md`](backend/workers/README.md)).
@@ -29,5 +29,5 @@
 - Email delivery pipeline, status machine & SNS suppression: [`backend/email-delivery.md`](backend/email-delivery.md)
 - Background queue topology & Celery sweeps: [`backend/workers/README.md`](backend/workers/README.md)
 - SMTP relay architecture: [`backend/smtp/README.md`](backend/smtp/README.md)
-- Frontend dashboard strategy: [`frontend/README.md`](frontend/README.md)
+- Frontend architecture & conventions: [`frontend/README.md`](frontend/README.md) ([ADR-0012](decisions/0012-frontend-stack-and-structure.md))
 - Infrastructure & deployment topology: [`infrastructure/README.md`](infrastructure/README.md)

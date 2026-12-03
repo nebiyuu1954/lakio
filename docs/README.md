@@ -31,7 +31,8 @@ Load **only** the docs needed for your current feat:
 | **Task 4 / P0 `mail` (Send Pipeline, SES, SNS, Domains)** | [`ADR-0009`](architecture/decisions/0009-p0-delivery-core-scope.md), [`research/plunk/backend-architecture.md`](research/plunk/backend-architecture.md), [`research/plunk/workflows/README.md`](research/plunk/workflows/README.md), [`backend/email-delivery.md`](architecture/backend/email-delivery.md) | Add Plunk email-pipeline snapshot under `research/plunk/workflows/`; promote `email-delivery.md` |
 | **P0 `billing` (ETB Wallet, CBE/Telebirr Receipts, VAT, Quota)** | [`ADR-0001`](architecture/decisions/0001-modular-monolith.md), [`backend/application-structure.md`](architecture/backend/application-structure.md), [`backend/billing.md`](architecture/backend/billing.md) | Promote `billing.md` from `planned` -> `draft` |
 | **Task 6 / Workers, SMTP & Ops** | [`ADR-0006`](architecture/decisions/0006-background-jobs.md), [`backend/workers/README.md`](architecture/backend/workers/README.md), [`backend/smtp/README.md`](architecture/backend/smtp/README.md), [`infrastructure/README.md`](architecture/infrastructure/README.md) | Review/accept `ADR-0006`; promote `workers/README.md`, `smtp/README.md`, `infrastructure/README.md` |
-| **Local Setup & Testing** | [`development/local-setup.md`](development/local-setup.md), [`development/testing.md`](development/testing.md) | Promote when Django skeleton and `pytest` harness are scaffolded |
+| **Frontend (React + Vite + Tailwind)** | [`ADR-0012`](architecture/decisions/0012-frontend-stack-and-structure.md), [`frontend/README.md`](architecture/frontend/README.md), [`frontend/application-structure.md`](architecture/frontend/application-structure.md), [`frontend/api-client-and-auth.md`](architecture/frontend/api-client-and-auth.md), [`frontend/routing-and-tenancy.md`](architecture/frontend/routing-and-tenancy.md), [`frontend/ui-and-conventions.md`](architecture/frontend/ui-and-conventions.md) | Regenerate `schema.d.ts` on backend API changes; update feature docs as screens ship |
+| **Local Setup & Testing** | [`development/local-setup.md`](development/local-setup.md), [`development/testing.md`](development/testing.md) | Promote when Django + Vite skeletons and test harnesses are complete |
 
 ## Master File Inventory
 
@@ -65,6 +66,7 @@ Load **only** the docs needed for your current feat:
 | [`architecture/decisions/0009-p0-delivery-core-scope.md`](architecture/decisions/0009-p0-delivery-core-scope.md) | `accepted` | unassigned | 2026-11-28 |
 | [`architecture/decisions/0010-lakio-naming-and-key-prefixes.md`](architecture/decisions/0010-lakio-naming-and-key-prefixes.md) | `accepted` | unassigned | 2026-11-29 |
 | [`architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md`](architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md) | `accepted` | unassigned | 2026-11-29 |
+| [`architecture/decisions/0012-frontend-stack-and-structure.md`](architecture/decisions/0012-frontend-stack-and-structure.md) | `accepted` | unassigned | 2026-12-02 |
 | [`architecture/backend/application-structure.md`](architecture/backend/application-structure.md) | `accepted` | unassigned | 2026-11-28 |
 | [`architecture/backend/api/README.md`](architecture/backend/api/README.md) | `draft` | unassigned | 2026-12-02 |
 | [`architecture/backend/authentication.md`](architecture/backend/authentication.md) | `accepted` | unassigned | 2026-11-29 |
@@ -75,10 +77,14 @@ Load **only** the docs needed for your current feat:
 | [`architecture/backend/billing.md`](architecture/backend/billing.md) | `planned` | unassigned | 2026-11-27 |
 | [`architecture/backend/smtp/README.md`](architecture/backend/smtp/README.md) | `planned` | unassigned | 2026-11-29 |
 | [`architecture/backend/workers/README.md`](architecture/backend/workers/README.md) | `planned` | unassigned | 2026-11-27 |
-| [`architecture/frontend/README.md`](architecture/frontend/README.md) | `planned` | unassigned | 2026-11-29 |
+| [`architecture/frontend/README.md`](architecture/frontend/README.md) | `accepted` | unassigned | 2026-12-02 |
+| [`architecture/frontend/application-structure.md`](architecture/frontend/application-structure.md) | `accepted` | unassigned | 2026-12-02 |
+| [`architecture/frontend/api-client-and-auth.md`](architecture/frontend/api-client-and-auth.md) | `accepted` | unassigned | 2026-12-02 |
+| [`architecture/frontend/routing-and-tenancy.md`](architecture/frontend/routing-and-tenancy.md) | `accepted` | unassigned | 2026-12-02 |
+| [`architecture/frontend/ui-and-conventions.md`](architecture/frontend/ui-and-conventions.md) | `accepted` | unassigned | 2026-12-02 |
 | [`architecture/infrastructure/README.md`](architecture/infrastructure/README.md) | `planned` | unassigned | 2026-11-27 |
-| [`development/local-setup.md`](development/local-setup.md) | `draft` | unassigned | 2026-11-29 |
-| [`development/testing.md`](development/testing.md) | `planned` | unassigned | 2026-11-27 |
+| [`development/local-setup.md`](development/local-setup.md) | `draft` | unassigned | 2026-12-02 |
+| [`development/testing.md`](development/testing.md) | `draft` | unassigned | 2026-12-02 |
 | [`development/coding-standards.md`](development/coding-standards.md) | `accepted` | unassigned | 2026-11-28 |
 | [`development/security-guidelines.md`](development/security-guidelines.md) | `accepted` | unassigned | 2026-11-30 |
 | [`features/core/overview.md`](features/core/overview.md) | `accepted` | unassigned | 2026-11-30 |

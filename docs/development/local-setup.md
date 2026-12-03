@@ -1,5 +1,5 @@
 - **Status:** draft
-- **Last reviewed:** 2026-11-29
+- **Last reviewed:** 2026-12-02
 - **Owner:** unassigned
 
 # Local Development Setup & Daily Workflow
@@ -80,8 +80,28 @@ Or run individual steps manually:
 - **Unified cache folder:** `ruff`, `mypy`, and `pytest` write caches to `backend/.cache/` via [backend/pyproject.toml](../../backend/pyproject.toml); pass `--cache-dir .cache/import_linter` to `lint-imports` so it stays in the same directory.
 - **Git hygiene:** Keep `backend/pyproject.toml`, `backend/uv.lock`, `.env.example`, and `docker-compose.yml` tracked; never commit `.env`, `backend/.venv/`, `backend/.cache/`, `__pycache__/`, or Docker volume data.
 
+## Frontend Workflow (`frontend/` — React + Vite + `npm`)
+
+- **Prerequisites:** Node.js `20+` (`npm` included).
+- **Install & Run Dev Server (`http://localhost:3000`, matching `FRONTEND_URL`):**
+  ```powershell
+  Set-Location frontend
+  npm install
+  npm run dev
+  ```
+  Vite proxies `/api/*` requests to Django at `http://127.0.0.1:8000` so `SameSite=Lax` session cookies and `csrftoken` work on one origin without CORS ([ADR-0012](../architecture/decisions/0012-frontend-stack-and-structure.md)).
+- **Regenerate OpenAPI Types (after any DRF serializer or URL change):**
+  ```powershell
+  npm run openapi:gen
+  ```
+- **Run All Frontend Checks:**
+  ```powershell
+  npm run check
+  ```
+  Runs `tsc --noEmit`, `eslint .`, `prettier --check .`, `vitest run`, and `vite build`.
+
 ## Remaining Open Items (Later Feats)
 
 - **AWS SES sandbox setup:** Verified sender domain/address checklist for manual SES testing (Feat 2/3 `mail`).
 - **Env configuration validation:** Decide whether production settings should enforce stricter schema checks beyond `django-environ` missing-key failures.
-- **Local reverse proxy:** Add local Caddy/Nginx config for `app.localhost` / `api.localhost` same-site cookies and CSRF testing once `frontend/` is added.
+- **Production reverse-proxy config:** Add Nginx/Caddy config routing `/api/*` + `/admin/*` to Django and `/*` to static `frontend/dist/` under [`../architecture/infrastructure/README.md`](../architecture/infrastructure/README.md).
