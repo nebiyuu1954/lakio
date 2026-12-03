@@ -4,15 +4,15 @@
 
 # Dashboard Authentication — JSON Request & Response Scenarios
 
-All `POST /auth/*` endpoints enforce CSRF (`X-CSRFToken` matching `csrftoken` cookie from `GET /auth/csrf`) and return errors in the canonical `{code, message, details, request_id}` envelope.
+All `POST /api/auth/*` endpoints enforce CSRF (`X-CSRFToken` matching `csrftoken` cookie from `GET /api/auth/csrf`) and return errors in the canonical `{code, message, details, request_id}` envelope.
 
 ---
 
-## 1. CSRF Cookie Bootstrap (`GET /auth/csrf`)
+## 1. CSRF Cookie Bootstrap (`GET /api/auth/csrf`)
 
 **Request:**
 ```http
-GET /auth/csrf
+GET /api/auth/csrf
 ```
 
 **Response (`200 OK`, sets `csrftoken` cookie with `SameSite=Lax`, `HttpOnly=False`):**
@@ -22,7 +22,7 @@ GET /auth/csrf
 }
 ```
 
-**Missing or Invalid `X-CSRFToken` on Any `POST /auth/*` (`403 Forbidden`):**
+**Missing or Invalid `X-CSRFToken` on Any `POST /api/auth/*` (`403 Forbidden`):**
 ```json
 {
   "code": "CSRF_FAILED",
@@ -34,11 +34,11 @@ GET /auth/csrf
 
 ---
 
-## 2. Account Registration (`POST /auth/register`, `5/hour` per IP)
+## 2. Account Registration (`POST /api/auth/register`, `5/hour` per IP)
 
 **Request:**
 ```http
-POST /auth/register
+POST /api/auth/register
 Content-Type: application/json
 X-CSRFToken: <token>
 
@@ -77,7 +77,7 @@ X-CSRFToken: <token>
 
 ---
 
-## 3. Email Verification (`POST /auth/verify-email` & `POST /auth/verify-email/resend`)
+## 3. Email Verification (`POST /api/auth/verify-email` & `POST /api/auth/verify-email/resend`)
 
 **Verify Request:**
 ```json
@@ -104,7 +104,7 @@ X-CSRFToken: <token>
 }
 ```
 
-**Resend Request (`POST /auth/verify-email/resend`, `3/hour` per IP & email, always `200 OK`):**
+**Resend Request (`POST /api/auth/verify-email/resend`, `3/hour` per IP & email, always `200 OK`):**
 ```json
 // Request
 {
@@ -119,7 +119,7 @@ X-CSRFToken: <token>
 
 ---
 
-## 4. Login (`POST /auth/login`, `5/min` per IP + email)
+## 4. Login (`POST /api/auth/login`, `5/min` per IP + email)
 
 **Request:**
 ```json
@@ -175,9 +175,9 @@ X-CSRFToken: <token>
 
 ---
 
-## 5. Current User (`GET /auth/me`) & Logout (`POST /auth/logout`)
+## 5. Current User (`GET /api/auth/me`) & Logout (`POST /api/auth/logout`)
 
-**`GET /auth/me` (Authenticated -> `200 OK` same user object as login; Unauthenticated / After Logout -> `403`):**
+**`GET /api/auth/me` (Authenticated -> `200 OK` same user object as login; Unauthenticated / After Logout -> `403`):**
 ```json
 {
   "code": "NOT_AUTHENTICATED",
@@ -187,11 +187,11 @@ X-CSRFToken: <token>
 }
 ```
 
-**`POST /auth/logout` (with `X-CSRFToken`) -> `204 No Content`** (flushes server session immediately).
+**`POST /api/auth/logout` (with `X-CSRFToken`) -> `204 No Content`** (flushes server session immediately).
 
 ---
 
-## 6. Password Change (`POST /auth/password/change`)
+## 6. Password Change (`POST /api/auth/password/change`)
 
 **Request (authenticated + `X-CSRFToken`):**
 ```json
@@ -222,7 +222,7 @@ X-CSRFToken: <token>
 
 ---
 
-## 7. Password Reset (`POST /auth/password-reset` & `POST /auth/password-reset/confirm`)
+## 7. Password Reset (`POST /api/auth/password-reset` & `POST /api/auth/password-reset/confirm`)
 
 **Request Reset (`3/hour` per IP + email, always `200 OK`):**
 ```json
@@ -237,7 +237,7 @@ X-CSRFToken: <token>
 }
 ```
 
-**Confirm Reset (`POST /auth/password-reset/confirm`, `5/hour` per IP, invalidates ALL active sessions):**
+**Confirm Reset (`POST /api/auth/password-reset/confirm`, `5/hour` per IP, invalidates ALL active sessions):**
 ```json
 // Request
 {
@@ -264,7 +264,7 @@ X-CSRFToken: <token>
 
 ---
 
-## 8. Delete Account (`DELETE /auth/me`)
+## 8. Delete Account (`DELETE /api/auth/me`)
 
 **Request (authenticated + `X-CSRFToken`):**
 ```json

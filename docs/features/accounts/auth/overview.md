@@ -9,20 +9,20 @@ Implements Lakio's human-facing dashboard authentication plane using Django's bu
 ## What This Feature Does
 
 1. **CSRF Bootstrap & JSON Failure Handling:**
-   - `GET /auth/csrf` ([views.py](../../../../backend/apps/accounts/features/auth/views.py)) issues the `csrftoken` cookie (`CSRF_COOKIE_HTTPONLY = False`, `SameSite=Lax`) and returns it in JSON.
+   - `GET /api/auth/csrf` ([views.py](../../../../backend/apps/accounts/features/auth/views.py)) issues the `csrftoken` cookie (`CSRF_COOKIE_HTTPONLY = False`, `SameSite=Lax`) and returns it in JSON.
    - All anonymous `POST` endpoints wrap `dispatch` with `@csrf_protect`, while authenticated endpoints enforce CSRF via DRF `SessionAuthentication`.
    - `CSRF_FAILURE_VIEW = "core.exceptions.csrf_failure_view"` guarantees failed CSRF checks return `{code: "CSRF_FAILED", ...}` (`403`) rather than HTML.
 2. **Verify-First Registration & Single-Use Email Verification:**
-   - `POST /auth/register` normalizes emails to trimmed lowercase, validates passwords against `AUTH_PASSWORD_VALIDATORS`, stamps `terms_accepted_at` and server-controlled `terms_version` (`settings.CURRENT_TERMS_VERSION`), creates the `User` without issuing a session yet, and emails a `TimestampSigner` verification token (`1h` TTL, bound to `uid` and `email`).
-   - `POST /auth/verify-email` verifies the token once inside `transaction.atomic()` (`select_for_update()`) and sets `email_verified_at`.
-   - `POST /auth/verify-email/resend` accepts `{email}` anonymously and always returns `200 OK` without leaking whether the email exists or is already verified.
+   - `POST /api/auth/register` normalizes emails to trimmed lowercase, validates passwords against `AUTH_PASSWORD_VALIDATORS`, stamps `terms_accepted_at` and server-controlled `terms_version` (`settings.CURRENT_TERMS_VERSION`), creates the `User` without issuing a session yet, and emails a `TimestampSigner` verification token (`1h` TTL, bound to `uid` and `email`).
+   - `POST /api/auth/verify-email` verifies the token once inside `transaction.atomic()` (`select_for_update()`) and sets `email_verified_at`.
+   - `POST /api/auth/verify-email/resend` accepts `{email}` anonymously and always returns `200 OK` without leaking whether the email exists or is already verified.
 3. **Session Login, Profile, Account Deletion & Instant Logout:**
-   - `POST /auth/login` verifies credentials via `authenticate()` first (returning generic `401 INVALID_CREDENTIALS` on wrong password or inactive user), then enforces `email_verified_at is not None` (`403 EMAIL_NOT_VERIFIED` only after credentials match), and creates a server-side session (`SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"`).
-   - `GET /auth/me` returns the signed-in user's profile; `DELETE /auth/me` requires `current_password` + CSRF, blocks (`409 OWNER_OF_ACTIVE_WORKSPACES`) while the caller owns any non-`ARCHIVED` workspace, and otherwise deletes the account + logs out while keeping `AuditEvent` (`actor = SET_NULL`).
-   - `POST /auth/logout` flushes the server-side session immediately (`204 No Content`).
+   - `POST /api/auth/login` verifies credentials via `authenticate()` first (returning generic `401 INVALID_CREDENTIALS` on wrong password or inactive user), then enforces `email_verified_at is not None` (`403 EMAIL_NOT_VERIFIED` only after credentials match), and creates a server-side session (`SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"`).
+   - `GET /api/auth/me` returns the signed-in user's profile; `DELETE /api/auth/me` requires `current_password` + CSRF, blocks (`409 OWNER_OF_ACTIVE_WORKSPACES`) while the caller owns any non-`ARCHIVED` workspace, and otherwise deletes the account + logs out while keeping `AuditEvent` (`actor = SET_NULL`).
+   - `POST /api/auth/logout` flushes the server-side session immediately (`204 No Content`).
 4. **Password Change & Password Reset (Session Invalidation):**
-   - `POST /auth/password/change` validates `current_password` + `new_password`, updates `user.password`, and calls `update_session_auth_hash()` so the active browser remains signed in while all other sessions automatically fail `_auth_user_hash` checks on their next request.
-   - `POST /auth/password-reset` sends a `PasswordResetTokenGenerator` link silently (`200 OK` always). `POST /auth/password-reset/confirm` updates the password without calling `update_session_auth_hash()`, invalidating every active session across all browsers.
+   - `POST /api/auth/password/change` validates `current_password` + `new_password`, updates `user.password`, and calls `update_session_auth_hash()` so the active browser remains signed in while all other sessions automatically fail `_auth_user_hash` checks on their next request.
+   - `POST /api/auth/password-reset` sends a `PasswordResetTokenGenerator` link silently (`200 OK` always). `POST /api/auth/password-reset/confirm` updates the password without calling `update_session_auth_hash()`, invalidating every active session across all browsers.
 5. **Dual-Dimension Throttling ([throttles.py](../../../../backend/apps/accounts/features/auth/throttles.py)):**
    - `login`: `5/min` per IP + `5/min` per SHA-256 normalized email.
    - `register`: `5/hour` per IP.

@@ -4,11 +4,11 @@
 
 # Workspaces & Ownership — JSON Request / Response Scenarios
 
-## 1. Create Workspace (`POST /workspaces`) & Suspension Guard
+## 1. Create Workspace (`POST /api/workspaces`) & Suspension Guard
 
 **Request:**
 ```http
-POST /workspaces
+POST /api/workspaces
 Content-Type: application/json
 X-CSRFToken: <csrf-token>
 
@@ -44,11 +44,11 @@ X-CSRFToken: <csrf-token>
 }
 ```
 
-## 2. Remove Member While `SUSPENDED` (`DELETE /workspaces/{id}/members/{member_id}`)
+## 2. Remove Member While `SUSPENDED` (`DELETE /api/workspaces/{id}/members/{member_id}`)
 
 **Request:**
 ```http
-DELETE /workspaces/b4c1d2e3-4411-489a-8c22-112233445566/members/55555555-6666-4777-8888-999999999999
+DELETE /api/workspaces/b4c1d2e3-4411-489a-8c22-112233445566/members/55555555-6666-4777-8888-999999999999
 Content-Type: application/json
 X-CSRFToken: <csrf-token>
 
@@ -67,7 +67,7 @@ X-CSRFToken: <csrf-token>
 
 ## 3. Transfer Ownership & Archive Workspace
 
-**`POST /workspaces/{id}/transfer-ownership` -> `200 OK`:**
+**`POST /api/workspaces/{id}/transfer-ownership` -> `200 OK`:**
 ```json
 {
   "workspace_id": "b4c1d2e3-4411-489a-8c22-112233445566",
@@ -76,7 +76,7 @@ X-CSRFToken: <csrf-token>
 }
 ```
 
-**`POST /workspaces/{id}/archive` -> `200 OK`:**
+**`POST /api/workspaces/{id}/archive` -> `200 OK`:**
 ```json
 {
   "id": "b4c1d2e3-4411-489a-8c22-112233445566",
@@ -86,7 +86,7 @@ X-CSRFToken: <csrf-token>
 }
 ```
 
-**`DELETE /auth/me` blocked for active `OWNER` (`409 Conflict`):**
+**`DELETE /api/auth/me` blocked for active `OWNER` (`409 Conflict`):**
 ```json
 {
   "code": "OWNER_OF_ACTIVE_WORKSPACES",

@@ -12,7 +12,7 @@
 
 **Request:**
 ```http
-POST /auth/register
+POST /api/auth/register
 Content-Type: application/json
 X-CSRFToken: <csrf-token>
 
@@ -52,7 +52,7 @@ X-CSRFToken: <csrf-token>
 
 **Request:**
 ```http
-POST /workspaces
+POST /api/workspaces
 Content-Type: application/json
 X-CSRFToken: <csrf-token>
 
@@ -81,7 +81,7 @@ X-CSRFToken: <csrf-token>
 
 **Request:**
 ```http
-POST /workspaces/b4c1d2e3-4411-489a-8c22-112233445566/invitations
+POST /api/workspaces/b4c1d2e3-4411-489a-8c22-112233445566/invitations
 Content-Type: application/json
 X-CSRFToken: <csrf-token>
 
@@ -122,7 +122,7 @@ X-CSRFToken: <csrf-token>
 
 **Create Sandbox Key Request:**
 ```http
-POST /workspaces/b4c1d2e3-4411-489a-8c22-112233445566/api-keys
+POST /api/workspaces/b4c1d2e3-4411-489a-8c22-112233445566/api-keys
 Content-Type: application/json
 X-CSRFToken: <csrf-token>
 

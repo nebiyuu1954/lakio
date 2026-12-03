@@ -4,7 +4,7 @@
 
 # Workspace Invitations — JSON Request / Response Scenarios
 
-## 1. Create Invitation (`POST /workspaces/{workspace_id}/invitations`)
+## 1. Create Invitation (`POST /api/workspaces/{workspace_id}/invitations`)
 
 **Request:**
 ```json
@@ -28,7 +28,7 @@
 }
 ```
 
-## 2. Accept Invitation (`POST /invitations/accept`)
+## 2. Accept Invitation (`POST /api/invitations/accept`)
 
 **Request:**
 ```json

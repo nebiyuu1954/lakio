@@ -4,11 +4,11 @@
 
 # Audit Trail — JSON Request / Response Scenarios
 
-## List Workspace Audit Events (`GET /workspaces/{workspace_id}/audit-events`)
+## List Workspace Audit Events (`GET /api/workspaces/{workspace_id}/audit-events`)
 
 **Request:**
 ```http
-GET /workspaces/b4c1d2e3-4411-489a-8c22-112233445566/audit-events?page=1&page_size=25&action=workspace.archived
+GET /api/workspaces/b4c1d2e3-4411-489a-8c22-112233445566/audit-events?page=1&page_size=25&action=workspace.archived
 ```
 
 **Response (`200 OK`):**
