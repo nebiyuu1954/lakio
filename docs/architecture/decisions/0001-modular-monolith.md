@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-28
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 > **Updated by [ADR-0008](0008-workspace-ownership-and-lifecycle.md) & [ADR-0009](0009-p0-delivery-core-scope.md):** `accounts` includes the `OWNER` role (`WorkspaceMembership`), and `mail` is scoped in P0 strictly to the Delivery Core with `marketing` and `workflows` deferred to P1/P2 apps.
 

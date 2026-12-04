@@ -1,6 +1,6 @@
 - **Status:** superseded (by [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md))
 - **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # ADR-0003: Hashed, Scoped Multi-Key Architecture (`eg_live_`)
 

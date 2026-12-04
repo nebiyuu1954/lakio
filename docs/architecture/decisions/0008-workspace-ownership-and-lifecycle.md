@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-28
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 > **Updated by [ADR-0010](0010-lakio-naming-and-key-prefixes.md):** Token prefixes `eg_live_` / `eg_test_` are renamed to `lk_live_` / `lk_test_` for **Lakio**.
 >

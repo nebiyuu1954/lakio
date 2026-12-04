@@ -1,6 +1,7 @@
 - **Status:** planned
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** design
 
 > **Placeholder (`[PLACEHOLDER]`):** SMTP relay design is deferred until after Task 4 and our dedicated SMTP sidecar authentication decision.
 

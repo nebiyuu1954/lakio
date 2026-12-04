@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # ADR-0012: Frontend Stack, Same-Origin `/api` Proxy & Feature-Sliced Structure
 

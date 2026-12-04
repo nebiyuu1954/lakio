@@ -1,6 +1,7 @@
 - **Status:** planned
-- **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** design
 
 > **Placeholder (`[PLACEHOLDER]`):** Detailed Celery worker architecture is deferred until Task 6. For foundational task safety rules (explicit `(workspace_id, object_id)` args, PostgreSQL re-checks, and `transaction.on_commit()`), see [ADR-0006](../../decisions/0006-background-jobs.md).
 

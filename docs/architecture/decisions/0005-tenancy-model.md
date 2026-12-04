@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 > **Extended by [ADR-0008](0008-workspace-ownership-and-lifecycle.md):** Adds the `OWNER` role invariant and the four-state `Workspace.status` lifecycle (`SANDBOX`, `PENDING_REVIEW`, `ACTIVE`, `SUSPENDED`) backing `is_disabled`.
 

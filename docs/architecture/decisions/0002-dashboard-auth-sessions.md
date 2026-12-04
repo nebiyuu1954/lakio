@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 > **Implementation note ([`authentication.md`](../backend/authentication.md)):** Because DRF `APIView` bypasses Django's `CsrfViewMiddleware` and DRF `SessionAuthentication` enforces CSRF only when `request.user` is already authenticated, anonymous unsafe auth endpoints (`POST /auth/login`, `POST /auth/register`, `POST /auth/password-reset/confirm`, etc.) must be explicitly wrapped with `@method_decorator(csrf_protect, name="dispatch")` alongside `GET /auth/csrf` (`@ensure_csrf_cookie`).
 

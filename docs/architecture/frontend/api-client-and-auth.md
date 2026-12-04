@@ -1,6 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Frontend API Client, OpenAPI Codegen & Authentication Flow
 

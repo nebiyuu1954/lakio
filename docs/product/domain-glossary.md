@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # Domain Glossary
 

@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # ADR-0010: Lakio Brand Naming & `lk_live_` / `lk_test_` API Key Prefixes
 

@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # ADR-0004: Django REST Framework for Public and Dashboard APIs
 

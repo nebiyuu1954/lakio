@@ -1,6 +1,7 @@
 - **Status:** draft
-- **Last reviewed:** 2026-11-30
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Services and Domain Logic Conventions
 

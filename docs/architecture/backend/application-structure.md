@@ -1,6 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-28
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Backend Application Structure
 
@@ -14,7 +15,7 @@ project/
 │   ├── config/               # Django settings (base/local/prod), root urls.py, celery.py, wsgi/asgi
 │   ├── core/                 # Shared technical primitives (no business logic):
 │   │                         # WorkspaceScopedMixin, WorkspaceScopedModel, DRF exception handler,
-│   │                         # RequestID middleware, pagination, /health, /config
+│   │                         # RequestID middleware, pagination (planned /health, /config)
 │   ├── apps/
 │   │   ├── accounts/         # Auth, Workspaces, Invitations, RBAC, API Keys, Audit
 │   │   ├── mail/             # Pure Delivery Core (Domains, Messages, SES/SNS, Suppressions, Webhooks, Logs)
@@ -22,7 +23,7 @@ project/
 │   ├── tests/                # Shared pytest conftest + metaprogramming WorkspaceScopedMixin tests
 │   ├── manage.py
 │   └── pyproject.toml        # Dependencies + ruff, mypy, pytest, import-linter config
-├── frontend/                 # Empty placeholder until frontend stack is chosen
+├── frontend/                 # React 19 + Vite + TypeScript SPA (see docs/architecture/frontend/)
 ├── deploy/                   # Compose/sidecar configs (Postgres, Redis, MinIO, SMTP)
 └── docs/                     # Architecture, research, and development docs
 ```

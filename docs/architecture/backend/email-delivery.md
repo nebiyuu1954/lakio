@@ -1,6 +1,7 @@
 - **Status:** planned
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** design
 
 > **Placeholder (`[PLACEHOLDER]`):** Email delivery architecture is explicitly deferred until Task 4. Do not treat items below as decided design. For pending Plunk email-pipeline research, see [`../../research/plunk/workflows/README.md`](../../research/plunk/workflows/README.md) (the Plunk email-delivery snapshot will be added there after Task 4).
 

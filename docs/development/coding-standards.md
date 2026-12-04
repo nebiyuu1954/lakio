@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-28
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # Coding Standards & Engineering Rules
 

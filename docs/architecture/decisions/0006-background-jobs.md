@@ -1,6 +1,6 @@
 - **Status:** proposed
 - **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # ADR-0006: Celery and Redis Background Job Architecture
 

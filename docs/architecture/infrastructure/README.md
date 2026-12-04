@@ -1,6 +1,7 @@
 - **Status:** planned
-- **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** design
 
 > **Placeholder (`[PLACEHOLDER]`):** Only the initial component direction is set (`PostgreSQL`, `Redis`, `Celery`, `Amazon SES`, `S3/MinIO`, `Sentry`, planned `Chapa/CBE`). Deployment topology, regions, scaling, and failure modes remain open questions.
 

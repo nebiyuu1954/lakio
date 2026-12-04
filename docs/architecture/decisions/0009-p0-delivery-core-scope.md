@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-28
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # ADR-0009: Scope `mail` to P0 Delivery Core (Defer `marketing` & `workflows` Apps to P1/P2)
 

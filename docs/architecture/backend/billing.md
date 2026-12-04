@@ -1,6 +1,7 @@
 - **Status:** planned
-- **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** design
 
 > **Placeholder (`[PLACEHOLDER]`):** Detailed `billing` schemas, endpoints, and payment state machines are deferred until P0 — Money design begins.
 
