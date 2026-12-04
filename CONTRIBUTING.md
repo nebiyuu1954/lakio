@@ -1,6 +1,6 @@
 - **Status:** proposed
-- **Last reviewed:** 2026-11-27
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
 
 # Contributing Guide
 
@@ -25,4 +25,5 @@ After implementing any feature (especially security-critical paths covering auth
 ## Testing & Standards Expectations
 
 - Follow formatting, static typing, boundary lint, and naming rules in [`docs/development/coding-standards.md`](docs/development/coding-standards.md).
-- Follow test layout and cross-tenant isolation rules in [`docs/development/testing.md`](docs/development/testing.md) (when promoted from placeholder).
+- Follow test layout and cross-tenant isolation rules in [`docs/development/testing.md`](docs/development/testing.md).
+- Run `python check.py` from the repository root before opening a PR. It runs every backend gate plus `frontend/npm run check` and exits non-zero on failure.

@@ -1,6 +1,6 @@
 - **Status:** draft
-- **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
 
 # Local Development Setup & Daily Workflow
 
@@ -60,13 +60,25 @@ Set-Location backend
 
 ## Verification & Tool Cache Rules
 
-Run all backend checks in one command from `lakio/backend/`:
+Run every backend and frontend gate in one command from `lakio/`:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/check.py
+python check.py
 ```
 
-Or run individual steps manually:
+Or run the sides separately:
+
+```powershell
+# backend
+Set-Location backend
+.\.venv\Scripts\python.exe scripts/check.py
+
+# frontend
+Set-Location ..\frontend
+npm run check
+```
+
+The backend suite includes `manage.py check`, Ruff lint/format, Mypy, Import Linter, migration drift, the docs consistency gate (`scripts/check_docs.py`), and `pytest`. Individual steps remain available when debugging:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
@@ -74,6 +86,7 @@ Or run individual steps manually:
 .\.venv\Scripts\ruff.exe format --check .
 .\.venv\Scripts\mypy.exe .
 .\.venv\Scripts\lint-imports.exe --cache-dir .cache/import_linter
+.\.venv\Scripts\python.exe scripts/check_docs.py
 .\.venv\Scripts\pytest.exe
 ```
 
@@ -92,8 +105,13 @@ Or run individual steps manually:
   Vite proxies `/api/*` requests to Django at `http://127.0.0.1:8000` so `SameSite=Lax` session cookies and `csrftoken` work on one origin without CORS ([ADR-0012](../architecture/decisions/0012-frontend-stack-and-structure.md)).
 - **Regenerate OpenAPI Types (after any DRF serializer or URL change):**
   ```powershell
-  npm run openapi:gen
+  # backend/: write JSON (the --format flag keeps the .json extension valid)
+  .\.venv\Scripts\python.exe manage.py spectacular --file ..\frontend\openapi\schema.json --format openapi-json
+
+  # frontend/: regenerate TypeScript types from the checked-in schema
+  npm run openapi:gen:file
   ```
+  `npm run openapi:gen` against `http://127.0.0.1:8000/api/schema/` also works while the dev server is running.
 - **Run All Frontend Checks:**
   ```powershell
   npm run check

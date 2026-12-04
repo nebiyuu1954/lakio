@@ -24,6 +24,7 @@ CHECKS: tuple[tuple[str, list[str]], ...] = (
         "Migration drift check",
         [sys.executable, "manage.py", "makemigrations", "--check", "--dry-run"],
     ),
+    ("Docs consistency", [sys.executable, "scripts/check_docs.py"]),
     ("Pytest suite", [_tool("pytest"), "-v"]),
 )
 

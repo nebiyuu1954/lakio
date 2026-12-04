@@ -1,6 +1,6 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
 
 # Agent Working Agreement (`AGENTS.md`)
 
@@ -34,7 +34,12 @@ Every design spec and implementation feat must uphold these nine rules:
 8. **Webhook and SSRF defense:** Inbound/provider webhooks require cryptographic signature verification and replay bounds; outbound workflow webhooks must protect against SSRF and DNS rebinding.
 9. **Abuse control:** Enforce onboarding vetting, per-tenant rate limits, content safety checks, and immediate workspace pause capabilities to protect shared SES reputation.
 
-## 3. References
+## 3. API Keys & Documentation Freshness
+
+1. **API key lifecycle:** [ADR-0013](docs/architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md) is the source of truth for archived reads, expiry, scopes, revoke authority, denied-attempt auditing, and live-key creation. Do not change those rules without updating the ADR and the API Keys feature docs.
+2. **Doc freshness:** Behavior-changing PRs must update the affected docs in the same PR, bump `Last reviewed`, and keep the architecture doc's `Implementation: implemented | partial | design` banner accurate. `backend/scripts/check_docs.py` is the 8th gate in `backend/scripts/check.py`; the root `python check.py` runs all backend gates plus `frontend/npm run check`.
+
+## 4. References
 
 - Project plan & current phase: [`PLAN.md`](PLAN.md) (check here and [`docs/README.md`](docs/README.md) at the start of every session)
 - Master directory & task-to-doc routing table: [`docs/README.md`](docs/README.md) (check here first to load only the docs relevant to your feat)
