@@ -11,6 +11,7 @@ export type WorkspaceCapability =
   | 'api_keys:list'
   | 'api_keys:manage_sending'
   | 'api_keys:manage_full'
+  | 'api_keys:revoke'
   | 'billing:view'
   | 'billing:manage'
   | 'team:manage'
@@ -32,6 +33,7 @@ const ROLE_CAPABILITIES: Record<WorkspaceRole, ReadonlySet<WorkspaceCapability>>
     'api_keys:list',
     'api_keys:manage_sending',
     'api_keys:manage_full',
+    'api_keys:revoke',
     'billing:view',
     'billing:manage',
     'team:manage',
@@ -52,6 +54,7 @@ const ROLE_CAPABILITIES: Record<WorkspaceRole, ReadonlySet<WorkspaceCapability>>
     'api_keys:list',
     'api_keys:manage_sending',
     'api_keys:manage_full',
+    'api_keys:revoke',
     'billing:view',
     'billing:manage',
     'team:manage',

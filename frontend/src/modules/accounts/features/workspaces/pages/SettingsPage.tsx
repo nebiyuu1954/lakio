@@ -8,6 +8,7 @@ import { PageMeta } from '@/core/components/PageMeta';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
 import { can, type WorkspaceRole } from '../../../lib/rbac';
 import { useCurrentUser } from '../../auth/hooks';
+import { ApiKeysTab } from '../../api_keys/components/ApiKeysTab';
 import { AuditEventsTab } from '../../audit/components/AuditEventsTab';
 import { GeneralSettingsTab } from '../components/GeneralSettingsTab';
 import { TeamSettingsTab } from '../components/TeamSettingsTab';
@@ -145,10 +146,7 @@ function SettingsPage() {
 
           {can(role, 'api_keys:list') ? (
             <TabsContent value="api-keys">
-              <EmptyState
-                title="API keys arrive in Phase 2"
-                description="lk_live_ and lk_test_ key issuance, rotation, and scope management will connect here once backend Feat 2 (api_keys + mail) ships."
-              />
+              <ApiKeysTab workspace={workspace} />
             </TabsContent>
           ) : null}
 
