@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createAppQueryClient } from '@/core/lib/queryClient';
@@ -19,6 +20,10 @@ vi.mock('../api', async (importOriginal) => {
     updateWorkspaceMemberRole: vi.fn(),
   };
 });
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
 
 vi.mock('../../invitations/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../invitations/api')>();
@@ -125,5 +130,33 @@ describe('Workspace Settings Tabs (Slice 2)', () => {
     await user.click(screen.getByRole('button', { name: 'Remove & revoke 1 key(s)' }));
 
     expect(workspacesApi.removeWorkspaceMember).toHaveBeenCalledWith('ws-1', 'm-dev', ['key-1']);
+  });
+
+  it('hands the admin the Team page link after a role change', async () => {
+    const user = userEvent.setup();
+    vi.mocked(workspacesApi.updateWorkspaceMemberRole).mockResolvedValue({
+      ...sampleMembers[1]!,
+      role: 'ADMIN',
+    });
+
+    renderWithQuery(<TeamSettingsTab workspace={baseWorkspace} currentUserId="u-owner" />);
+
+    await user.selectOptions(await screen.findByLabelText('Role for dev@fintech.et'), 'ADMIN');
+
+    await waitFor(() =>
+      expect(workspacesApi.updateWorkspaceMemberRole).toHaveBeenCalledWith(
+        'ws-1',
+        'm-dev',
+        'ADMIN',
+      ),
+    );
+    expect(vi.mocked(toast.success)).toHaveBeenCalledWith(
+      'Updated dev@fintech.et to ADMIN.',
+      expect.objectContaining({
+        description: expect.stringContaining(
+          'http://localhost:3000/workspaces/ws-1/settings?tab=team&page=1&page_size=25',
+        ),
+      }),
+    );
   });
 });

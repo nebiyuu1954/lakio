@@ -34,10 +34,21 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
   const [inviteOpen, setInviteOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<WorkspaceMember | null>(null);
 
+  // Permissions are read from the server on load, so the member keeps their old role
+  // until they reload the Team page — hand the admin a link to send them.
+  const teamPageUrl = `${window.location.origin}/workspaces/${workspace.id}/settings?tab=team&page=1&page_size=25`;
+
   const handleRoleChange = async (member: WorkspaceMember, nextRole: AssignableRole) => {
     try {
       await updateRole.mutateAsync({ memberId: member.id, role: nextRole });
-      toast.success(`Updated ${member.email} to ${nextRole}.`);
+      toast.success(`Updated ${member.email} to ${nextRole}.`, {
+        description: `Their new permissions apply after they reload: ${teamPageUrl}`,
+        duration: 12_000,
+        action: {
+          label: 'Copy link',
+          onClick: () => void navigator.clipboard.writeText(teamPageUrl),
+        },
+      });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not update member role.');
     }
