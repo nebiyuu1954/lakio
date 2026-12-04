@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
@@ -9,6 +10,9 @@ from django.db.models import Q
 from django.utils import timezone
 
 from core.tenancy import WorkspaceScopedModel
+
+if TYPE_CHECKING:
+    from apps.accounts.facade import WorkspaceContextDTO
 
 
 class ApiKey(WorkspaceScopedModel):
@@ -75,3 +79,18 @@ class ApiKey(WorkspaceScopedModel):
         """Return True if the key has not been revoked or expired."""
         now = at or timezone.now()
         return self.revoked_at is None and (self.expires_at is None or self.expires_at > now)
+
+    def to_workspace_ctx(self) -> WorkspaceContextDTO:
+        """Return the immutable tenant context consumed by `IsWorkspaceMember` on `/v1`."""
+        from apps.accounts import facade
+
+        workspace = self.workspace
+        return facade.WorkspaceContextDTO(
+            workspace_id=workspace.id,
+            workspace_name=workspace.name,
+            status=workspace.status,
+            suspended_reason=workspace.suspended_reason,
+            is_disabled=workspace.is_disabled,
+            is_writable=workspace.is_writable,
+            role=None,
+        )
