@@ -1,6 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Frontend Routing, Multi-Tab Tenancy & RBAC UI Gating
 
@@ -27,7 +28,7 @@ Routes are declared centrally in `src/app/routes.ts` using `@tanstack/virtual-fi
 | `/workspaces/$workspaceId/domains` | `WorkspaceGuard` *(Phase 2 `mail`)* | Custom Domains (`DKIM`/`SPF`/`DMARC`/`MAIL FROM` + `DEGRADED` status) (`DEVELOPER`, `ADMIN`, `OWNER`) |
 | `/workspaces/$workspaceId/suppressions` | `WorkspaceGuard` *(Phase 2 `mail`)* | Per-tenant suppressions + bounce override vs. protected `COMPLAINT` (`DEVELOPER`, `ADMIN`, `OWNER`) |
 | `/workspaces/$workspaceId/webhooks` | `WorkspaceGuard` *(Phase 2 `mail`)* | Signed outbound webhooks (`DEVELOPER`, `ADMIN`, `OWNER`) |
-| `/workspaces/$workspaceId/settings` | `WorkspaceGuard` | Tabbed settings (`?tab=general\|api-keys\|team\|audit\|billing` via TanStack Router `validateSearch`): General / Lifecycle (`Owner`/`Admin`), API Keys (`Developer`/`Admin`/`Owner`), Team & Invitations (`Admin`/`Owner`), Audit Trail (`Admin`/`Owner`), Billing ETB Wallet & Receipts (`Accountant`/`Admin`/`Owner`) |
+| `/workspaces/$workspaceId/settings` | `WorkspaceGuard` | Tabbed settings (`?tab=general\|team\|audit\|api-keys\|billing` via TanStack Router `validateSearch`): General / Lifecycle (`Owner`/`Admin`), Team & Invitations (`Admin`/`Owner`), Audit Trail (`Admin`/`Owner`), API Keys (`Developer`/`Admin`/`Owner`; revoke target `Admin`/`Owner`), Billing ETB Wallet & Receipts (`Accountant`/`Admin`/`Owner`) |
 
 ## 2. Guards & Multi-Tab Workspace Switching
 
@@ -47,8 +48,10 @@ Backend DRF permissions are the security boundary; the frontend uses a declarati
 | Sidebar: Overview & Aggregate Usage | — | — | ✅ | ✅ | ✅ |
 | Sidebar: Delivery Logs, API Logs & Sandbox Inbox *(P0)* | ✅ | ✅ | — | ✅ | ✅ |
 | Action: Test Send (`lk_test_`) / Domains / Suppressions / Webhooks *(P0)* | — | ✅ | — | ✅ | ✅ |
-| Settings Tab: `API Keys` — List & create/revoke `sending_access` *(P0)* | — | ✅ | — | ✅ | ✅ |
-| Settings Tab: `API Keys` — Create/revoke `full_access` *(P0)* | — | — | — | ✅ | ✅ |
+| Settings Tab: `API Keys` — List & create `sending_access` *(P0)* | — | ✅ | — | ✅ | ✅ |
+| Settings Tab: `API Keys` — Create `full_access` *(P0)* | — | — | — | ✅ | ✅ |
+| Settings Tab: `API Keys` — Revoke any key *(ADR-0013 target)* | — | — | — | ✅ | ✅ |
+| Settings Tab: `API Keys` — Archived workspace read-only *(ADR-0013)* | — | ✅ | — | ✅ | ✅ |
 | Settings Tab: `Billing` (ETB Wallet, CBE/Telebirr receipts, VAT) *(P0)* | — | — | ✅ | ✅ | ✅ |
 | Settings Tab: `Team & Invitations` (invite, update role, remove member) | — | — | — | ✅ | ✅ |
 | Settings Tab: `Audit Trail` (`/audit-events` paginated table) | — | — | — | ✅ | ✅ |
@@ -56,7 +59,8 @@ Backend DRF permissions are the security boundary; the frontend uses a declarati
 | Settings Tab: `General` — Transfer ownership & Archive workspace | — | — | — | — | ✅ |
 
 - **Strict PII boundary:** `ACCOUNTANT` never sees Delivery Logs, Sandbox Inbox, or recipient/message bodies in the UI (matching [`../backend/authorization-and-tenancy.md`](../backend/authorization-and-tenancy.md#L27)).
-- **Default landing tab per role:** When a `VIEWER` or `DEVELOPER` opens `/workspaces/$workspaceId`, automatically land them on Logs / Sandbox Inbox (or Settings -> API Keys in Phase 1 before `mail` ships) instead of showing an unauthorized Overview page.
+- **Default landing tab per role:** Once `mail` ships, `VIEWER` and `DEVELOPER` should land on Logs / Sandbox Inbox instead of an unauthorized Overview page. Until then, `DEVELOPER` can open Settings -> API Keys directly; `VIEWER` has no dedicated workspace screen and sees the read-only workspace shell. The automatic redirect is target behavior, not yet implemented.
+- **Role-change propagation:** A member's role is only re-read on load (`GET /api/workspaces/$workspaceId`), so a changed role applies on their next reload. After a role update on the `Team & Invitations` tab, the acting admin's success toast therefore shows the Team page URL (`/workspaces/$workspaceId/settings?tab=team&page=1&page_size=25`) with a **Copy link** action, so they can send it to the member who then reloads to pick up the new role.
 
 ## 4. Workspace Lifecycle & Recovery UX ([ADR-0008](../decisions/0008-workspace-ownership-and-lifecycle.md), [ADR-0011](../decisions/0011-suspended-workspace-recovery-and-archiving.md))
 
@@ -68,7 +72,7 @@ The `WorkspaceStatusBanner` inside `DashboardLayout` reflects `workspace.status`
 | **`PENDING_REVIEW`** | Info banner: *"Under review — dashboard setup and `lk_test_` Sandbox testing remain enabled while platform staff verify your workspace."* |
 | **`ACTIVE`** | No warning banner; full P0 features enabled according to member role. |
 | **`SUSPENDED`** | Destructive alert showing `suspended_reason` (`PAYMENT_FAILED`, `EMAIL_REPUTATION`, `PHISHING_DETECTED`, `MANUAL`) + instructions. General write buttons are disabled with clear tooltips, **except the 3 `ADR-0011` recovery actions** remain enabled for authorized roles: **(1) Revoke API key**, **(2) Remove team member**, **(3) Upload payment receipt**. |
-| **`ARCHIVED`** | Read-only banner: *"This workspace is archived and read-only. Platform staff must restore it."* Every mutating action (including the 3 recovery writes) is disabled. |
+| **`ARCHIVED`** | Read-only banner: *"This workspace is archived and read-only. Platform staff must restore it."* Every mutating action (including the 3 recovery writes) is disabled. The API Keys tab remains visible read-only to roles with `api_keys:list`; `GET` still returns the key list, while `POST`/`DELETE` return `403 WORKSPACE_DISABLED` ([ADR-0013](../decisions/0013-api-key-lifecycle-scope-and-expiry.md) decision 1). |
 
 ### Offboarding & Ownership Flows (Built Into Phase 1 UI)
 

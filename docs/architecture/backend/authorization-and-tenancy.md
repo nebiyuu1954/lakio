@@ -1,6 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Authorization and Multi-Tenancy Design
 
@@ -19,12 +20,13 @@ This document specifies the target authorization and tenancy design elaborating 
 | View billing wallet balance, usage ledger & VAT invoices | ❌ | ❌ | ✅ | ✅ | ✅ |
 | Upload payment receipts & manage billing settings | ❌ | ❌ | ✅ | ✅ | ✅ |
 | List `ApiKey` metadata (`prefix`, `scopes`, `last_used_at`, never secret) | ❌ | ✅ | ❌ | ✅ | ✅ |
-| Issue or revoke `sending_access` API keys | ❌ | ✅ | ❌ | ✅ | ✅ |
+| Issue `sending_access` API keys | ❌ | ✅ | ❌ | ✅ | ✅ |
+| Revoke any API key (ADR-0013 target) | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Issue `full_access` API keys | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Manage members (`ADMIN` / `DEVELOPER` / `ACCOUNTANT` / `VIEWER`) & view audit log | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Transfer workspace ownership & delete/archive workspace | ❌ | ❌ | ❌ | ❌ | ✅ |
 
-> **Notes:** `WorkspaceMembership` is the single source of truth for roles (`OWNER`, `ADMIN`, `DEVELOPER`, `ACCOUNTANT`, `VIEWER`). Exactly one `OWNER` per workspace is enforced at the database level via a partial unique index (`uniq_workspace_single_owner`), while multiple `ADMIN`s are allowed; no `ADMIN` may demote or remove the `OWNER`. `Accountant` sees billing and aggregate usage dashboards but never inspects message bodies, recipients, or contact PII. `Viewer` and `Developer` intentionally inspect message delivery logs/API logs without accessing workspace billing/overview aggregates (`Accountant`/`Admin`/`Owner`). Only `Owner` and `Admin` may issue `full_access` API keys. When removing a member, the UI/API lists active `ApiKey` rows where `created_by == target_user` and offers to revoke selected keys in the same action ([ADR-0011](../decisions/0011-suspended-workspace-recovery-and-archiving.md)). *(In v2 when the `marketing` app launches per [ADR-0009](../decisions/0009-p0-delivery-core-scope.md), a `MARKETER` role will be added so marketing staff manage templates/contacts/campaigns without API key or DNS access.)* Workspace name, member count, and API key count remain visible in workspace settings to all roles.
+> **Notes:** `WorkspaceMembership` is the single source of truth for roles (`OWNER`, `ADMIN`, `DEVELOPER`, `ACCOUNTANT`, `VIEWER`). Exactly one `OWNER` per workspace is enforced at the database level via a partial unique index (`uniq_workspace_single_owner`), while multiple `ADMIN`s are allowed; no `ADMIN` may demote or remove the `OWNER`. `Accountant` sees billing and aggregate usage dashboards but never inspects message bodies, recipients, or contact PII. `Viewer` and `Developer` intentionally inspect message delivery logs/API logs without accessing workspace billing/overview aggregates (`Accountant`/`Admin`/`Owner`). Only `Owner` and `Admin` may issue `full_access` API keys. A key may carry both `sending_access` and `full_access`; `full_access` is a superset that includes sending ([ADR-0013](../decisions/0013-api-key-lifecycle-scope-and-expiry.md)). Only `Owner` and `Admin` may revoke any API key, including a `sending_access` key created by a `Developer`; `Developer` may still create `sending_access` keys. When removing a member, the UI/API lists active `ApiKey` rows where `created_by == target_user` and offers to revoke selected keys in the same action ([ADR-0011](../decisions/0011-suspended-workspace-recovery-and-archiving.md)). *(In v2 when the `marketing` app launches per [ADR-0009](../decisions/0009-p0-delivery-core-scope.md), a `MARKETER` role will be added so marketing staff manage templates/contacts/campaigns without API key or DNS access.)* Workspace name, member count, and API key count remain visible in workspace settings to all roles.
 
 ## Two Authentication Planes
 

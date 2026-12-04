@@ -1,6 +1,7 @@
 - **Status:** draft
-- **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # API Conventions & Surfaces (`api/`)
 
@@ -34,7 +35,7 @@ Every `4xx`/`5xx` API response conforms to `ErrorEnvelopeSerializer` ([core/exce
 
 ## Two-Surface Design & Schema Evolution
 
-- **Current Phase (Dashboard Accounts — Feats 1B–1C):** Unified tagged platform schema (`Auth`, `Workspaces`, `Invitations`, `Audit`) using cookie sessions (`cookieAuth`) + CSRF.
+- **Current Phase (Dashboard Accounts — Feats 1B–1C):** Unified tagged platform schema (`Auth`, `Workspaces`, `Invitations`, `Audit`, `API Keys`) using cookie sessions (`cookieAuth`) + CSRF.
 - **Upcoming Public `/v1/*` Split (Feat 2):** When developer `mail` endpoints launch (`Authorization: Bearer lk_live_...` / `lk_test_...`), add a dedicated public `/api/schema/public/` URLConf excluding internal dashboard/billing routes so external SDK generators only consume `/v1/*`.
 - **Pagination:** High-volume append-only dashboard logs (`audit-events`) use `StandardPageNumberPagination` (`page_size=25`, `max_page_size=100`); bounded lists (`workspaces`, `members`, `invitations`) return JSON arrays.
 

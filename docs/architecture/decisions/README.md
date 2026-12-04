@@ -1,6 +1,6 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
 
 # Architecture Decision Records (ADRs)
 
@@ -19,9 +19,10 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0004](0004-api-framework.md) | Django REST Framework for Public and Dashboard APIs | `accepted` | 2026-11-27 |
 | [0005](0005-tenancy-model.md) | Workspace Tenant Boundary & Mandatory QuerySet Scoping | `accepted` *(extended by 0008)* | 2026-11-27 |
 | [0006](0006-background-jobs.md) | Celery and Redis Background Job Architecture | `proposed` | 2026-11-27 |
-| [0007](0007-api-key-lookup-and-sandbox-keys.md) | Direct `key_hash` Lookup, Versioned Pepper Rotation & `eg_test_` Sandbox Keys | `accepted` *(updated by 0010)* | 2026-11-28 |
+| [0007](0007-api-key-lookup-and-sandbox-keys.md) | Direct `key_hash` Lookup, Versioned Pepper Rotation & `eg_test_` Sandbox Keys | `accepted` *(updated by 0010, extended by 0013)* | 2026-11-28 |
 | [0008](0008-workspace-ownership-and-lifecycle.md) | Workspace Ownership Role (`OWNER`) & Workspace Lifecycle State Machine | `accepted` *(updated by 0010, extended by 0011)* | 2026-11-28 |
 | [0009](0009-p0-delivery-core-scope.md) | Scope `mail` to P0 Delivery Core (Defer `marketing` & `workflows` Apps to P1/P2) | `accepted` | 2026-11-28 |
 | [0010](0010-lakio-naming-and-key-prefixes.md) | Lakio Brand Naming & `lk_live_` / `lk_test_` API Key Prefixes | `accepted` | 2026-11-29 |
-| [0011](0011-suspended-workspace-recovery-and-archiving.md) | Suspended Workspace Recovery Writes, Workspace Archiving (`ARCHIVED`), & Member-Removal Key Handling | `accepted` | 2026-11-29 |
+| [0011](0011-suspended-workspace-recovery-and-archiving.md) | Suspended Workspace Recovery Writes, Workspace Archiving (`ARCHIVED`), & Member-Removal Key Handling | `accepted` *(extended by 0013)* | 2026-11-29 |
 | [0012](0012-frontend-stack-and-structure.md) | Frontend Stack, Same-Origin `/api` Proxy & Feature-Sliced Structure | `accepted` | 2026-12-02 |
+| [0013](0013-api-key-lifecycle-scope-and-expiry.md) | API Key Lifecycle, Scope, Expiry & Audit Semantics | `accepted` | 2026-12-04 |

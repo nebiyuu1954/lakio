@@ -1,6 +1,8 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+
+> **Extended by [ADR-0013](0013-api-key-lifecycle-scope-and-expiry.md):** Archived workspaces keep a read-only API key list; all key writes remain blocked.
 
 # ADR-0011: Suspended Workspace Recovery Writes, Workspace Archiving (`ARCHIVED`), & Member-Removal Key Handling
 

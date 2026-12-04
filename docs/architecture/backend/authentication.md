@@ -1,6 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 > This document specifies the target authentication design established in [ADR-0002](../decisions/0002-dashboard-auth-sessions.md), [ADR-0007](../decisions/0007-api-key-lookup-and-sandbox-keys.md) (superseding [ADR-0003](../decisions/0003-api-key-hashing.md)), [ADR-0005](../decisions/0005-tenancy-model.md), [ADR-0008](../decisions/0008-workspace-ownership-and-lifecycle.md), and [ADR-0010](../decisions/0010-lakio-naming-and-key-prefixes.md).
 
@@ -24,7 +25,7 @@ This specification translates our authentication model from [ADR-0002](../decisi
 ## Developer API Key Verification Flow
 
 1. `ApiKeyAuthentication` extracts the raw token after `Bearer ` and requires either the `lk_live_` (`LIVE`) or `lk_test_` (`TEST` Sandbox Inbox) prefix (per [ADR-0007](../decisions/0007-api-key-lookup-and-sandbox-keys.md) and [ADR-0010](../decisions/0010-lakio-naming-and-key-prefixes.md)).
-2. Computes `key_hash = HMAC-SHA256(pepper, raw_key)` across configured active `SERVER_PEPPERS` (current `pepper_version` first, falling back to prior active rotation versions) and queries `accounts.ApiKey` where `key_hash` matches, `revoked_at IS NULL`, and `(expires_at IS NULL OR expires_at > now())` (selecting related `workspace`).
+2. Computes `key_hash = HMAC-SHA256(pepper, raw_key)` across configured active `SERVER_PEPPERS` (current `pepper_version` first, falling back to prior active rotation versions), queries `accounts.ApiKey` by `key_hash` with `select_related("workspace")`, then calls `ApiKey.is_active(at=now)` to reject revoked or expired keys. The current implementation does not add `revoked_at` / `expires_at` predicates to the SQL query.
 3. Rejects missing/invalid/revoked/expired tokens with `401` (`code` mapped in the global DRF exception handler).
-4. Attaches the resolved `ApiKey` (with `workspace`, `environment`, and `scopes`) onto `request.auth` without ever caching raw secrets or returning key secrets in list serializers. Live SES send paths additionally enforce `workspace.status == ACTIVE`, whereas `lk_test_` keys route to the Sandbox Inbox without external dispatch.
+4. Attaches the resolved `ApiKey` (with `workspace`, `environment`, and `scopes`) onto `request.auth` without ever caching raw secrets or returning key secrets in list serializers. Live SES send paths additionally enforce `workspace.status == ACTIVE`, whereas `lk_test_` keys route to the Sandbox Inbox without external dispatch. `lk_live_` keys may be created before the workspace is `ACTIVE`; only external dispatch waits for `ACTIVE` ([ADR-0013](../decisions/0013-api-key-lifecycle-scope-and-expiry.md) decision 4).
 5. Updates `last_used_at` on a throttled cadence to avoid write amplification on hot send paths.

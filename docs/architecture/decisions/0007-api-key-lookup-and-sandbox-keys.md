@@ -1,8 +1,10 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-28
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
 
 > **Updated by [ADR-0010](0010-lakio-naming-and-key-prefixes.md):** Token prefixes `eg_live_` / `eg_test_` are renamed to `lk_live_` / `lk_test_` for **Lakio**.
+>
+> **Extended by [ADR-0013](0013-api-key-lifecycle-scope-and-expiry.md):** API key expiry display, combinable scopes, revoke authority, denied-attempt auditing, and live-key creation timing.
 
 # ADR-0007: Direct `key_hash` Lookup, Versioned Pepper Rotation & `eg_test_` Sandbox Keys
 

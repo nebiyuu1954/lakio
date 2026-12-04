@@ -1,6 +1,6 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-30
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
 
 # Security Guidelines & Review Checklist (`lakio`)
 
@@ -36,9 +36,10 @@ When evaluating or implementing any trust-sensitive path, trace the concrete bou
   - Rotate session on login; destroy server-side session immediately on logout (avoid Plunk's non-revocable 7-day JWT gap).
   - On authenticated password change, call `update_session_auth_hash()` and purge other active sessions; on unauthenticated password reset, purge all sessions for the user.
 - **API key security (`lk_live_` / `lk_test_`):**
-  - Store only `HMAC-SHA256(pepper, raw_key)` across configured `SERVER_PEPPERS` (`pepper_version`); compare secrets with `hmac.compare_digest()`.
+  - Store only `HMAC-SHA256(pepper, raw_key)` with `pepper_version`; authenticate by indexed `key_hash` lookup, never by comparing raw secrets or calling `hmac.compare_digest()` on request input.
   - Never cache raw keys or serialize secrets in list/workspace responses (avoid Plunk's `GET /users/@me/projects` `project.secret` leak to non-admin members).
-  - Check `revoked_at IS NULL` and `expires_at` on every lookup—if caching key metadata, invalidate immediately on revoke/rotate/workspace suspend (avoid Plunk's 60s stale Redis key window).
+  - Check `revoked_at IS NULL` and `expires_at` on every lookup via `ApiKey.is_active()`—if caching key metadata, invalidate immediately on revoke/rotate/workspace suspend (avoid Plunk's 60s stale Redis key window).
+  - Record successful key create/revoke actions and denied management attempts in `AuditEvent` ([ADR-0013](../architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md)). Never store raw keys, `key_hash`, or bearer tokens in audit metadata. Failed bearer authentication has no workspace context and must go to structured security logs once `/v1/*` ships.
   - Enforce `lk_test_` keys strictly to Sandbox Inbox (never AWS SES, never deduct ETB wallet); enforce `workspace.status == ACTIVE` before live SES dispatch.
 - **Recovery, invites & auth throttling:**
   - Normalize email to trimmed lowercase on write and lookup (`UserManager.normalize_email`).
@@ -85,7 +86,7 @@ When evaluating or implementing any trust-sensitive path, trace the concrete bou
 - **Production hardening (`config/settings/prod.py`):** Require explicit `SECRET_KEY`, `SERVER_PEPPERS`, `ALLOWED_HOSTS`, `DEBUG = False`, `SECURE_PROXY_SSL_HEADER` (only when behind trusted ingress), and strict CORS allowlists (never `*` with credentials).
 - **Error hygiene:** Ensure the global DRF exception handler always emits `{code, message, details, request_id}` without stack traces, SQL errors, or secrets.
 - **Secret & dependency hygiene:** Keep `.env`, keys, and local uploads in `.gitignore`; pin dependencies in `uv.lock`; never use `eval()`, `exec()`, shell=True subprocesses, or raw SQL string interpolation.
-- **Future frontend (`P1`/`frontend/`):** Rely on framework auto-escaping; sanitize any HTML preview (e.g., Sandbox Inbox / email templates) in a sandboxed `iframe` (`sandbox=""` / strict CSP) or `DOMPurify` rather than raw DOM injection.
+- **Dashboard frontend (`frontend/`):** Rely on framework auto-escaping; sanitize any HTML preview (e.g., Sandbox Inbox / email templates) in a sandboxed `iframe` (`sandbox=""` / strict CSP) or `DOMPurify` rather than raw DOM injection.
 
 ---
 

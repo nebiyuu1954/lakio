@@ -1,6 +1,7 @@
 - **Status:** draft
-- **Last reviewed:** 2026-11-29
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Database Design (`accounts` App Baseline)
 
@@ -171,13 +172,13 @@ Custom user model inheriting `AbstractBaseUser` + `PermissionsMixin` with `USERN
 | `pepper_version` | `PositiveSmallIntegerField` | Non-null | `1` | Tracks which `SERVER_PEPPERS[version]` computed `key_hash` for zero-downtime pepper rotation ([ADR-0007](../decisions/0007-api-key-lookup-and-sandbox-keys.md)) |
 | `prefix` | `CharField(16)` | Non-null | — | `db_index=True` (non-unique display prefix: first 16 chars of `lk_live_` / `lk_test_` + 32 hex key; see [ADR-0007](../decisions/0007-api-key-lookup-and-sandbox-keys.md), [ADR-0010](../decisions/0010-lakio-naming-and-key-prefixes.md)) |
 | `key_hash` | `CharField(64)` | Non-null | — | `unique=True`, `db_index=True`; HMAC-SHA256 hex digest |
-| `scopes` | `ArrayField(CharField(32))` | Non-null | — | Allowed scopes (e.g. `full_access`, `sending_access`) |
+| `scopes` | `ArrayField(CharField(32))` | Non-null | — | Both `full_access` and `sending_access` are valid; a key may carry both, and `full_access` is a superset that includes sending ([ADR-0013](../decisions/0013-api-key-lifecycle-scope-and-expiry.md)) |
 | `created_by` | `ForeignKey(User)` | Nullable | `None` | `on_delete=SET_NULL`; creator user |
 | `created_at` | `DateTimeField` | Non-null | `auto_now_add` | Creation timestamp |
 | `updated_at` | `DateTimeField` | Non-null | `auto_now` | Last modification timestamp |
-| `last_used_at` | `DateTimeField` | Nullable | `None` | Last successful authentication timestamp |
-| `expires_at` | `DateTimeField` | Nullable | `None` | Optional hard expiration timestamp |
-| `revoked_at` | `DateTimeField` | Nullable | `None` | Set upon manual revocation |
+| `last_used_at` | `DateTimeField` | Nullable | `None` | Last successful authentication timestamp; refreshed at most once per 5 minutes |
+| `expires_at` | `DateTimeField` | Nullable | `None` | Optional hard expiration timestamp; computed server-side from `expires_in_days` (`1`–`3650`), and `None` means never ([ADR-0013](../decisions/0013-api-key-lifecycle-scope-and-expiry.md)) |
+| `revoked_at` | `DateTimeField` | Nullable | `None` | Set upon manual revocation; only `OWNER`/`ADMIN` may revoke ([ADR-0013](../decisions/0013-api-key-lifecycle-scope-and-expiry.md)) |
 | `revoked_by` | `ForeignKey(User)` | Nullable | `None` | `on_delete=SET_NULL`; revoking user |
 
 ### `AuditEvent`

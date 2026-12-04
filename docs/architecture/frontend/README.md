@@ -1,6 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-04
+- **Owner:** Nebiyu
+- **Implementation:** partial
 
 # Frontend Architecture (`frontend/`)
 
@@ -29,8 +30,8 @@ Per [ADR-0009](../decisions/0009-p0-delivery-core-scope.md), P0 ships only Deliv
 
 | Phase | Frontend Module | Screens & Flows | Backend Alignment |
 | :--- | :--- | :--- | :--- |
-| **Phase 1 (Ready Now)** | `accounts` | Custom landing (`/`), Auth (`/login`, `/register`, `/verify-email`, `/reset-password`), Invitation accept (`/accept-invite`), Workspace list/create/switcher, Dashboard shell & lifecycle banners, Workspace Settings (`General`, `Team & Invites` + member-removal `created-keys` modal, `Transfer Ownership`, `Archive`), Audit Trail (`/audit-events`), Account Settings (`/account` + delete guard) | `accounts` Feats 1A–1C (already implemented) |
-| **Phase 2 (Follows `mail`)** | `accounts` (`api_keys`) + `mail` | API Keys (`lk_live_` / `lk_test_` copy-once modal), Sandbox Inbox (`lk_test_`), Test Send modal, Domains (`DKIM`/`SPF`/`DMARC`/`MAIL FROM` + `DEGRADED` badge), Delivery & API Logs (`@tanstack/react-table`), Suppressions (bounce override vs. protected `COMPLAINT`), Signed Webhooks | Backend Feats 2–3 (`mail` + `api_keys`) |
+| **Phase 1 (Ready Now)** | `accounts` | Custom landing (`/`), Auth (`/login`, `/register`, `/verify-email`, `/reset-password`), Invitation accept (`/accept-invite`), Workspace list/create/switcher, Dashboard shell & lifecycle banners, Workspace Settings (`General`, `Team & Invites` + member-removal `created-keys` modal, `Transfer Ownership`, `Archive`), API Keys (`lk_live_` / `lk_test_` copy-once modal, expiry presets/custom/no-expiry, `Expired` badge, `OWNER`/`ADMIN` revoke), Audit Trail (`/audit-events`), Account Settings (`/account` + delete guard) | `accounts` Feats 1A–1C + API Keys (implemented) |
+| **Phase 2 (Follows `mail`)** | `mail` | Sandbox Inbox (`lk_test_`), Test Send modal, Domains (`DKIM`/`SPF`/`DMARC`/`MAIL FROM` + `DEGRADED` badge), Delivery & API Logs (`@tanstack/react-table`), Suppressions (bounce override vs. protected `COMPLAINT`), Signed Webhooks | Backend Feat 3 (`mail`) |
 | **Phase 3 (Follows `billing`)** | `billing` | ETB prepaid wallet balance, CBE/Telebirr receipt screenshot upload, TIN/VAT invoice metadata, Usage Ledger & charts (`recharts`) | Backend Feat 4 (`billing`) |
 | **Deferred (`P1`/`P2`)** | `marketing` / `workflows` | Templates, Contacts, Segments, Campaigns (`P1`), Visual Workflows & Inbound (`P2`) | Post-v1 ([`PLAN.md`](../../../PLAN.md)) |
 
