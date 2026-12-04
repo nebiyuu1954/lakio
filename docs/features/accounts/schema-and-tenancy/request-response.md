@@ -1,6 +1,6 @@
 - **Status:** draft
 - **Last reviewed:** 2026-11-30
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 > **Scope Note (`[Planned — Endpoints Implemented in Feats 1B–1D]`):** Feat 1A implements the PostgreSQL models, constraints, `WorkspaceScopedMixin`, `RequestIDMiddleware`, and DRF error envelope. The HTTP routes below are target JSON contracts for **Feats 1B–1D** (and `mail` in Feat 2) exercising these Feat 1A models.
 

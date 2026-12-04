@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-12-02
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # Workspaces & Ownership — JSON Request / Response Scenarios
 

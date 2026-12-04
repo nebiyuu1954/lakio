@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-30
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # `accounts` Schema & Multi-Tenancy Foundation (Feat 1A)
 

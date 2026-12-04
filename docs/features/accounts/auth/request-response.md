@@ -1,6 +1,6 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-30
-- **Owner:** unassigned
+- **Last reviewed:** 2026-12-03
+- **Owner:** Nebiyu
 
 # Dashboard Authentication — JSON Request & Response Scenarios
 

@@ -1,6 +1,6 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-11-30
-- **Owner:** unassigned
+- **Owner:** Nebiyu
 
 # Core Primitives — JSON Request & Response Scenarios
 
