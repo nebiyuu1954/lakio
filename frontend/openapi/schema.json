@@ -948,6 +948,213 @@
                 }
             }
         },
+        "/api/workspaces/{workspace_id}/api-keys": {
+            "get": {
+                "operationId": "workspaces_api_keys_list",
+                "description": "Lists workspace API key metadata (`OWNER`/`ADMIN`/`DEVELOPER`). Never exposes `key_hash` or raw secrets.",
+                "summary": "List API keys",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "API Keys"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ApiKey"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Forbidden."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "workspaces_api_keys_create",
+                "description": "Mints an `lk_live_` or `lk_test_` key, stores only `HMAC-SHA256(pepper, raw_key)` with the current `pepper_version`, logs `api_key.created`, and reveals the raw `secret` exactly once. `expires_in_days` is optional; omit it or send null for a key that never expires.",
+                "summary": "Create API key",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "API Keys"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiKeyCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiKeyCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiKeyCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiKeyCreated"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Validation error."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Insufficient role or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/api/workspaces/{workspace_id}/api-keys/{key_id}": {
+            "delete": {
+                "operationId": "workspaces_api_keys_destroy",
+                "description": "Revokes a key inside its own workspace (`404` for foreign IDs; repeating is idempotent). Only `OWNER`/`ADMIN` may revoke. Still permitted while `SUSPENDED` ([ADR-0011]), and blocked once `ARCHIVED`.",
+                "summary": "Revoke API key",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "key_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "API Keys"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "API key revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Insufficient role or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
         "/api/workspaces/{workspace_id}/archive": {
             "post": {
                 "operationId": "workspaces_archive_create",
@@ -1801,6 +2008,199 @@
     },
     "components": {
         "schemas": {
+            "ApiKey": {
+                "type": "object",
+                "description": "Read-only API key metadata (never exposes `key_hash` or the raw secret).",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "environment": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "scopes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "created_by_email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "revoked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "revoked_by_email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "created_by_email",
+                    "environment",
+                    "expires_at",
+                    "id",
+                    "last_used_at",
+                    "name",
+                    "prefix",
+                    "revoked_at",
+                    "revoked_by_email",
+                    "scopes"
+                ]
+            },
+            "ApiKeyCreate": {
+                "type": "object",
+                "description": "Input serializer for minting a scoped `lk_live_` / `lk_test_` API key.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "environment": {
+                        "$ref": "#/components/schemas/EnvironmentEnum"
+                    },
+                    "scopes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ScopesEnum"
+                        }
+                    },
+                    "expires_in_days": {
+                        "type": "integer",
+                        "maximum": 3650,
+                        "minimum": 1,
+                        "nullable": true,
+                        "description": "Number of days until the key expires. Omit or send null for no expiry."
+                    }
+                },
+                "required": [
+                    "environment",
+                    "name",
+                    "scopes"
+                ]
+            },
+            "ApiKeyCreated": {
+                "type": "object",
+                "description": "Creation response adding the raw `secret`, revealed exactly once.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "environment": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "scopes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "created_by_email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "revoked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "revoked_by_email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "secret": {
+                        "type": "string",
+                        "description": "Return the one-time raw key from serializer context (never persisted).",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "created_by_email",
+                    "environment",
+                    "expires_at",
+                    "id",
+                    "last_used_at",
+                    "name",
+                    "prefix",
+                    "revoked_at",
+                    "revoked_by_email",
+                    "scopes",
+                    "secret"
+                ]
+            },
             "AuditEvent": {
                 "type": "object",
                 "description": "Read-only representation of an immutable workspace audit event.",
@@ -1869,6 +2269,14 @@
                 "required": [
                     "csrf_token"
                 ]
+            },
+            "EnvironmentEnum": {
+                "enum": [
+                    "LIVE",
+                    "TEST"
+                ],
+                "type": "string",
+                "description": "* `LIVE` - Live\n* `TEST` - Test"
             },
             "ErrorEnvelope": {
                 "type": "object",
@@ -2212,6 +2620,14 @@
                 ],
                 "type": "string",
                 "description": "* `ADMIN` - Admin\n* `DEVELOPER` - Developer\n* `ACCOUNTANT` - Accountant\n* `VIEWER` - Viewer"
+            },
+            "ScopesEnum": {
+                "enum": [
+                    "full_access",
+                    "sending_access"
+                ],
+                "type": "string",
+                "description": "* `full_access` - Full Access\n* `sending_access` - Sending Access"
             },
             "TransferOwnership": {
                 "type": "object",

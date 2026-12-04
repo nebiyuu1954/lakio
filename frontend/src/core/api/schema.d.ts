@@ -276,6 +276,50 @@ export interface paths {
         patch: operations["workspaces_partial_update"];
         trace?: never;
     };
+    "/api/workspaces/{workspace_id}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List API keys
+         * @description Lists workspace API key metadata (`OWNER`/`ADMIN`/`DEVELOPER`). Never exposes `key_hash` or raw secrets.
+         */
+        get: operations["workspaces_api_keys_list"];
+        put?: never;
+        /**
+         * Create API key
+         * @description Mints an `lk_live_` or `lk_test_` key, stores only `HMAC-SHA256(pepper, raw_key)` with the current `pepper_version`, logs `api_key.created`, and reveals the raw `secret` exactly once. `expires_in_days` is optional; omit it or send null for a key that never expires.
+         */
+        post: operations["workspaces_api_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke API key
+         * @description Revokes a key inside its own workspace (`404` for foreign IDs; repeating is idempotent). Only `OWNER`/`ADMIN` may revoke. Still permitted while `SUSPENDED` ([ADR-0011]), and blocked once `ARCHIVED`.
+         */
+        delete: operations["workspaces_api_keys_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace_id}/archive": {
         parameters: {
             query?: never;
@@ -468,6 +512,58 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Read-only API key metadata (never exposes `key_hash` or the raw secret). */
+        ApiKey: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly environment: string;
+            readonly prefix: string;
+            readonly scopes: string[];
+            /** Format: email */
+            readonly created_by_email: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly last_used_at: string | null;
+            /** Format: date-time */
+            readonly expires_at: string | null;
+            /** Format: date-time */
+            readonly revoked_at: string | null;
+            /** Format: email */
+            readonly revoked_by_email: string | null;
+        };
+        /** @description Input serializer for minting a scoped `lk_live_` / `lk_test_` API key. */
+        ApiKeyCreate: {
+            name: string;
+            environment: components["schemas"]["EnvironmentEnum"];
+            scopes: components["schemas"]["ScopesEnum"][];
+            /** @description Number of days until the key expires. Omit or send null for no expiry. */
+            expires_in_days?: number | null;
+        };
+        /** @description Creation response adding the raw `secret`, revealed exactly once. */
+        ApiKeyCreated: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly environment: string;
+            readonly prefix: string;
+            readonly scopes: string[];
+            /** Format: email */
+            readonly created_by_email: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly last_used_at: string | null;
+            /** Format: date-time */
+            readonly expires_at: string | null;
+            /** Format: date-time */
+            readonly revoked_at: string | null;
+            /** Format: email */
+            readonly revoked_by_email: string | null;
+            /** @description Return the one-time raw key from serializer context (never persisted). */
+            readonly secret: string;
+        };
         /** @description Read-only representation of an immutable workspace audit event. */
         AuditEvent: {
             /** Format: uuid */
@@ -489,6 +585,12 @@ export interface components {
         CsrfTokenResponse: {
             readonly csrf_token: string;
         };
+        /**
+         * @description * `LIVE` - Live
+         *     * `TEST` - Test
+         * @enum {string}
+         */
+        EnvironmentEnum: "LIVE" | "TEST";
         /** @description Canonical Lakio JSON error payload (`{code, message, details, request_id}`). */
         ErrorEnvelope: {
             readonly code: string;
@@ -605,6 +707,12 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "ADMIN" | "DEVELOPER" | "ACCOUNTANT" | "VIEWER";
+        /**
+         * @description * `full_access` - Full Access
+         *     * `sending_access` - Sending Access
+         * @enum {string}
+         */
+        ScopesEnum: "full_access" | "sending_access";
         /** @description Input serializer for transferring workspace OWNER role. */
         TransferOwnership: {
             /** Format: uuid */
@@ -1351,6 +1459,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
+            };
+            /** @description Insufficient role or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_api_keys_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKey"][];
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_api_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApiKeyCreate"];
+                "multipart/form-data": components["schemas"]["ApiKeyCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+            /** @description Validation error. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Insufficient role or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_api_keys_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API key revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Insufficient role or workspace disabled. */
             403: {
