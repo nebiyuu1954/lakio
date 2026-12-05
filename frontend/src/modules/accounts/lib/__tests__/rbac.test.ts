@@ -8,6 +8,7 @@ describe('RBAC UI permissions', () => {
     expect(can('ACCOUNTANT', 'billing:manage')).toBe(true);
     expect(can('ACCOUNTANT', 'logs:view')).toBe(false);
     expect(can('ACCOUNTANT', 'api_keys:list')).toBe(false);
+    expect(can('ACCOUNTANT', 'workspace:submit_review')).toBe(false);
 
     expect(can('DEVELOPER', 'api_keys:manage_sending')).toBe(true);
     expect(can('DEVELOPER', 'api_keys:manage_full')).toBe(false);

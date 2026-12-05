@@ -72,12 +72,7 @@ const ROLE_CAPABILITIES: Record<WorkspaceRole, ReadonlySet<WorkspaceCapability>>
     'api_keys:list',
     'api_keys:manage_sending',
   ]),
-  ACCOUNTANT: new Set<WorkspaceCapability>([
-    'overview:view',
-    'billing:view',
-    'billing:manage',
-    'workspace:submit_review',
-  ]),
+  ACCOUNTANT: new Set<WorkspaceCapability>(['overview:view', 'billing:view', 'billing:manage']),
   VIEWER: new Set<WorkspaceCapability>(['logs:view', 'sandbox:view']),
 };
 
