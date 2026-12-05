@@ -3,15 +3,19 @@ import * as React from 'react';
 
 import { cn } from '@/core/lib/cn';
 
+// Soft, pill-shaped status badges: a pale background with strong text in the same hue.
 const badgeVariants = cva(
-  'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors',
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
+        default: 'border-transparent bg-secondary text-secondary-foreground',
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        destructive: 'border-transparent bg-destructive text-destructive-foreground',
+        neutral: 'border-transparent bg-muted text-muted-foreground',
         outline: 'text-foreground',
+        success: 'border-transparent bg-success-soft text-success',
+        warning: 'border-transparent bg-warning-soft text-warning',
+        destructive: 'border-transparent bg-danger-soft text-danger',
       },
     },
     defaultVariants: {

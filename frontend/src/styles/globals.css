@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-border: hsl(var(--border));
@@ -31,6 +31,14 @@
 
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+
+  /* Status colors: soft background + strong text, used by badges and banners. */
+  --color-success: hsl(var(--success));
+  --color-success-soft: hsl(var(--success-soft));
+  --color-warning: hsl(var(--warning));
+  --color-warning-soft: hsl(var(--warning-soft));
+  --color-danger: hsl(var(--danger));
+  --color-danger-soft: hsl(var(--danger-soft));
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -67,6 +75,13 @@
     --border: 220 22% 90%;
     --input: 220 22% 88%;
     --ring: 221 51% 16%;
+
+    --success: 145 63% 22%;
+    --success-soft: 141 79% 93%;
+    --warning: 26 83% 24%;
+    --warning-soft: 48 96% 89%;
+    --danger: 0 63% 31%;
+    --danger-soft: 0 93% 94%;
 
     --radius: 0.5rem;
   }
