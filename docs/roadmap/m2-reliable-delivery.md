@@ -1,0 +1,67 @@
+- **Status:** accepted
+- **Last reviewed:** 2026-12-06
+- **Owner:** Nebiyu
+
+# M2: Reliable Delivery
+
+## Goal
+
+Sending is safe to retry, survives SES errors, and learns from bounces and complaints.
+
+## Status
+
+`not started`.
+
+## In scope
+
+| Feature | What the user gets | App | Feature file |
+| :--- | :--- | :--- | :--- |
+| Idempotency | Retrying with the same `Idempotency-Key` never sends twice. | `mail` | `features/mail/idempotency.md` |
+| Batch send | `POST /v1/emails/batch`, up to 100 emails per call. | `mail` | `features/mail/batch-send.md` |
+| Attachments | Files sent with an email, stored in object storage, not the database. | `mail` | `features/mail/attachments.md` |
+| Retries and SES rate limit | Temporary SES errors retried safely; workers never exceed the SES send rate. | `mail` | `features/mail/delivery-worker.md` (extended) |
+| SES feedback | Delivered, bounced, and complained events from AWS update the message. Simulator sends do not count against reputation. | `mail` | `features/mail/ses-feedback.md` |
+| Status machine | Message status only moves forward: `queued` → `sending` → `sent` → `delivered` / `bounced` / `complained`, or `failed`. | `mail` | in `send-email.md` |
+| Suppression list | Hard bounces and complaints block the address for that workspace; members can see why and clear an accidental bounce (never a complaint). Dashboard page. | `mail` | `features/mail/suppressions.md` |
+| Maintenance sweeps | Self-healing jobs for stuck messages, expired idempotency keys, and old data. | `mail` | `features/mail/sweeps.md` |
+| Dashboard: Messages | Search messages and open one to see its event timeline. | frontend | in `send-email.md` |
+
+## Out of scope
+
+| Item | Where it went |
+| :--- | :--- |
+| Outbound webhooks to customers | M3 |
+| Per-workspace bounce rates and auto-pause | M5 |
+| Open/click tracking | v2 |
+
+## Questions to decide first
+
+`EM-1`, `EM-5`, `EM-6`, `EM-7`, `EM-9`, `EM-10`, `WK-2`, `WK-3`, `WK-4`, `WK-6`, `SC-8`.
+
+## Concepts to understand
+
+Idempotency; state machines and why status never moves backwards; verifying a signed message from AWS (SNS); retries with backoff and why a timeout is not a failure; rate limiting with a shared token bucket; object storage; periodic jobs (Celery Beat).
+
+## Risks
+
+R4 (one bad customer), R7 (spam placement).
+
+## Exit demo
+
+Sending to the SES bounce simulator suppresses the address, and a retried request with the same `Idempotency-Key` does not send twice.
+
+## Checklist
+
+- [ ] Decide the questions above
+- [ ] Write the feature files listed above
+- [ ] Idempotency, with tests
+- [ ] Batch send, with tests
+- [ ] Attachments in object storage, with tests
+- [ ] Retry rules and shared SES rate limit, with tests
+- [ ] SES feedback endpoint with signature verification, with tests
+- [ ] Status machine rejects backward moves, with tests
+- [ ] Suppression list, lookup, and safe override, with tests
+- [ ] Maintenance sweeps, with tests
+- [ ] Dashboard: Messages list and detail, Suppressions page
+- [ ] Exit demo works
+- [ ] Security checklist reviewed for webhook and mail changes

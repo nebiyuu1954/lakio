@@ -1,0 +1,64 @@
+- **Status:** accepted
+- **Last reviewed:** 2026-12-06
+- **Owner:** Nebiyu
+
+# M1: First Email
+
+## Goal
+
+A developer verifies a domain and sends one email through the API, delivered by a background worker through SES.
+
+## Status
+
+`not started` (current milestone).
+
+## In scope
+
+| Feature | What the user gets | App | Feature file |
+| :--- | :--- | :--- | :--- |
+| Sending domains | Add a domain, copy the DKIM/SPF/DMARC records into DNS, press "verify", see its status. Dashboard Domains page. | `mail` | `features/mail/domains.md` |
+| Single send API | `POST /v1/emails` (from, to, subject, HTML/text) returns a message id; `GET /v1/emails/{id}` shows its status. Every message is tagged `transactional`. | `mail` | `features/mail/send-email.md` |
+| Background sending | The API saves the message and answers at once; a Celery worker sends it to SES. | `mail` | `features/mail/delivery-worker.md` |
+| Billing stub | An "always allow" check so sending works before M4. | `billing` | (replaced by M4's quota feature) |
+
+**Manual step until M5:** platform staff set a workspace to `ACTIVE` in Django Admin so it can send live.
+
+## Out of scope
+
+| Item | Where it went |
+| :--- | :--- |
+| Idempotency, batch, attachments, retries, bounce handling | M2 |
+| `lk_test_` Sandbox Inbox | M3 |
+| Real billing | M4 |
+| Custom `MAIL FROM`, DNS drift alerts, KYC | M5 |
+| Templates, scheduled sends | v2 |
+
+## Questions to decide first
+
+`WK-0`, `WK-1`, `WK-7`, `IN-2`, `IN-3`, `DM-1`, `EM-3`, `EM-4` in [`../product/open-questions-and-risks.md`](../product/open-questions-and-risks.md).
+
+## Concepts to understand
+
+DNS records for email (DKIM, SPF, DMARC); what a background job and a queue are; database transactions and why jobs are queued only after the commit; why a worker re-checks the workspace in the database instead of trusting the job; the `/v1` API key plane vs the dashboard session plane.
+
+## Risks
+
+R1 (SES access), R7 (spam placement).
+
+## Exit demo
+
+A `curl` request with an `lk_live_` key puts an email in a Gmail inbox from a verified domain.
+
+## Checklist
+
+- [ ] Decide `WK-0` (accept ADR-0006), `WK-1`, `WK-7`, `IN-3`
+- [ ] Decide `DM-1`, `EM-3`, `EM-4`
+- [ ] Write `domains.md`, `send-email.md`, `delivery-worker.md`
+- [ ] Domains: model, verify against SES, endpoints, tests
+- [ ] Dashboard: Domains page
+- [ ] `Message` model and `/v1` routing with API key authentication
+- [ ] `POST /v1/emails` and `GET /v1/emails/{id}`, with tenancy and lifecycle tests
+- [ ] Celery send task and SES client, queued after commit, with tests
+- [ ] Billing "allow all" stub behind the billing facade
+- [ ] Exit demo works against SES (sandbox recipient until production access)
+- [ ] Security checklist reviewed for mail and API key changes
