@@ -1,4 +1,6 @@
-import { Badge } from '@/core/ui/badge';
+import { Archive, Clock, FlaskConical, ShieldAlert, type LucideIcon } from 'lucide-react';
+
+import { Alert, AlertDescription, AlertTitle } from '@/core/ui/alert';
 import type { WorkspaceStatus } from '@/modules/accounts/lib/lifecycle';
 
 interface WorkspaceStatusBannerProps {
@@ -8,48 +10,54 @@ interface WorkspaceStatusBannerProps {
 
 const STATUS_COPY: Record<
   Exclude<WorkspaceStatus, 'ACTIVE'>,
-  { title: string; body: string; variant: 'secondary' | 'destructive' | 'outline' }
+  {
+    title: string;
+    body: string;
+    icon: LucideIcon;
+    variant: 'default' | 'warning' | 'destructive';
+  }
 > = {
   SANDBOX: {
     title: 'Sandbox mode',
-    body: 'Use lk_test_ keys to inspect emails in the Sandbox Inbox. Submit your workspace for review to unlock live Amazon SES sending.',
-    variant: 'secondary',
+    body: 'Use lk_test_ keys to try sending safely. Submit your workspace for review to unlock live sending.',
+    icon: FlaskConical,
+    variant: 'warning',
   },
   PENDING_REVIEW: {
-    title: 'Pending review',
-    body: 'Your workspace is under staff verification. Dashboard setup and lk_test_ Sandbox testing remain enabled.',
-    variant: 'outline',
+    title: 'Under review',
+    body: 'Our team is reviewing your workspace. Setup and sandbox testing keep working meanwhile.',
+    icon: Clock,
+    variant: 'warning',
   },
   SUSPENDED: {
     title: 'Workspace suspended',
-    body: 'General writes and sending are paused. You may still revoke API keys, remove team members, or upload a payment receipt.',
+    body: 'Sending and most changes are paused. You can still revoke API keys and remove team members.',
+    icon: ShieldAlert,
     variant: 'destructive',
   },
   ARCHIVED: {
     title: 'Workspace archived',
-    body: 'This workspace is archived and read-only. Contact platform support to restore it.',
-    variant: 'outline',
+    body: 'This workspace is archived and read-only. Contact support to restore it.',
+    icon: Archive,
+    variant: 'default',
   },
 };
 
 export function WorkspaceStatusBanner({ status, suspendedReason }: WorkspaceStatusBannerProps) {
   if (status === 'ACTIVE') return null;
   const copy = STATUS_COPY[status];
+  const Icon = copy.icon;
 
   return (
-    <div
-      role="status"
-      className="mb-6 flex flex-col gap-2 rounded-lg border bg-card px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div className="space-y-0.5">
-        <div className="flex items-center gap-2">
-          <Badge variant={copy.variant}>{copy.title}</Badge>
-          {suspendedReason ? (
-            <span className="font-mono text-xs text-muted-foreground">{suspendedReason}</span>
-          ) : null}
-        </div>
-        <p className="text-muted-foreground">{copy.body}</p>
+    <Alert variant={copy.variant} className="mb-6">
+      <Icon aria-hidden="true" />
+      <div>
+        <AlertTitle>{copy.title}</AlertTitle>
+        <AlertDescription>
+          {copy.body}
+          {suspendedReason ? <span className="mt-1 block">Reason: {suspendedReason}</span> : null}
+        </AlertDescription>
       </div>
-    </div>
+    </Alert>
   );
 }
