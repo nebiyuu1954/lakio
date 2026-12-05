@@ -1,5 +1,5 @@
 - **Status:** superseded (by [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md))
-- **Last reviewed:** 2026-11-27
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 # ADR-0003: Hashed, Scoped Multi-Key Architecture (`eg_live_`)
@@ -34,8 +34,8 @@ Model developer API credentials in a dedicated `accounts.ApiKey` table supportin
 
 ## Links to Affected Docs
 
-- [`../backend/authentication.md`](../backend/authentication.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
+- [`../../features/accounts/api-keys.md`](../../features/accounts/api-keys.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)
 - [`../../research/plunk/workflows/authentication.md`](../../research/plunk/workflows/authentication.md)
 
 ## Decision Confirmed

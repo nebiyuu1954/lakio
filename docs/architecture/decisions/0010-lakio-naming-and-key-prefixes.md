@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-29
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 # ADR-0010: Lakio Brand Naming & `lk_live_` / `lk_test_` API Key Prefixes
@@ -35,5 +35,5 @@ Standardize project naming and API token prefixes across all code, packages, and
 - [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md)
 - [ADR-0008](0008-workspace-ownership-and-lifecycle.md)
 - [`../../../README.md`](../../../README.md)
-- [`../backend/authentication.md`](../backend/authentication.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
+- [`../../features/accounts/api-keys.md`](../../features/accounts/api-keys.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)

@@ -1,10 +1,10 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-04
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 # ADR-0013: API Key Lifecycle, Scope, Expiry & Audit Semantics
 
-- **Status:** Accepted (extends [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md) and [ADR-0011](0011-suspended-workspace-recovery-and-archiving.md))
+- **Status:** Accepted (extends [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md) and [ADR-0011](0011-suspended-workspace-recovery-and-archiving.md); the docs-inventory rule under Consequences is narrowed by [ADR-0014](0014-documentation-structure.md))
 - **Date:** 2026-12-04
 
 ## Context
@@ -120,8 +120,5 @@ This ADR records the accepted product decisions. It also marks which decisions a
 
 - [ADR-0007: Direct `key_hash` Lookup & Sandbox Keys](0007-api-key-lookup-and-sandbox-keys.md)
 - [ADR-0011: Suspended Recovery & Archiving](0011-suspended-workspace-recovery-and-archiving.md)
-- [`../backend/authentication.md`](../backend/authentication.md)
-- [`../backend/authorization-and-tenancy.md`](../backend/authorization-and-tenancy.md)
-- [`../../features/accounts/api_keys/overview.md`](../../features/accounts/api_keys/overview.md)
-- [`../../features/accounts/api_keys/request-response.md`](../../features/accounts/api_keys/request-response.md)
-- [`../../features/accounts/api_keys/browser-verification.md`](../../features/accounts/api_keys/browser-verification.md)
+- [`../../features/accounts/api-keys.md`](../../features/accounts/api-keys.md)
+- [`../tenancy.md`](../tenancy.md)

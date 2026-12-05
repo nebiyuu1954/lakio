@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-27
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 # ADR-0004: Django REST Framework for Public and Dashboard APIs
@@ -36,7 +36,7 @@ Standardize on **Django REST Framework (DRF)** for **both** the public developer
 
 ## Links to Affected Docs
 
-- [`../system-overview.md`](../system-overview.md)
-- [`../backend/api/README.md`](../backend/api/README.md)
-- [`../backend/authorization-and-tenancy.md`](../backend/authorization-and-tenancy.md)
-- [`../../development/coding-standards.md`](../../development/coding-standards.md)
+- [`../system-map.md`](../system-map.md)
+- [`../backend/conventions.md`](../backend/conventions.md)
+- [`../tenancy.md`](../tenancy.md)
+- [`../../development/standards-and-testing.md`](../../development/standards-and-testing.md)

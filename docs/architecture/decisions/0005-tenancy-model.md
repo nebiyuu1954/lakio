@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-27
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 > **Extended by [ADR-0008](0008-workspace-ownership-and-lifecycle.md):** Adds the `OWNER` role invariant and the four-state `Workspace.status` lifecycle (`SANDBOX`, `PENDING_REVIEW`, `ACTIVE`, `SUSPENDED`) backing `is_disabled`.
@@ -38,8 +38,8 @@ Adopt `Workspace` as the strict tenant boundary across all three modular-monolit
 
 ## Links to Affected Docs
 
-- [`../backend/authorization-and-tenancy.md`](../backend/authorization-and-tenancy.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
+- [`../tenancy.md`](../tenancy.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)
 - [`../../research/plunk/workflows/authorization-and-tenancy.md`](../../research/plunk/workflows/authorization-and-tenancy.md)
 
 ## Decision Confirmed

@@ -1,8 +1,8 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-27
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
-> **Implementation note ([`authentication.md`](../backend/authentication.md)):** Because DRF `APIView` bypasses Django's `CsrfViewMiddleware` and DRF `SessionAuthentication` enforces CSRF only when `request.user` is already authenticated, anonymous unsafe auth endpoints (`POST /auth/login`, `POST /auth/register`, `POST /auth/password-reset/confirm`, etc.) must be explicitly wrapped with `@method_decorator(csrf_protect, name="dispatch")` alongside `GET /auth/csrf` (`@ensure_csrf_cookie`).
+> **Implementation note ([`../../features/accounts/auth.md`](../../features/accounts/auth.md)):** Because DRF `APIView` bypasses Django's `CsrfViewMiddleware` and DRF `SessionAuthentication` enforces CSRF only when `request.user` is already authenticated, anonymous unsafe auth endpoints (`POST /auth/login`, `POST /auth/register`, `POST /auth/password-reset/confirm`, etc.) must be explicitly wrapped with `@method_decorator(csrf_protect, name="dispatch")` alongside `GET /auth/csrf` (`@ensure_csrf_cookie`).
 
 # ADR-0002: Django Session Authentication for Dashboard Users
 
@@ -41,5 +41,5 @@ Decision confirmed 2026-11-27: dashboard SPA and Django API deploy under the sam
 
 ## Links to Affected Docs
 
-- [`../backend/authentication.md`](../backend/authentication.md)
+- [`../../features/accounts/auth.md`](../../features/accounts/auth.md)
 - [`../../research/plunk/workflows/authentication.md`](../../research/plunk/workflows/authentication.md)

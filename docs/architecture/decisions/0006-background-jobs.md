@@ -1,5 +1,5 @@
 - **Status:** proposed
-- **Last reviewed:** 2026-11-27
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 # ADR-0006: Celery and Redis Background Job Architecture
@@ -20,7 +20,7 @@ Use **Celery + Redis** for asynchronous task execution and **Celery Beat** for p
 - **Explicit tenant task arguments:** Every tenant-scoped Celery task signature carries `(workspace_id, object_id)` explicitly. Inside the task body, re-query the record through `for_workspace(workspace_id)` and verify `workspace.status == ACTIVE` (and `!workspace.is_disabled`) directly against PostgreSQL before performing external SES I/O (never rely on Redis caches for tenant authorization or pause enforcement).
 - **Post-commit enqueueing + crash recovery:** Enqueue Celery tasks inside `transaction.on_commit(...)` hooks so workers never pick up uncommitted database IDs and rolled-back transactions never dispatch ghost emails. Because `on_commit()` alone does not guarantee broker publication if the web process crashes *after* commit and *before* Redis publish, every asynchronous delivery workflow must persist a durable PostgreSQL status row (`PENDING` / `SCHEDULED`) paired with idempotent Celery Beat recovery sweeps (and an optional persisted transactional outbox table if `mail` sending requires zero-lag guaranteed dispatch in Task 4/6).
 - **Durable truth + self-healing sweeps:** Treat PostgreSQL status rows (`Message.status`, `scheduled_for`, `Campaign.status`) as the authoritative source of truth for recovery sweeps if Redis loses volatile queue state or a post-commit publish fails.
-- **Deferred queue & Redis isolation details:** Exact Celery queue names, concurrency, priority routing, DLQ policy, SES timeout reconciliation, and broker vs. cache Redis isolation remain deferred until Task 6 ([`../backend/workers/README.md`](../backend/workers/README.md), [`../infrastructure/README.md`](../infrastructure/README.md)).
+- **Deferred queue & Redis isolation details:** Exact Celery queue names, concurrency, priority routing, DLQ policy, SES timeout reconciliation, and broker vs. cache Redis isolation remain deferred until Task 6 ([`../../product/open-questions-and-risks.md`](../../product/open-questions-and-risks.md): `WK-*`, `IN-3`).
 
 ## Consequences
 
@@ -35,6 +35,6 @@ Use **Celery + Redis** for asynchronous task execution and **Celery Beat** for p
 
 ## Links to Affected Docs
 
-- [`../backend/workers/README.md`](../backend/workers/README.md)
-- [`../backend/email-delivery.md`](../backend/email-delivery.md)
+- [`../../product/open-questions-and-risks.md`](../../product/open-questions-and-risks.md) (`WK-*`, `EM-*`)
+- [`../../roadmap/m1-first-email.md`](../../roadmap/m1-first-email.md)
 - [`0005-tenancy-model.md`](0005-tenancy-model.md)

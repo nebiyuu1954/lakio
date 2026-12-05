@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-04
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 > **Updated by [ADR-0010](0010-lakio-naming-and-key-prefixes.md):** Token prefixes `eg_live_` / `eg_test_` are renamed to `lk_live_` / `lk_test_` for **Lakio**.
@@ -39,5 +39,5 @@ Supersede the lookup, prefix, pepper-rotation, and environment rules of [ADR-000
 ## Links to Affected Docs
 
 - [ADR-0003 (Superseded)](0003-api-key-hashing.md)
-- [`../backend/authentication.md`](../backend/authentication.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
+- [`../../features/accounts/api-keys.md`](../../features/accounts/api-keys.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)

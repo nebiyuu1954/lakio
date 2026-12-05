@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-28
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 > **Updated by [ADR-0008](0008-workspace-ownership-and-lifecycle.md) & [ADR-0009](0009-p0-delivery-core-scope.md):** `accounts` includes the `OWNER` role (`WorkspaceMembership`), and `mail` is scoped in P0 strictly to the Delivery Core with `marketing` and `workflows` deferred to P1/P2 apps.
@@ -42,8 +42,8 @@ Enforce modular boundaries cleanly in Python:
 ## Links to Affected Docs
 
 - [`../backend/application-structure.md`](../backend/application-structure.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
-- [`../system-overview.md`](../system-overview.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)
+- [`../system-map.md`](../system-map.md)
 
 ## Decision Confirmed
 

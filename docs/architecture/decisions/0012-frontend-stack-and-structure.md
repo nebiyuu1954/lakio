@@ -9,7 +9,7 @@
 
 ## Context
 
-[ADR-0002](0002-dashboard-auth-sessions.md), [ADR-0004](0004-api-framework.md), [ADR-0005](0005-tenancy-model.md), and [ADR-0009](0009-p0-delivery-core-scope.md) established the backend boundaries (Django sessions + CSRF on the same registrable origin, DRF + `drf-spectacular` OpenAPI schemas, `/workspaces/<uuid>/...` URL tenancy, and P0 Delivery Core scope), while [`../frontend/README.md`](../frontend/README.md) remained an unresolved placeholder.
+[ADR-0002](0002-dashboard-auth-sessions.md), [ADR-0004](0004-api-framework.md), [ADR-0005](0005-tenancy-model.md), and [ADR-0009](0009-p0-delivery-core-scope.md) established the backend boundaries (Django sessions + CSRF on the same registrable origin, DRF + `drf-spectacular` OpenAPI schemas, `/workspaces/<uuid>/...` URL tenancy, and P0 Delivery Core scope), while the frontend design remained an unresolved placeholder.
 
 In our Plunk research snapshot ([`../../research/plunk/frontend-architecture.md`](../../research/plunk/frontend-architecture.md)), Plunk splits its frontend across Next.js apps (`apps/landing`, `apps/web`), shares TypeScript/Zod types from `@plunk/shared`, fetches with SWR, and stores `activeProjectId` in `localStorage` sent via an `X-Project-Id` header—causing a documented mount-race and cross-tab tenant mixups. Because Lakio's backend is Python/Django (already exposing `drf-spectacular` schemas and `accounts` endpoints), we need a frontend architecture that:
 
@@ -60,8 +60,5 @@ In our Plunk research snapshot ([`../../research/plunk/frontend-architecture.md`
 - [ADR-0004: Django REST Framework & OpenAPI](0004-api-framework.md)
 - [ADR-0005: Workspace Tenant Boundary](0005-tenancy-model.md)
 - [ADR-0009: P0 Delivery Core Scope](0009-p0-delivery-core-scope.md)
-- [`../frontend/README.md`](../frontend/README.md)
-- [`../frontend/application-structure.md`](../frontend/application-structure.md)
-- [`../frontend/api-client-and-auth.md`](../frontend/api-client-and-auth.md)
-- [`../frontend/routing-and-tenancy.md`](../frontend/routing-and-tenancy.md)
-- [`../frontend/ui-and-conventions.md`](../frontend/ui-and-conventions.md)
+- [`../frontend/structure-and-conventions.md`](../frontend/structure-and-conventions.md)
+- [`../frontend/auth-and-routing.md`](../frontend/auth-and-routing.md)

@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-04
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 > **Extended by [ADR-0013](0013-api-key-lifecycle-scope-and-expiry.md):** Archived workspaces keep a read-only API key list; all key writes remain blocked.
@@ -51,6 +51,6 @@
 ## Links to Affected Docs
 
 - [ADR-0008](0008-workspace-ownership-and-lifecycle.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
-- [`../backend/authorization-and-tenancy.md`](../backend/authorization-and-tenancy.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)
+- [`../tenancy.md`](../tenancy.md)
 - [`../../product/domain-glossary.md`](../../product/domain-glossary.md)

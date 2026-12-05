@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-11-28
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
 > **Updated by [ADR-0010](0010-lakio-naming-and-key-prefixes.md):** Token prefixes `eg_live_` / `eg_test_` are renamed to `lk_live_` / `lk_test_` for **Lakio**.
@@ -51,5 +51,5 @@
 ## Links to Affected Docs
 
 - [ADR-0005](0005-tenancy-model.md)
-- [`../backend/database-design.md`](../backend/database-design.md)
-- [`../backend/authorization-and-tenancy.md`](../backend/authorization-and-tenancy.md)
+- [`../system-map.md`](../system-map.md#accounts-tables)
+- [`../tenancy.md`](../tenancy.md)
