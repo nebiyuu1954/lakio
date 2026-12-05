@@ -60,9 +60,7 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Team members</CardTitle>
-            <CardDescription>
-              Manage workspace roles (`OWNER`, `ADMIN`, `DEVELOPER`, `ACCOUNTANT`, `VIEWER`).
-            </CardDescription>
+            <CardDescription>People in this workspace and what each one can do.</CardDescription>
           </div>
           <Button
             type="button"

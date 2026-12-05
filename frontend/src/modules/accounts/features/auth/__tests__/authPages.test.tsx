@@ -150,6 +150,7 @@ describe('Auth pages (Slice 1)', () => {
 
     await renderAt('/account');
 
+    await user.click(await screen.findByRole('button', { name: 'Delete account' }));
     await user.type(await screen.findByLabelText('Confirm current password'), 'StrongPassword123!');
     await user.click(screen.getByRole('button', { name: 'Delete my account' }));
 

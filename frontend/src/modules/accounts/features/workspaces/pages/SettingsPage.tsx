@@ -83,27 +83,24 @@ function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageMeta title={`Settings — ${workspace.name}`} />
-      <PageHeader
-        title="Workspace settings"
-        description={`Configure ${workspace.name} (${workspace.status}) according to your ${role} role.`}
-      />
+      <PageHeader title="Settings" description="Settings for this workspace." />
 
       {!activeTab ? (
         <EmptyState
-          title="No settings sections available"
-          description="Your VIEWER role has read-only access to delivery logs and the Sandbox Inbox (Phase 2)."
+          title="No settings for your role"
+          description="Viewers can read delivery logs and the Sandbox Inbox once they launch."
         />
       ) : (
-        <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <TabsList className="flex-wrap h-auto">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="max-w-4xl">
+          <TabsList>
             {availableTabs.map((item) => {
               const Icon = item.icon;
               return (
-                <TabsTrigger key={item.id} value={item.id}>
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                <TabsTrigger key={item.id} value={item.id} title={item.label}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only md:not-sr-only">{item.label}</span>
                 </TabsTrigger>
               );
             })}
@@ -153,8 +150,9 @@ function SettingsPage() {
           {can(role, 'billing:view') ? (
             <TabsContent value="billing">
               <EmptyState
-                title="ETB wallet & receipts arrive in Phase 3"
-                description="Prepaid ETB balance, CBE/Telebirr receipt screenshot uploads, and VAT invoice settings will connect here once backend Feat 4 (billing) ships."
+                icon={CreditCard}
+                title="Billing is coming soon"
+                description="Your prepaid ETB balance, bank-transfer receipts, and VAT invoices will appear here."
               />
             </TabsContent>
           ) : null}

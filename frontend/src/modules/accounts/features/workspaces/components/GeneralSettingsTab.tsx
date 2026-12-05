@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { applyServerValidationErrors } from '@/core/api/errors';
 import { Button } from '@/core/ui/button';
+import { DangerZone, DangerZoneRow } from '@/core/components/DangerZone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
@@ -82,7 +83,7 @@ export function GeneralSettingsTab({ workspace, members }: GeneralSettingsTabPro
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>General settings</CardTitle>
+          <CardTitle>Workspace settings</CardTitle>
           <CardDescription>
             Update your workspace display name and billing contact address.
           </CardDescription>
@@ -141,10 +142,9 @@ export function GeneralSettingsTab({ workspace, members }: GeneralSettingsTabPro
       {canSubmitReview ? (
         <Card>
           <CardHeader>
-            <CardTitle>Production review</CardTitle>
+            <CardTitle>Go live</CardTitle>
             <CardDescription>
-              Submit this SANDBOX workspace for staff verification to unlock live Amazon SES
-              delivery.
+              Submit this workspace for review. Once approved, it can send real email.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -162,32 +162,41 @@ export function GeneralSettingsTab({ workspace, members }: GeneralSettingsTabPro
       ) : null}
 
       {isOwner ? (
-        <Card className="border-destructive/40">
-          <CardHeader>
-            <CardTitle className="text-destructive">Ownership & lifecycle</CardTitle>
-            <CardDescription>
-              Transfer workspace ownership to another member or archive this workspace permanently.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!canRunOwnerLifecycle}
-              onClick={() => setTransferOpen(true)}
-            >
-              Transfer ownership
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={!canRunOwnerLifecycle}
-              onClick={() => setArchiveOpen(true)}
-            >
-              Archive workspace
-            </Button>
-          </CardContent>
-        </Card>
+        <DangerZone description="Actions on this workspace that are hard or impossible to undo.">
+          <DangerZoneRow
+            title="Transfer ownership"
+            description="Make another member the owner. You become an admin."
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!canRunOwnerLifecycle}
+                onClick={() => setTransferOpen(true)}
+              >
+                Transfer ownership
+              </Button>
+            }
+          />
+          <DangerZoneRow
+            title="Archive workspace"
+            description={
+              <>
+                Revokes every API key and makes the workspace read-only. This{' '}
+                <strong>cannot be undone</strong> from the dashboard.
+              </>
+            }
+            action={
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={!canRunOwnerLifecycle}
+                onClick={() => setArchiveOpen(true)}
+              >
+                Archive workspace
+              </Button>
+            }
+          />
+        </DangerZone>
       ) : null}
 
       <TransferOwnershipDialog

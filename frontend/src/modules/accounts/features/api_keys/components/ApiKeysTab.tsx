@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/core/components/ConfirmDialog';
+import { EmptyState } from '@/core/components/EmptyState';
 import { ErrorBanner } from '@/core/components/ErrorBanner';
 import { LoadingState } from '@/core/components/LoadingState';
 import { formatDateTime } from '@/core/lib/format';
@@ -60,9 +61,7 @@ export function ApiKeysTab({ workspace }: ApiKeysTabProps) {
         <div>
           <CardTitle>API keys</CardTitle>
           <CardDescription>
-            Scoped <code className="font-mono text-xs">lk_live_</code> /
-            <code className="font-mono text-xs">lk_test_</code> credentials. Secrets are hashed and
-            revealed once at creation.
+            Use these keys to send email from your code. A key is shown only once, when created.
           </CardDescription>
         </div>
         <Button type="button" size="sm" disabled={!canCreate} onClick={() => setCreateOpen(true)}>
@@ -89,14 +88,11 @@ export function ApiKeysTab({ workspace }: ApiKeysTabProps) {
             <ErrorBanner error={error} />
           </div>
         ) : keys.length === 0 ? (
-          <div className="flex flex-col items-start gap-2 px-6 pb-6">
-            <KeyRound className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm font-medium">No API keys yet</p>
-            <p className="text-sm text-muted-foreground">
-              Create an <code className="font-mono text-xs">lk_test_</code> key to try the Sandbox
-              Inbox before your workspace goes live.
-            </p>
-          </div>
+          <EmptyState
+            icon={KeyRound}
+            title="No API keys yet"
+            description="Create a test key to try sending safely before your workspace goes live."
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -138,11 +134,11 @@ export function ApiKeysTab({ workspace }: ApiKeysTabProps) {
                     </TableCell>
                     <TableCell>
                       {revoked ? (
-                        <Badge variant="destructive">Revoked</Badge>
+                        <Badge variant="neutral">Revoked</Badge>
                       ) : expired ? (
                         <Badge variant="destructive">Expired</Badge>
                       ) : (
-                        <Badge variant="secondary">Active</Badge>
+                        <Badge variant="success">Active</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right">

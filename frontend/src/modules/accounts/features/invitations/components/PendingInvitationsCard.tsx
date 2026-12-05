@@ -35,7 +35,7 @@ export function PendingInvitationsCard({
     <Card>
       <CardHeader>
         <CardTitle>Invitations</CardTitle>
-        <CardDescription>Pending and recent single-use workspace invitations.</CardDescription>
+        <CardDescription>Invitations waiting to be accepted, and recent ones.</CardDescription>
       </CardHeader>
       <CardContent className="p-0">
         {isLoading ? (
@@ -45,7 +45,7 @@ export function PendingInvitationsCard({
             <ErrorBanner error={error} />
           </div>
         ) : invitations.length === 0 ? (
-          <p className="px-6 pb-6 text-sm text-muted-foreground">No invitations yet.</p>
+          <div className="py-8 text-center text-sm text-muted-foreground">No invitations yet.</div>
         ) : (
           <Table>
             <TableHeader>
@@ -71,11 +71,11 @@ export function PendingInvitationsCard({
                     </TableCell>
                     <TableCell>
                       {isAccepted ? (
-                        <Badge variant="secondary">Accepted</Badge>
+                        <Badge variant="success">Accepted</Badge>
                       ) : isRevoked ? (
-                        <Badge variant="outline">Revoked</Badge>
+                        <Badge variant="neutral">Revoked</Badge>
                       ) : (
-                        <Badge>Pending</Badge>
+                        <Badge variant="warning">Pending</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-muted-foreground">

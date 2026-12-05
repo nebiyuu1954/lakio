@@ -49,7 +49,7 @@ export function AuditEventsTab({
         <div>
           <CardTitle>Audit trail</CardTitle>
           <CardDescription>
-            Immutable workspace security and membership activity (`OWNER` & `ADMIN`).
+            A permanent record of who changed what in this workspace.
           </CardDescription>
         </div>
 
