@@ -26,6 +26,13 @@ LINK_RE = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 
+# Word limits from docs/README.md ("Size limits"). Going over prints a warning, not a failure.
+WORD_LIMITS: tuple[tuple[str, int], ...] = (
+    ("docs/features/", 1600),
+    ("docs/architecture/", 1500),
+)
+SIZE_EXEMPT: tuple[str, ...] = ("docs/architecture/decisions/", "docs/features/_template.md")
+
 
 def _relative(path: Path) -> str:
     """Return a stable, POSIX-style path relative to the repository."""
@@ -125,6 +132,27 @@ def _validate_links(paths: list[Path]) -> list[str]:
     return errors
 
 
+def _size_warnings(paths: list[Path]) -> list[str]:
+    """Report feature and architecture docs that are longer than their word limit."""
+    warnings: list[str] = []
+    for path in paths:
+        relative = _relative(path)
+        if relative.startswith(SIZE_EXEMPT):
+            continue
+        limit = next((words for prefix, words in WORD_LIMITS if relative.startswith(prefix)), None)
+        if limit is None:
+            continue
+        body = [
+            line
+            for line in path.read_text(encoding="utf-8-sig").splitlines()
+            if not HEADER_RE.match(line)
+        ]
+        count = len(" ".join(body).split())
+        if count > limit:
+            warnings.append(f"{relative}: {count} words (limit {limit}); link instead of repeating")
+    return warnings
+
+
 def main() -> int:
     """Verify project documentation headers and relative links."""
     paths = _project_docs()
@@ -136,6 +164,9 @@ def main() -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr, flush=True)
         return 1
+
+    for warning in _size_warnings(paths):
+        print(f"Warning: {warning}", flush=True)
 
     print(
         f"Docs consistency check passed: {len(paths)} documents, "

@@ -2,6 +2,8 @@
 - **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 
+> **Updated 2026-12-06 (size limits, decision 6):** raised to about 1,600 words for a feature file and 1,500 for an architecture doc, because the finished M0 docs needed that room. The current numbers live in [`docs/README.md`](../../README.md#size-limits), and `backend/scripts/check_docs.py` warns when a doc goes past them.
+
 # ADR-0014: Documentation Structure: One Fact, One Home
 
 - **Status:** Accepted (narrows the documentation-gate part of [ADR-0013](0013-api-key-lifecycle-scope-and-expiry.md))
