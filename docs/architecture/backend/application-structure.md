@@ -1,56 +1,57 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-04
+- **Last reviewed:** 2026-12-06
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
 # Backend Application Structure
 
-Per [ADR-0001](../decisions/0001-modular-monolith.md), the P0 Django backend is structured as a three-app modular monolith (`accounts`, `mail`, `billing`) in a single PostgreSQL schema. `mail` stays strictly a pure **Delivery Core** in P0 so future P1/P2 apps (`marketing`, `workflows`) can be added cleanly alongside it without bloating delivery code.
+Per [ADR-0001](../decisions/0001-modular-monolith.md), the backend is one Django project split into three apps that share one PostgreSQL database: `accounts`, `mail`, and `billing`. In v1, `mail` is only the **delivery core** (send, track, suppress). Later apps, such as `marketing` for v2 campaigns and `workflows` for v3 automation ([versions](../../product/versions.md)), sit next to it instead of growing it.
 
-## Top-Level Repository Layout
+## Repository layout
 
 ```text
-project/
-├── backend/                  # Django modular monolith
-│   ├── config/               # Django settings (base/local/prod), root urls.py, celery.py, wsgi/asgi
-│   ├── core/                 # Shared technical primitives (no business logic):
-│   │                         # WorkspaceScopedMixin, WorkspaceScopedModel, DRF exception handler,
-│   │                         # RequestID middleware, pagination (planned /health, /config)
+lakio/
+├── backend/                  # Django project
+│   ├── config/               # Settings (base, local, test, prod), root urls.py, celery.py, wsgi/asgi
+│   ├── core/                 # Shared technical building blocks, no business rules: workspace
+│   │                         # scoping, request id, error format, pagination, key hashing
 │   ├── apps/
-│   │   ├── accounts/         # Auth, Workspaces, Invitations, RBAC, API Keys, Audit
-│   │   ├── mail/             # Pure Delivery Core (Domains, Messages, SES/SNS, Suppressions, Webhooks, Logs)
-│   │   └── billing/          # ETB Wallet, Manual CBE/Telebirr Receipts, VAT, Quota
-│   ├── tests/                # Shared pytest conftest + metaprogramming WorkspaceScopedMixin tests
-│   ├── manage.py
-│   └── pyproject.toml        # Dependencies + ruff, mypy, pytest, import-linter config
-├── frontend/                 # React 19 + Vite + TypeScript SPA (see docs/architecture/frontend/)
-├── deploy/                   # Compose/sidecar configs (Postgres, Redis, MinIO, SMTP)
-└── docs/                     # Architecture, research, and development docs
+│   │   ├── accounts/         # Auth, workspaces, invitations, roles, API keys, audit (built in M0)
+│   │   ├── mail/             # Delivery core: domains, sending, SES/SNS feedback, suppressions,
+│   │   │                     # outbound webhooks, logs (folders only; built from M1)
+│   │   └── billing/          # Birr wallet, CBE/Telebirr receipts, VAT, quota (empty until M4)
+│   ├── tests/                # Project-wide tests (core building blocks, workspace scoping, API docs)
+│   ├── scripts/              # check.py (all backend gates) and check_docs.py
+│   └── pyproject.toml        # Dependencies plus ruff, mypy, pytest, and import-linter settings
+├── frontend/                 # React dashboard (see ../frontend/structure-and-conventions.md)
+├── docs/                     # This documentation
+├── docker-compose.yml        # Local Postgres, Redis, MinIO
+└── check.py                  # Runs every backend and frontend check
 ```
 
-## Inside Each App (Hybrid Core + Feats)
+## Inside each app
 
-To prevent Plunk-style 1,000+ line `views.py` and `services.py` monoliths while keeping Django migrations and model discovery native, each app uses **shared Django entrypoints at the app root** and **vertical feats under `features/`**:
+Shared Django pieces stay at the app root, and each feature gets its own folder under `features/`. This keeps any one file from growing into the 1,000-line `views.py` or `services.py` files Plunk has, while Django still finds models and migrations the normal way.
 
 ```text
 backend/apps/<app>/
 ├── apps.py
-├── models/                  # Shared app tables (Django discovers via models/__init__.py)
-├── migrations/              # Standard Django migrations
-├── admin.py                 # Locked-down Django admin registrations
-├── permissions.py           # Shared app DRF permission classes
-├── facade.py                # ONLY public Python interface exposed to sibling apps
-├── urls.py                  # Composes features/*/urls.py
-├── features/                # Vertical feats (views, serializers, services, selectors, tasks as needed)
-│   └── <feature_name>/
-└── tests/                   # Mirrors features/ plus cross-tenant isolation tests
+├── models/                  # The app's tables, one file per model, listed in models/__init__.py
+├── migrations/
+├── admin.py                 # Locked-down Django admin
+├── permissions.py           # Role checks shared by the app's features
+├── facade.py                # The only code other apps may import
+├── urls.py                  # Joins every features/<name>/urls.py
+├── features/
+│   └── <feature_name>/      # views, serializers, services, selectors, tasks: only the ones it uses
+└── tests/                   # One test file per feature, plus cross-workspace isolation tests
 ```
 
-- **Example (`accounts`):** `models/` (`user.py`, `workspace.py`, `invitation.py`, `api_key.py`, `audit.py`) + `features/` (`auth/`, `workspaces/`, `invitations/`, `api_keys/`, `audit/`).
-- **Example (`mail`):** `models/` (`domain.py`, `message.py`, `event.py`, `suppression.py`, `webhook.py`, `idempotency.py`, `api_request.py`) + `features/` (`sending/`, `domains/`, `sns_feedback/`, `suppressions/`, `outbound_webhooks/`, `logs/`).
-- **Keep features lean:** Only create files a feature actually uses (for instance, `audit/` does not need an empty `tasks.py`).
+- **`accounts` today:** `models/` holds `user.py`, `workspace.py`, `invitation.py`, `api_key.py`, and `audit.py`; `features/` holds `auth/`, `workspaces/`, `invitations/`, `api_keys/`, and `audit/`. Each feature file in [`docs/features/`](../../features/) links to its exact folders.
+- **`mail` (planned):** models for domains, messages, events, suppressions, webhooks, idempotency keys, and API request logs; features `sending/`, `domains/`, `sns_feedback/`, `suppressions/`, `outbound_webhooks/`, and `logs/` (the folders exist and are empty).
+- **Keep features lean:** create only the files a feature uses. For example, `audit/` has no `tasks.py`.
 
-## Cross-App Boundary & `import-linter` Rule
+## How apps talk to each other
 
-- **Facade contract:** When `mail` or `billing` needs auth verification, workspace status/pause checks, `for_workspace()`, or role checking, it calls `accounts/facade.py` (for example `verify_api_key()`, `for_workspace()`, `check_role()`). When `accounts` or `mail` interacts with quota or sending, it calls `billing/facade.py` or `mail/facade.py`. Cross-app facade functions exchange **frozen dataclasses** or primitive DTOs rather than leaking Django ORM model instances.
-- **Automated enforcement (`import-linter`):** CI runs `import-linter` contracts forbidding any app (`accounts`, `mail`, `billing`) from importing another app's `models/`, `features/`, or internal helpers—allowing cross-app imports strictly through `<app>/facade.py`. *(Django ForeignKeys across apps use string model references such as `'accounts.Workspace'` inside `models/`, keeping runtime coupling strictly at the database schema level.)*
+- **Through the facade only.** When one app needs something from another, it calls that app's `facade.py`. The functions take and return small frozen data objects or plain values, never Django model objects. Today `accounts/facade.py` offers `get_workspace_context()`, which returns a user's role and the workspace status. `mail` and `billing` will add functions such as API key checks and quota reservation as they are built.
+- **Checked automatically.** `import-linter` (configured in `backend/pyproject.toml`, run by `backend/scripts/check.py`) fails the check if any app imports another app's models, features, or helpers instead of its `facade.py`, or if `core` imports any app. Links between tables in different apps use string references such as `'accounts.Workspace'`, so the apps are tied together only in the database.
