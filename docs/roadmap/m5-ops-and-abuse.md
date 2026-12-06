@@ -40,7 +40,7 @@ Sender reputation and why AWS watches bounce and complaint rates; SES configurat
 
 ## Risks
 
-R4 (one bad customer), R7 (spam placement), R10 (AWS costs).
+R4 (one bad customer), R7 (spam placement), R10 (AWS costs). Background: [protecting the AWS account and the cost curve](../research/market/ethiopia-economics-and-compliance.md).
 
 ## Exit demo
 

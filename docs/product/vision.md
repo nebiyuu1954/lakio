@@ -41,3 +41,4 @@ Lakio is also how its owner learns Django, PostgreSQL, Celery, and backend archi
 - What ships in each version: [`versions.md`](versions.md)
 - Where we are now: [`../../PLAN.md`](../../PLAN.md)
 - Words and their meaning: [`domain-glossary.md`](domain-glossary.md)
+- The market research behind this: competitors, pricing, and Ethiopian rules: [`../research/market/`](../research/market/README.md)

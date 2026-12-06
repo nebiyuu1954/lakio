@@ -1,0 +1,71 @@
+- **Status:** snapshot
+- **Last reviewed:** 2026-12-06
+- **Owner:** Nebiyu
+- **Source:** "Local Email Gateway Blueprint" research report, November 2026 (Revision 2)
+
+> **Research, not decisions.** This folder keeps the market, pricing, and Ethiopia research that came before Lakio's design. Prices, exchange rates, tax rules, and AWS terms change often: check them again before building on them. What Lakio decided lives in [`docs/architecture/decisions/`](../../architecture/decisions/README.md) and [`docs/roadmap/`](../../roadmap/README.md).
+
+# Market Research
+
+The research behind Lakio: who else resells Amazon SES, what they charge, what sending really costs, and the Ethiopian money, tax, and legal facts that shape the business. It was first written as one long report, the "Local Email Gateway Blueprint" (November 2026). Its research parts are kept here, split by topic; its build plan has since been replaced by the rest of the docs (see below).
+
+## Which file to read
+
+| File | What is in it | Read it when |
+| :--- | :--- | :--- |
+| [`competitors.md`](competitors.md) | What Resend, Plunk, Loops, EmailOctopus, and MailBluster offer; features they all share; 12 unusual features worth knowing; a coverage chart | Planning v2 or v3, or checking what customers will expect |
+| [`feature-difficulty.md`](feature-difficulty.md) | 20 features ranked by build difficulty and importance in Addis Ababa, and where each lands in Lakio's roadmap | Scoping a milestone or a scope question |
+| [`pricing-and-margins.md`](pricing-and-margins.md) | Competitor prices, the real cost of sending on SES (Essentials vs à la carte, attachments), and margin models | Setting birr prices in [M4](../../roadmap/m4-money.md), or `BZ-1` |
+| [`ethiopia-economics-and-compliance.md`](ethiopia-economics-and-compliance.md) | Exchange rates, payment rails (Chapa, CBE, Telebirr), VAT, withholding, e-invoicing, protecting the AWS account, data protection law, sample birr tiers | [M4](../../roadmap/m4-money.md) (money and invoices) and [M5](../../roadmap/m5-ops-and-abuse.md) (abuse and reputation) |
+| [`sources.md`](sources.md) | The 180+ works cited; numbers match the `[n]` markers | Checking a fact before relying on it |
+
+## Main takeaways
+
+- **The model is proven.** Five companies run profitable businesses reselling SES. Locally, Lakio solves two problems foreign vendors do not: mail from shared local hosting lands in spam, and paying in dollars is hard for Ethiopian businesses.
+- **Sending costs more than $0.10 per 1,000.** Counting deliverability tools, data, events, and servers, mature cost is about $0.255 per 1,000, and much more at low volume, where fixed hosting dominates. Large PDF attachments can double the SES bill.
+- **Birr pricing still leaves room.** Sample tiers from 140 ETB per 1,000 down to 60 ETB per 1,000 at volume give modeled margins of 44% to 74%, priced at a buffered exchange rate to absorb birr depreciation.
+- **The AWS account is the biggest risk.** AWS reviews an account at 5% bounces or 0.1% complaints and can pause it at 10% or 0.5%. One careless customer can stop sending for everyone, so per-customer limits and vetting are essential ([risk R4](../../product/open-questions-and-risks.md)).
+- **Tax and data rules need storing, not hard-coding.** 15% VAT, 3% withholding above ETB 10,000, e-invoicing for large taxpayers, and cross-border data transfer rules. Confirm each with a local accountant or lawyer.
+
+## Where the research and Lakio's decisions differ
+
+The report made suggestions that Lakio later decided differently. The decision wins:
+
+| The report suggested | Lakio decided | Where |
+| :--- | :--- | :--- |
+| Chapa first for payments | Bank and Telebirr receipt top-ups first (M4); Chapa in v2; direct Telebirr API in v3 | [M4](../../roadmap/m4-money.md), [vision](../../product/vision.md) |
+| SMTP relay, templates, and scheduled sends in the first release | SMTP relay and templates in v2; scheduled sends proposed for v2 | [versions](../../product/versions.md), [v2](../../roadmap/v2.md) |
+| Roles Admin, Developer, Accountant, Viewer | Adds an Owner role, exactly one per workspace | [ADR-0008](../../architecture/decisions/0008-workspace-ownership-and-lifecycle.md) |
+| `eg_live_` key prefix | `lk_live_` and `lk_test_` | [ADR-0010](../../architecture/decisions/0010-lakio-naming-and-key-prefixes.md) |
+| Idempotency keys in Redis | A PostgreSQL table, so retries survive restarts | [AGENTS.md](../../../AGENTS.md) rule 3 of section 2, [M2](../../roadmap/m2-reliable-delivery.md) |
+| Django REST Framework or Django Ninja | Django REST Framework | [ADR-0004](../../architecture/decisions/0004-api-framework.md) |
+| Reuse Plunk's dashboard | Our own code that mirrors Plunk's look | [ADR-0015](../../architecture/decisions/0015-dashboard-mirrors-plunk-with-own-code.md) |
+| Phase 1/2/3, then P0/P1/P2 | Milestones M0 to M6, then v2 and v3 | [roadmap](../../roadmap/README.md) |
+| One SES tenant per workspace | Still open; evaluated in M5 | [open questions](../../product/open-questions-and-risks.md) |
+
+## What happened to the build plan
+
+The report's "Build Plan (Revision 2)" was the starting point for the docs that now own each part, so it is not copied here:
+
+| Build plan section | Now lives in |
+| :--- | :--- |
+| Decisions locked, the three Django apps, build rules | [ADR-0001](../../architecture/decisions/0001-modular-monolith.md) and the other ADRs; [backend structure](../../architecture/backend/application-structure.md) |
+| Foundation documents | `docs/architecture/`, [`docs/development/`](../../development/standards-and-testing.md), and the ADR log |
+| Stack | [backend technology](../../architecture/backend/technology.md) |
+| Roadmap, launch sequence, non-goals | [`docs/roadmap/`](../../roadmap/README.md) and [versions](../../product/versions.md); milestones have no dates |
+| Weekly routine and rules for working with Claude | [AGENTS.md](../../../AGENTS.md) section 1, the [session routine](../../roadmap/README.md#how-a-working-session-runs), and the explain-back rule in [CONTRIBUTING.md](../../../CONTRIBUTING.md) |
+| The nine rules that shape the architecture | [AGENTS.md](../../../AGENTS.md) section 2 |
+| What to take from Plunk | [`docs/research/plunk/`](../plunk/README.md) |
+| Risks | [open questions and risks](../../product/open-questions-and-risks.md) |
+
+One part has no other home, so it is kept here. The report's effort estimates, for a solo developer working with Claude Code (learning included):
+
+| Scope | Hours | At 30 hours a week |
+| :--- | :--- | :--- |
+| Sellable first release (accounts, sending, feedback, domains, money, SMTP, ops) | 570–960 | 6–9 months |
+| Plus templates, contacts, campaigns, webhooks ("Resend-like") | 900–1,450 total | 9–14 months |
+| Plus workflows, inbound, SDKs ("Plunk parity") | 1,500–2,500 total | 11–18 months |
+
+The report advised planning on 30 hours a week rather than 40, and treated Claude Code as a 1.2–1.4x speed-up, not 3x.
+
+The report's first version (Revision 1) proposed seven Django apps, separate database schemas, JWT keys for a future .NET auth service, and an API gateway. All of these were rejected; [ADR-0001](../../architecture/decisions/0001-modular-monolith.md) records why.
