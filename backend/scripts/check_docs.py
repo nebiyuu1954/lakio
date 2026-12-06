@@ -11,7 +11,7 @@ DOCS_DIR = REPO_ROOT / "docs"
 ROOT_DOCS: tuple[Path, ...] = (
     REPO_ROOT / "README.md",
     REPO_ROOT / "PLAN.md",
-    REPO_ROOT / "AGENTS.md",
+    REPO_ROOT / "CLAUDE.md",
     REPO_ROOT / "CONTRIBUTING.md",
 )
 EXCLUDED_PREFIXES: tuple[str, ...] = ("research/",)

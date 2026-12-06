@@ -37,7 +37,7 @@ The report made suggestions that Lakio later decided differently. The decision w
 | SMTP relay, templates, and scheduled sends in the first release | SMTP relay and templates in v2; scheduled sends proposed for v2 | [versions](../../product/versions.md), [v2](../../roadmap/v2.md) |
 | Roles Admin, Developer, Accountant, Viewer | Adds an Owner role, exactly one per workspace | [ADR-0008](../../architecture/decisions/0008-workspace-ownership-and-lifecycle.md) |
 | `eg_live_` key prefix | `lk_live_` and `lk_test_` | [ADR-0010](../../architecture/decisions/0010-lakio-naming-and-key-prefixes.md) |
-| Idempotency keys in Redis | A PostgreSQL table, so retries survive restarts | [AGENTS.md](../../../AGENTS.md) rule 3 of section 2, [M2](../../roadmap/m2-reliable-delivery.md) |
+| Idempotency keys in Redis | A PostgreSQL table, so retries survive restarts | [CLAUDE.md](../../../CLAUDE.md) architecture rule 3, [M2](../../roadmap/m2-reliable-delivery.md) |
 | Django REST Framework or Django Ninja | Django REST Framework | [ADR-0004](../../architecture/decisions/0004-api-framework.md) |
 | Reuse Plunk's dashboard | Our own code that mirrors Plunk's look | [ADR-0015](../../architecture/decisions/0015-dashboard-mirrors-plunk-with-own-code.md) |
 | Phase 1/2/3, then P0/P1/P2 | Milestones M0 to M6, then v2 and v3 | [roadmap](../../roadmap/README.md) |
@@ -53,8 +53,8 @@ The report's "Build Plan (Revision 2)" was the starting point for the docs that 
 | Foundation documents | `docs/architecture/`, [`docs/development/`](../../development/standards-and-testing.md), and the ADR log |
 | Stack | [backend technology](../../architecture/backend/technology.md) |
 | Roadmap, launch sequence, non-goals | [`docs/roadmap/`](../../roadmap/README.md) and [versions](../../product/versions.md); milestones have no dates |
-| Weekly routine and rules for working with Claude | [AGENTS.md](../../../AGENTS.md) section 1, the [session routine](../../roadmap/README.md#how-a-working-session-runs), and the explain-back rule in [CONTRIBUTING.md](../../../CONTRIBUTING.md) |
-| The nine rules that shape the architecture | [AGENTS.md](../../../AGENTS.md) section 2 |
+| Weekly routine and rules for working with Claude | [CLAUDE.md](../../../CLAUDE.md) sections 1 and 2, the [session routine](../../roadmap/README.md#how-a-working-session-runs), and the explain-back rule in [CONTRIBUTING.md](../../../CONTRIBUTING.md) |
+| The nine rules that shape the architecture | [CLAUDE.md](../../../CLAUDE.md) section 5 |
 | What to take from Plunk | [`docs/research/plunk/`](../plunk/README.md) |
 | Risks | [open questions and risks](../../product/open-questions-and-risks.md) |
 

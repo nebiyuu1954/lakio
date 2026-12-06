@@ -49,6 +49,6 @@ Before any `mail` or `billing` code existed, the docs had grown to about 70 file
 ## Links to Affected Docs
 
 - [`../../README.md`](../../README.md)
-- [`../../../AGENTS.md`](../../../AGENTS.md)
+- [`../../../CLAUDE.md`](../../../CLAUDE.md) (was `AGENTS.md`)
 - [`../../roadmap/README.md`](../../roadmap/README.md)
 - [`../../features/_template.md`](../../features/_template.md)

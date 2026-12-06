@@ -35,4 +35,4 @@ No dates: milestones are done when their exit demo works ([definition of done](d
 - Undecided questions and risks: [`docs/product/open-questions-and-risks.md`](docs/product/open-questions-and-risks.md)
 - Decisions: [`docs/architecture/decisions/`](docs/architecture/decisions/README.md)
 - Documentation map: [`docs/README.md`](docs/README.md)
-- Rules for AI agents: [`AGENTS.md`](AGENTS.md)
+- Rules for AI agents: [`CLAUDE.md`](CLAUDE.md)

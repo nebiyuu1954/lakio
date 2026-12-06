@@ -9,7 +9,7 @@ The single list of **design questions not decided yet** and **risks that could s
 ## How this file works
 
 - **One row per question or risk.** Questions say which milestone they block, how hard they are, and where they came from. Risks say how likely and harmful they are, the early warning sign, and the plan.
-- **Question tier decides how much research it gets** (see [`../../AGENTS.md`](../../AGENTS.md)):
+- **Question tier decides how much research it gets** (see [`../../CLAUDE.md`](../../CLAUDE.md#2-working-with-the-owner)):
   - **Hard:** money, security, tenancy, or delivery correctness. Gets the full treatment: how Plunk does it (with file evidence), the industry standard, Lakio's options, a recommendation, and an ADR once decided.
   - **Easy:** reversible or low-risk. Options and a recommendation in one short entry; no ADR.
 - **"Current lean" is not a decision.** It is Claude's starting recommendation. A question is decided only when you choose an option.
