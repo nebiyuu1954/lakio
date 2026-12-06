@@ -19,7 +19,7 @@ Each file in this folder uses the same sections, in this order:
 | Section | What it answers |
 | :--- | :--- |
 | **Goal** | One sentence: what is true when this milestone is done. |
-| **Status** | `not started`, `in progress`, or `done`. |
+| **Status** | `not started`, `in progress`, `built` (all done except a real-AWS demo, see below), `waiting` (blocked outside the code), or `done`. |
 | **In scope** | The features this milestone builds, each linking to its feature file in `docs/features/`. |
 | **Out of scope** | Things that are deliberately *not* in this milestone, and where they went. Anything new that comes up during the milestone goes here or into a later milestone, never silently into scope. |
 | **Questions to decide first** | Links to rows in [`../product/open-questions-and-risks.md`](../product/open-questions-and-risks.md) that must be decided before building. |
@@ -38,6 +38,8 @@ A milestone is `done` only when **all** of these are true:
 4. Tests exist for every authentication, authorization, tenancy, webhook, and billing behavior in the milestone, and `python check.py` passes.
 5. The security checklist in [`../development/security-guidelines.md`](../development/security-guidelines.md) was reviewed for any auth, tenancy, mail, webhook, or billing work.
 6. The checklist in the milestone file is fully ticked, and `PLAN.md` points to the next milestone.
+
+**Waiting on AWS.** While the AWS account is delayed (see the [External track](external-track.md)), a milestone whose exit demo needs real SES can be marked `built`: everything above is true except the real demo, which runs against the stand-ins from question `IN-8` instead. The next milestone may start. When AWS works, run the real demo; the milestone then becomes `done`.
 
 ## How a working session runs
 

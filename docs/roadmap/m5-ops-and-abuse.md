@@ -10,7 +10,7 @@ Lakio runs in production, vets new customers, and protects the shared SES accoun
 
 ## Status
 
-`not started`.
+`not started`. Go-live review, auto-pause, and rate limits can be built against stand-ins (`IN-8`). Production hosting and custom `MAIL FROM` need a working card and AWS.
 
 ## In scope
 

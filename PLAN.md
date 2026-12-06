@@ -8,7 +8,7 @@
 
 ## Current milestone
 
-**[M1: First Email](docs/roadmap/m1-first-email.md)**, with the **[External track](docs/roadmap/external-track.md)** starting now (AWS account, SES sandbox, production access request).
+**[M1: First Email](docs/roadmap/m1-first-email.md)**, built against stand-ins while the **[External track](docs/roadmap/external-track.md)** waits on a card problem (AWS account, SES sandbox, production access request).
 
 Open the current milestone file and pick the next unticked checklist item. Progress is tracked only there.
 
@@ -17,7 +17,7 @@ Open the current milestone file and pick the next unticked checklist item. Progr
 | | Milestone | Status |
 | :--- | :--- | :--- |
 | v1 | [M0: Foundation & Accounts](docs/roadmap/m0-foundation.md) | `done` |
-| v1 | [External track](docs/roadmap/external-track.md) | `not started` |
+| v1 | [External track](docs/roadmap/external-track.md) | `waiting` (card problem) |
 | v1 | [M1: First Email](docs/roadmap/m1-first-email.md) | `not started` |
 | v1 | [M2: Reliable Delivery](docs/roadmap/m2-reliable-delivery.md) | `not started` |
 | v1 | [M3: Developer Experience](docs/roadmap/m3-developer-experience.md) | `not started` |

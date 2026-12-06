@@ -10,7 +10,7 @@ Every business and admin dependency that code cannot solve is ready before the m
 
 ## Status
 
-`not started`. It runs alongside M1–M6; start it first because several items wait days or weeks on others.
+`waiting`: a card problem is blocking the AWS account (and possibly the domain purchase). Coding continues against stand-ins (question `IN-8`); restart here as soon as the card works, beginning with the production access request, because AWS can take days to answer. It runs alongside M1–M6.
 
 ## In scope
 

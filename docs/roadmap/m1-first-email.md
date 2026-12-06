@@ -10,7 +10,7 @@ A developer verifies a domain and sends one email through the API, delivered by 
 
 ## Status
 
-`not started` (current milestone).
+`not started` (current milestone). Built against stand-ins while the AWS account waits on a card problem; the real-SES steps are marked "waiting on AWS".
 
 ## In scope
 
@@ -35,7 +35,7 @@ A developer verifies a domain and sends one email through the API, delivered by 
 
 ## Questions to decide first
 
-`WK-0`, `WK-1`, `WK-7`, `IN-2`, `IN-3`, `DM-1`, `EM-3`, `EM-4` in [`../product/open-questions-and-risks.md`](../product/open-questions-and-risks.md).
+`WK-0`, `WK-1`, `WK-7`, `IN-2`, `IN-3`, `IN-8`, `DM-1`, `EM-3`, `EM-4` in [`../product/open-questions-and-risks.md`](../product/open-questions-and-risks.md).
 
 ## Concepts to understand
 
@@ -49,10 +49,13 @@ R1 (SES access), R7 (spam placement).
 
 A `curl` request with an `lk_live_` key puts an email in a Gmail inbox from a verified domain.
 
+**Until AWS works:** the same request lands in the local catch-all inbox, and tests against the fake AWS prove the request sent to SES is correct. That makes M1 `built`; the Gmail demo then makes it `done`.
+
 ## Checklist
 
 - [ ] Decide `WK-0` (accept ADR-0006), `WK-1`, `WK-7`, `IN-3`
 - [ ] Decide `DM-1`, `EM-3`, `EM-4`
+- [ ] Decide `IN-8` and set up the stand-ins (local catch-all inbox, fake AWS in tests)
 - [ ] Write `domains.md`, `send-email.md`, `delivery-worker.md`
 - [ ] Domains: model, verify against SES, endpoints, tests
 - [ ] Dashboard: Domains page
@@ -60,5 +63,7 @@ A `curl` request with an `lk_live_` key puts an email in a Gmail inbox from a ve
 - [ ] `POST /v1/emails` and `GET /v1/emails/{id}`, with tenancy and lifecycle tests
 - [ ] Celery send task and SES client, queued after commit, with tests
 - [ ] Billing "allow all" stub behind the billing facade
-- [ ] Exit demo works against SES (sandbox recipient until production access)
+- [ ] Stand-in demo works (email appears in the local catch-all inbox)
+- [ ] Waiting on AWS: real domain verified in SES
+- [ ] Waiting on AWS: exit demo works against SES (sandbox recipient until production access)
 - [ ] Security checklist reviewed for mail and API key changes

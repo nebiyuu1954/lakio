@@ -10,7 +10,7 @@ Sending is safe to retry, survives SES errors, and learns from bounces and compl
 
 ## Status
 
-`not started`.
+`not started`. Can be built against stand-ins (`IN-8`); only the real bounce-simulator demo waits on AWS.
 
 ## In scope
 
@@ -50,6 +50,8 @@ R4 (one bad customer), R7 (spam placement).
 
 Sending to the SES bounce simulator suppresses the address, and a retried request with the same `Idempotency-Key` does not send twice.
 
+**Until AWS works:** a sample bounce message in Amazon's format, fed to the feedback endpoint, suppresses the address. The real simulator run waits on AWS.
+
 ## Checklist
 
 - [ ] Decide the questions above
@@ -63,5 +65,6 @@ Sending to the SES bounce simulator suppresses the address, and a retried reques
 - [ ] Suppression list, lookup, and safe override, with tests
 - [ ] Maintenance sweeps, with tests
 - [ ] Dashboard: Messages list and detail, Suppressions page
-- [ ] Exit demo works
+- [ ] Stand-in demo works (sample bounce message suppresses the address)
+- [ ] Waiting on AWS: exit demo works with the real bounce simulator
 - [ ] Security checklist reviewed for webhook and mail changes
