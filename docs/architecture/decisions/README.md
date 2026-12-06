@@ -18,7 +18,7 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0003](0003-api-key-hashing.md) | Hashed, Scoped Multi-Key Architecture (`eg_live_`) | `superseded by 0007` | 2026-11-27 |
 | [0004](0004-api-framework.md) | Django REST Framework for Public and Dashboard APIs | `accepted` | 2026-11-27 |
 | [0005](0005-tenancy-model.md) | Workspace Tenant Boundary & Mandatory QuerySet Scoping | `accepted` *(extended by 0008)* | 2026-11-27 |
-| [0006](0006-background-jobs.md) | Celery and Redis Background Job Architecture | `proposed` | 2026-11-27 |
+| [0006](0006-background-jobs.md) | Celery and Redis Background Job Architecture | `accepted` | 2026-11-27 |
 | [0007](0007-api-key-lookup-and-sandbox-keys.md) | Direct `key_hash` Lookup, Versioned Pepper Rotation & `eg_test_` Sandbox Keys | `accepted` *(updated by 0010, extended by 0013)* | 2026-11-28 |
 | [0008](0008-workspace-ownership-and-lifecycle.md) | Workspace Ownership Role (`OWNER`) & Workspace Lifecycle State Machine | `accepted` *(updated by 0010, extended by 0011)* | 2026-11-28 |
 | [0009](0009-p0-delivery-core-scope.md) | Scope `mail` to P0 Delivery Core (Defer `marketing` & `workflows` Apps to P1/P2) | `accepted` | 2026-11-28 |
@@ -28,3 +28,4 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0013](0013-api-key-lifecycle-scope-and-expiry.md) | API Key Lifecycle, Scope, Expiry & Audit Semantics | `accepted` *(docs gate narrowed by 0014)* | 2026-12-04 |
 | [0014](0014-documentation-structure.md) | Documentation Structure: One Fact, One Home | `accepted` | 2026-12-06 |
 | [0015](0015-dashboard-mirrors-plunk-with-own-code.md) | The Logged-In Dashboard Mirrors Plunk, Written With Our Own Code | `accepted` | 2026-12-06 |
+| [0016](0016-sending-domain-states.md) | Sending Domain States | `accepted` | 2026-12-06 |

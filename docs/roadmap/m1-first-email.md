@@ -10,7 +10,7 @@ A developer verifies a domain and sends one email through the API, delivered by 
 
 ## Status
 
-`not started` (current milestone). Built against stand-ins while the AWS account waits on a card problem; the real-SES steps are marked "waiting on AWS".
+`in progress` (current milestone). Built against stand-ins while the AWS account waits on a card problem; the real-SES steps are marked "waiting on AWS".
 
 ## In scope
 
@@ -53,17 +53,22 @@ A `curl` request with an `lk_live_` key puts an email in a Gmail inbox from a ve
 
 ## Checklist
 
-- [ ] Decide `WK-0` (accept ADR-0006), `WK-1`, `WK-7`, `IN-3`
-- [ ] Decide `DM-1`, `EM-3`, `EM-4`
-- [ ] Decide `IN-8` and set up the stand-ins (local catch-all inbox, fake AWS in tests)
-- [ ] Write `domains.md`, `send-email.md`, `delivery-worker.md`
-- [ ] Domains: model, verify against SES, endpoints, tests
-- [ ] Dashboard: Domains page
+Build order (decided 2026-12-06): the send path first, because it can be seen working in the local inbox before AWS is ready; Domains second, since its real verification waits on AWS. Until Domains exists, local stand-in mode lets any domain send.
+
+- [x] Decide `WK-0` (accept ADR-0006), `WK-1`, `WK-7`, `IN-3`
+- [x] Decide `DM-1`, `EM-3`, `EM-4`
+- [x] Decide `IN-8`
+- [ ] Decide `IN-2` (SES region; waits on AWS, not needed for stand-ins)
+- [ ] Set up the stand-ins: Mailpit in Docker Compose, fake AWS (`moto`) in tests, one setting to choose
+- [ ] Write `send-email.md` and `delivery-worker.md`
 - [ ] `Message` model and `/v1` routing with API key authentication
 - [ ] `POST /v1/emails` and `GET /v1/emails/{id}`, with tenancy and lifecycle tests
-- [ ] Celery send task and SES client, queued after commit, with tests
+- [ ] Celery send task and SES client, queued after commit, crash-safe settings, with tests
 - [ ] Billing "allow all" stub behind the billing facade
 - [ ] Stand-in demo works (email appears in the local catch-all inbox)
+- [ ] Write `domains.md`
+- [ ] Domains: model, verify against SES (fake in tests), endpoints, tests; remove the "any domain" stand-in rule
+- [ ] Dashboard: Domains page
 - [ ] Waiting on AWS: real domain verified in SES
 - [ ] Waiting on AWS: exit demo works against SES (sandbox recipient until production access)
 - [ ] Security checklist reviewed for mail and API key changes

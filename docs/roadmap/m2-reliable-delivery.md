@@ -23,7 +23,7 @@ Sending is safe to retry, survives SES errors, and learns from bounces and compl
 | SES feedback | Delivered, bounced, and complained events from AWS update the message. Simulator sends do not count against reputation. | `mail` | `features/mail/ses-feedback.md` |
 | Status machine | Message status only moves forward: `queued` → `sending` → `sent` → `delivered` / `bounced` / `complained`, or `failed`. | `mail` | in `send-email.md` |
 | Suppression list | Hard bounces and complaints block the address for that workspace; members can see why and clear an accidental bounce (never a complaint). Dashboard page. | `mail` | `features/mail/suppressions.md` |
-| Maintenance sweeps | Self-healing jobs for stuck messages, expired idempotency keys, and old data. | `mail` | `features/mail/sweeps.md` |
+| Maintenance sweeps | Self-healing jobs for stuck messages, expired idempotency keys, and old data. Stuck API emails are re-queued after about a minute ([ADR-0006](../architecture/decisions/0006-background-jobs.md)). | `mail` | `features/mail/sweeps.md` |
 | Dashboard: Messages | Search messages and open one to see its event timeline. | frontend | in `send-email.md` |
 
 ## Out of scope
