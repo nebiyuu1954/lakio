@@ -108,6 +108,15 @@ None: events are only ever added.
 - [x] Pagination, `action` and `target_type` filters, secret removal, and role rules
 - [x] History blocks workspace deletion and survives the actor's deletion
 
+## Where the code is
+
+- Backend endpoints and the event writer: [`backend/apps/accounts/features/audit/`](../../../backend/apps/accounts/features/audit/)
+- Backend model: [`backend/apps/accounts/models/audit.py`](../../../backend/apps/accounts/models/audit.py)
+- Backend tests: [`backend/apps/accounts/tests/test_audit.py`](../../../backend/apps/accounts/tests/test_audit.py)
+- Dashboard Audit tab: [`frontend/src/modules/accounts/features/audit/`](../../../frontend/src/modules/accounts/features/audit/)
+- Overview "Recent activity" card: [`frontend/src/modules/accounts/features/workspaces/pages/OverviewPage.tsx`](../../../frontend/src/modules/accounts/features/workspaces/pages/OverviewPage.tsx)
+- Dashboard tests: [`frontend/src/modules/accounts/features/audit/__tests__/auditEventsTab.test.tsx`](../../../frontend/src/modules/accounts/features/audit/__tests__/auditEventsTab.test.tsx)
+
 ## Related
 
 - Who writes events: [`workspaces.md`](workspaces.md), [`invitations.md`](invitations.md), [`api-keys.md`](api-keys.md)

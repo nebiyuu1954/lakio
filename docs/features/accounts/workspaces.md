@@ -147,6 +147,17 @@ Deleting a workspace or a user deletes the memberships. In practice workspaces a
 - [x] Owner protection, ownership transfer, and archive revoking keys and invites
 - [x] Database rules: one membership per user per workspace, one `OWNER`, several `ADMIN`s; `is_disabled` and writable flags
 
+## Where the code is
+
+- Backend endpoints, lifecycle, and membership rules: [`backend/apps/accounts/features/workspaces/`](../../../backend/apps/accounts/features/workspaces/)
+- Backend model: [`backend/apps/accounts/models/workspace.py`](../../../backend/apps/accounts/models/workspace.py)
+- Backend role checks: [`backend/apps/accounts/permissions.py`](../../../backend/apps/accounts/permissions.py)
+- Backend tests: [`backend/apps/accounts/tests/test_workspaces.py`](../../../backend/apps/accounts/tests/test_workspaces.py)
+- Dashboard overview, settings, create, and dialogs: [`frontend/src/modules/accounts/features/workspaces/`](../../../frontend/src/modules/accounts/features/workspaces/)
+- Dashboard layout, sidebar, and status banner: [`frontend/src/modules/accounts/components/`](../../../frontend/src/modules/accounts/components/)
+- Dashboard roles, lifecycle, and menu rules: [`frontend/src/modules/accounts/lib/rbac.ts`](../../../frontend/src/modules/accounts/lib/rbac.ts), [`frontend/src/modules/accounts/lib/lifecycle.ts`](../../../frontend/src/modules/accounts/lib/lifecycle.ts), [`frontend/src/modules/accounts/lib/navigation.ts`](../../../frontend/src/modules/accounts/lib/navigation.ts)
+- Dashboard tests: [`frontend/src/modules/accounts/features/workspaces/__tests__/settingsTabs.test.tsx`](../../../frontend/src/modules/accounts/features/workspaces/__tests__/settingsTabs.test.tsx), [`frontend/src/modules/accounts/lib/__tests__/`](../../../frontend/src/modules/accounts/lib/__tests__/)
+
 ## Related
 
 - Shared rules and the role table: [`../../architecture/tenancy.md`](../../architecture/tenancy.md)

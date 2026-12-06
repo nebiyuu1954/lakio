@@ -106,6 +106,13 @@ None.
 - [x] `.for_workspace()` returns only that workspace's rows
 - [x] API docs pages: open locally, off in production, staff-only when switched on
 
+## Where the code is
+
+- Workspace scoping, request id, errors, pagination, hashing: [`backend/core/`](../../../backend/core/)
+- Backend tests: [`backend/tests/test_core_primitives.py`](../../../backend/tests/test_core_primitives.py), [`backend/tests/test_workspace_scoping.py`](../../../backend/tests/test_workspace_scoping.py), [`backend/tests/test_api_docs.py`](../../../backend/tests/test_api_docs.py)
+- Dashboard API client and error handling: [`frontend/src/core/api/`](../../../frontend/src/core/api/)
+- Dashboard shared components and UI building blocks: [`frontend/src/core/components/`](../../../frontend/src/core/components/), [`frontend/src/core/ui/`](../../../frontend/src/core/ui/)
+
 ## Related
 
 - Rules every feature follows: [`../../architecture/backend/conventions.md`](../../architecture/backend/conventions.md)

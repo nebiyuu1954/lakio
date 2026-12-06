@@ -144,6 +144,14 @@ Deleting a user removes their memberships; audit events, keys they created, and 
 - [x] Account deletion is blocked while owning a workspace and keeps audit history
 - [x] Email uniqueness ignores letter case at the database level
 
+## Where the code is
+
+- Backend endpoints, rules, and rate limits (`throttles.py`): [`backend/apps/accounts/features/auth/`](../../../backend/apps/accounts/features/auth/)
+- Backend model: [`backend/apps/accounts/models/user.py`](../../../backend/apps/accounts/models/user.py)
+- Backend tests: [`backend/apps/accounts/tests/test_auth.py`](../../../backend/apps/accounts/tests/test_auth.py)
+- Dashboard login, register, reset, verify, and account pages: [`frontend/src/modules/accounts/features/auth/`](../../../frontend/src/modules/accounts/features/auth/)
+- Dashboard tests: [`frontend/src/modules/accounts/features/auth/__tests__/authPages.test.tsx`](../../../frontend/src/modules/accounts/features/auth/__tests__/authPages.test.tsx)
+
 ## Related
 
 - Decisions: [ADR-0002](../../architecture/decisions/0002-dashboard-auth-sessions.md)

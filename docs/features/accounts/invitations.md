@@ -123,6 +123,14 @@ Example response (`201`):
 - [x] List and revoke follow role rules; other workspaces return `404`
 - [x] Database rule: one open invite per email per workspace
 
+## Where the code is
+
+- Backend endpoints and rules: [`backend/apps/accounts/features/invitations/`](../../../backend/apps/accounts/features/invitations/)
+- Backend model: [`backend/apps/accounts/models/invitation.py`](../../../backend/apps/accounts/models/invitation.py)
+- Backend tests: [`backend/apps/accounts/tests/test_invitations.py`](../../../backend/apps/accounts/tests/test_invitations.py)
+- Dashboard invite dialog, pending list, and accept page: [`frontend/src/modules/accounts/features/invitations/`](../../../frontend/src/modules/accounts/features/invitations/)
+- Dashboard tests: [`frontend/src/modules/accounts/features/invitations/__tests__/acceptInvite.test.tsx`](../../../frontend/src/modules/accounts/features/invitations/__tests__/acceptInvite.test.tsx)
+
 ## Related
 
 - Members and roles: [`workspaces.md`](workspaces.md)

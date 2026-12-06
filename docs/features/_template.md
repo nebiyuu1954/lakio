@@ -110,6 +110,10 @@ The behaviors the test suite must cover, in plain words (not test code).
 
 - [ ] ...
 
+## Where the code is
+
+Links to the folders and files that hold this feature, so nobody has to search: backend endpoints and rules, models, backend tests, dashboard screens, dashboard tests. Use relative links; the docs check fails if a path moves. Add this section once code exists.
+
 ## Related
 
 Links to ADRs, architecture docs, and other feature files.

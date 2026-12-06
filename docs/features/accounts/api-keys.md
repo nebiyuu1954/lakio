@@ -160,6 +160,15 @@ Found during the manual check design; not fixed yet:
 - Failed `/v1` key logins are not logged yet (planned in ADR-0013 as structured server logs); needed before M1 goes live.
 - The dashboard assumes every role string is known; an unknown role should be treated as "no permissions".
 
+## Where the code is
+
+- Backend endpoints, rules, and the `/v1` key check (`authentication.py`): [`backend/apps/accounts/features/api_keys/`](../../../backend/apps/accounts/features/api_keys/)
+- Backend model: [`backend/apps/accounts/models/api_key.py`](../../../backend/apps/accounts/models/api_key.py)
+- Key hashing helpers: [`backend/core/crypto.py`](../../../backend/core/crypto.py)
+- Backend tests: [`backend/apps/accounts/tests/test_api_keys.py`](../../../backend/apps/accounts/tests/test_api_keys.py)
+- Dashboard API Keys tab and create dialog: [`frontend/src/modules/accounts/features/api_keys/`](../../../frontend/src/modules/accounts/features/api_keys/)
+- Dashboard tests: [`frontend/src/modules/accounts/features/api_keys/__tests__/apiKeysTab.test.tsx`](../../../frontend/src/modules/accounts/features/api_keys/__tests__/apiKeysTab.test.tsx)
+
 ## Related
 
 - Rules: [ADR-0013](../../architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md)
