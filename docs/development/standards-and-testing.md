@@ -23,7 +23,7 @@ The rules every change follows, and what its tests must prove. How to run the ch
 
 ## Changes, decisions, and docs
 
-- **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`). One feature per change set.
+- **Commits:** format, types, scopes, and batching live in [`CONTRIBUTING.md`](../../CONTRIBUTING.md#commits-and-workflow). Agents never commit.
 - **ADR first** for cross-cutting decisions (app boundaries, auth, tenancy, API style, queues, billing or provider integrations), in [`../architecture/decisions/`](../architecture/decisions/README.md).
 - **Docs in the same change:** update the feature file, any affected architecture doc or glossary entry, and bump `Last reviewed` ([`../README.md`](../README.md)).
 
