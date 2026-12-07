@@ -14,8 +14,11 @@ How to run Lakio on Windows, and the **only** place that lists the commands. Cod
 | Service | Address | Volume |
 | :--- | :--- | :--- |
 | PostgreSQL 16 | `localhost:5432` | `postgres_data` |
-| Redis 7 (saves to disk) | `localhost:6379` | `redis_data` |
+| Redis 7 (saves to disk, never drops jobs) | `localhost:6379` | `redis_data` |
 | MinIO (S3-compatible storage) | `localhost:9010` (API), `localhost:9011` (console) | `minio_data` |
+| Mailpit (local catch-all inbox) | `localhost:1025` (SMTP), `http://localhost:8025` (inbox) | none: mail is kept only while it runs |
+
+- **Mail goes to Mailpit locally.** The `MAIL_TRANSPORT` setting chooses where Lakio sends customer email: `mailpit` (the default on your machine) or `ses` (Amazon). Tests always use `ses` against a fake Amazon (`moto`), and production refuses to start with `mailpit`.
 
 - **Always PostgreSQL, never SQLite:** Lakio relies on PostgreSQL-only features (array fields, case-insensitive unique rules, partial indexes, row locking).
 - These ports do not clash with the Plunk reference stack (`55432`, `56379`, `9000`/`9001`).
@@ -59,13 +62,13 @@ From `lakio/frontend/`, start the dashboard at `http://localhost:3000`; it forwa
 npm run dev
 ```
 
-Optional background worker, in a second terminal in `backend/`:
+Background worker, in a second terminal in `backend/`. It sends the emails the API accepts, so without it they stay `queued`. It listens on all three queues; `-P solo` is needed on Windows:
 
 ```powershell
-.\.venv\Scripts\celery.exe -A config worker -l info
+.\.venv\Scripts\celery.exe -A config worker -l info -P solo -Q send,feedback,maintenance
 ```
 
-- Django Admin: `http://127.0.0.1:8000/admin/`. MinIO console: `http://localhost:9011` (login in [`.env.example`](../../.env.example)).
+- Django Admin: `http://127.0.0.1:8000/admin/`. MinIO console: `http://localhost:9011` (login in [`.env.example`](../../.env.example)). Mailpit inbox: `http://localhost:8025`.
 - When done for the day, free memory and keep all data:
   ```powershell
   docker compose stop

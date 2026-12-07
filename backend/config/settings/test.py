@@ -17,3 +17,6 @@ CACHES = {
 CELERY_TASK_ALWAYS_EAGER = False
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+# Tests talk to a fake SES (moto), never to Mailpit or real AWS (IN-8).
+MAIL_TRANSPORT = "ses"

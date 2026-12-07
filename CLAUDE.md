@@ -49,9 +49,10 @@ Run everything from the repository root unless noted. This is Windows; the shell
 | Backend tests | `cd backend; uv run pytest -q` |
 | Frontend checks (types, lint, format, tests, build) | `cd frontend; npm run check` |
 | Regenerate the frontend API types after an API change | `cd frontend; npm run openapi:gen` (Django must be running) |
-| Local services | `docker compose up -d` (Postgres `5432`, Redis `6379`, MinIO `9010`/`9011`) |
+| Local services | `docker compose up -d` (Postgres `5432`, Redis `6379`, MinIO `9010`/`9011`, Mailpit `1025`/`8025`) |
 | Django | `http://127.0.0.1:8000` (admin at `/admin/`); preview config `django` |
 | Dashboard | `http://localhost:3000`, forwards `/api` to Django; preview config `dashboard` |
+| Local inbox (customer mail while `MAIL_TRANSPORT=mailpit`) | `http://localhost:8025` |
 
 Setup details: [`docs/development/local-setup.md`](docs/development/local-setup.md).
 

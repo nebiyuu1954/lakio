@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 REPO_ROOT = BASE_DIR.parent
@@ -168,6 +169,9 @@ SPECTACULAR_SETTINGS: dict[str, Any] = {
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Dashboard routes live under /api/ and the developer API under /v1/; strip either
+    # so operation ids stay short and stable (for example `auth_login_create`).
+    "SCHEMA_PATH_PREFIX": r"/(api|v1)/",
     "TAGS": [
         {
             "name": "Auth",
@@ -178,6 +182,10 @@ SPECTACULAR_SETTINGS: dict[str, Any] = {
             "description": "Multi-tenant workspaces, members, roles & ownership.",
         },
         {"name": "Invitations", "description": "Hashed single-use email team invitations."},
+        {
+            "name": "Emails",
+            "description": "Developer API (`/v1`): send an email and check its status.",
+        },
         {
             "name": "Audit",
             "description": "Immutable workspace security and compliance audit trail.",
@@ -208,4 +216,44 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
+# A worker that dies mid-task hands the job back to the queue (ADR-0006 crash safety).
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_TASK_ALWAYS_EAGER = False
+# Three queues (ADR-0006, WK-1): `send` for outgoing mail, `feedback` for SES events,
+# `maintenance` for sweeps. Anything without its own route lands on `maintenance`.
+CELERY_TASK_DEFAULT_QUEUE = "maintenance"
+CELERY_TASK_ROUTES: dict[str, dict[str, str]] = {"mail.send_message": {"queue": "send"}}
+# With late acknowledgement, take one job at a time so a crash re-queues at most one.
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+
+# Outgoing customer email (IN-8). "ses" sends through Amazon SES; "mailpit" sends to the
+# local catch-all inbox. Only local development may use "mailpit"; prod.py refuses it.
+# At DEBUG level the AWS and HTTP libraries log whole requests, including recipients
+# and email bodies. Pin them to WARNING so they never write customer content to logs.
+LOGGING: dict[str, Any] = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "loggers": {
+        "boto3": {"level": "WARNING"},
+        "botocore": {"level": "WARNING"},
+        "urllib3": {"level": "WARNING"},
+    },
+}
+
+MAIL_TRANSPORTS = ("ses", "mailpit")
+
+
+def read_mail_transport(default: str) -> str:
+    """Read MAIL_TRANSPORT from the environment and refuse unknown values."""
+    value: str = env.str("MAIL_TRANSPORT", default=default)
+    if value not in MAIL_TRANSPORTS:
+        raise ImproperlyConfigured(
+            f"MAIL_TRANSPORT must be one of {MAIL_TRANSPORTS}, not {value!r}."
+        )
+    return value
+
+
+MAIL_TRANSPORT: str = read_mail_transport(default="ses")
+MAILPIT_SMTP_HOST: str = env.str("MAILPIT_SMTP_HOST", default="localhost")
+MAILPIT_SMTP_PORT: int = env.int("MAILPIT_SMTP_PORT", default=1025)
+AWS_SES_REGION: str = env.str("AWS_SES_REGION", default="eu-west-1")

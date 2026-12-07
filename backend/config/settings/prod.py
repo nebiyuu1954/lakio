@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *
 
 DEBUG = False
@@ -23,3 +25,7 @@ DATABASES = {
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Production always sends through Amazon SES; the local inbox stand-in is refused (IN-8).
+if MAIL_TRANSPORT != "ses":
+    raise ImproperlyConfigured("MAIL_TRANSPORT must be 'ses' in production.")
