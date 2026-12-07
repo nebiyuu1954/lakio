@@ -2004,6 +2004,150 @@
                     }
                 }
             }
+        },
+        "/v1/emails": {
+            "post": {
+                "operationId": "emails_create",
+                "description": "Checks and saves one email, then answers at once; a background worker sends it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an `lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace.",
+                "summary": "Send an email",
+                "tags": [
+                    "Emails"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendEmail"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendEmail"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendEmail"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SendEmailResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Validation error."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`)."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, `WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED`."
+                    }
+                }
+            }
+        },
+        "/v1/emails/{message_id}": {
+            "get": {
+                "operationId": "emails_retrieve",
+                "description": "Returns the email's metadata and status. The body is never returned.",
+                "summary": "Get an email's status",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "message_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Emails"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageStatus"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`)."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`TEST_KEY_NOT_SUPPORTED_YET`."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Unknown id, or an email of another workspace."
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2464,6 +2608,60 @@
                     "detail"
                 ]
             },
+            "MessageStatus": {
+                "type": "object",
+                "description": "A message's metadata and status; never its body.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StatusEnum"
+                    },
+                    "from": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "to": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "error": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "error",
+                    "from",
+                    "id",
+                    "sent_at",
+                    "status",
+                    "subject",
+                    "to"
+                ]
+            },
             "PaginatedAuditEventList": {
                 "type": "object",
                 "required": [
@@ -2628,6 +2826,79 @@
                 ],
                 "type": "string",
                 "description": "* `full_access` - Full Access\n* `sending_access` - Sending Access"
+            },
+            "SendEmail": {
+                "type": "object",
+                "description": "Validate one send request (docs/features/mail/send-email.md#inputs).",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "example": "AddisPay <otp@addispay.et>"
+                    },
+                    "to": {
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "format": "email"
+                            },
+                            {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "format": "email"
+                                },
+                                "minItems": 1,
+                                "maxItems": 50
+                            }
+                        ]
+                    },
+                    "subject": {
+                        "type": "string",
+                        "maxLength": 998
+                    },
+                    "html": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "reply_to": {
+                        "type": "string",
+                        "format": "email"
+                    }
+                },
+                "required": [
+                    "from",
+                    "subject",
+                    "to"
+                ]
+            },
+            "SendEmailResponse": {
+                "type": "object",
+                "description": "The `202 Accepted` answer to a send.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StatusEnum"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status"
+                ]
+            },
+            "StatusEnum": {
+                "enum": [
+                    "queued",
+                    "sending",
+                    "sent",
+                    "failed"
+                ],
+                "type": "string",
+                "description": "* `queued` - Queued\n* `sending` - Sending\n* `sent` - Sent\n* `failed` - Failed"
             },
             "TransferOwnership": {
                 "type": "object",
@@ -2970,6 +3241,11 @@
             }
         },
         "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "An `lk_live_...` API key: `Authorization: Bearer lk_live_...`."
+            },
             "cookieAuth": {
                 "type": "apiKey",
                 "in": "cookie",
@@ -2989,6 +3265,10 @@
         {
             "name": "Invitations",
             "description": "Hashed single-use email team invitations."
+        },
+        {
+            "name": "Emails",
+            "description": "Developer API (`/v1`): send an email and check its status."
         },
         {
             "name": "Audit",

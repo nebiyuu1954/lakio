@@ -508,6 +508,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send an email
+         * @description Checks and saves one email, then answers at once; a background worker sends it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an `lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace.
+         */
+        post: operations["emails_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/emails/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an email's status
+         * @description Returns the email's metadata and status. The body is never returned.
+         */
+        get: operations["emails_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -647,6 +687,22 @@ export interface components {
         MessageDetail: {
             readonly detail: string;
         };
+        /** @description A message's metadata and status; never its body. */
+        MessageStatus: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["StatusEnum"];
+            readonly from: string;
+            to: string[];
+            subject: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            readonly error: {
+                [key: string]: string;
+            } | null;
+        };
         PaginatedAuditEventList: {
             /** @example 123 */
             count: number;
@@ -713,6 +769,31 @@ export interface components {
          * @enum {string}
          */
         ScopesEnum: "full_access" | "sending_access";
+        /** @description Validate one send request (docs/features/mail/send-email.md#inputs). */
+        SendEmail: {
+            /** @example AddisPay <otp@addispay.et> */
+            from: string;
+            to: string | string[];
+            subject: string;
+            html?: string;
+            text?: string;
+            /** Format: email */
+            reply_to?: string;
+        };
+        /** @description The `202 Accepted` answer to a send. */
+        SendEmailResponse: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["StatusEnum"];
+        };
+        /**
+         * @description * `queued` - Queued
+         *     * `sending` - Sending
+         *     * `sent` - Sent
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        StatusEnum: "queued" | "sending" | "sent" | "failed";
         /** @description Input serializer for transferring workspace OWNER role. */
         TransferOwnership: {
             /** Format: uuid */
@@ -2132,6 +2213,106 @@ export interface operations {
                 };
             };
             /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    emails_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendEmail"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendEmail"];
+                "multipart/form-data": components["schemas"]["SendEmail"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendEmailResponse"];
+                };
+            };
+            /** @description Validation error. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, `WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    emails_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageStatus"];
+                };
+            };
+            /** @description Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `TEST_KEY_NOT_SUPPORTED_YET`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown id, or an email of another workspace. */
             404: {
                 headers: {
                     [name: string]: unknown;

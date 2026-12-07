@@ -9,3 +9,7 @@ class MailConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.mail"
     label = "mail"
+
+    def ready(self) -> None:
+        # Register feature tasks with Celery; autodiscovery only finds `<app>/tasks.py`.
+        from apps.mail.features.sending import tasks  # noqa: F401
