@@ -1,1 +1,5 @@
-"""Database models for the mail app (populated in Feat 2)."""
+from __future__ import annotations
+
+from apps.mail.models.message import Message
+
+__all__ = ["Message"]
