@@ -38,6 +38,7 @@ Write and run tests for every change to authentication, permissions, tenancy, we
 - **Security paths:** sessions, CSRF on logged-out forms, single-use tokens and their expiry, ownership transfer locking, and the `SUSPENDED` recovery actions ([ADR-0011](../architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md)).
 - **Background jobs (from M1):** prove jobs are queued only after the database commit, using Django's after-commit test helper rather than Celery's run-immediately mode.
 - **External services (from M1):** AWS SES and SNS are always mocked; tests never call real AWS.
+- **Shared fixtures:** `backend/conftest.py` offers `make_workspace` and `make_api_key`, so app test suites such as `apps/mail/tests/` can build workspaces and keys without importing another app's models (which the import rules forbid).
 - Each feature's own test list lives in its feature file under "Tests that prove it".
 
 **Frontend (Vitest + React Testing Library)** tests live beside each feature in `__tests__/`. What they cover is in [`structure-and-conventions.md`](../architecture/frontend/structure-and-conventions.md#checks-and-tests).
