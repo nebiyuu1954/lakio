@@ -1,0 +1,180 @@
+- **Status:** accepted
+- **Last reviewed:** 2026-12-06
+- **Owner:** Nebiyu
+- **Implementation:** partial
+- **Milestone:** M1
+
+# Feature: Send Email (`mail`)
+
+## What it does
+
+Lets a developer's code send one email through Lakio's API with an API key, and check its status afterwards. The API checks the request, saves the email, and answers at once; the [delivery worker](delivery-worker.md) sends it through Amazon SES (or the local inbox stand-in) a moment later.
+
+## Who can use it
+
+| Caller | How they authenticate | Allowed |
+| :--- | :--- | :--- |
+| API client | `Authorization: Bearer lk_live_…` | Keys with `sending_access` or `full_access` ([ADR-0013](../../architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md)) |
+| API client with `lk_test_` key | Same header | Refused with `403 TEST_KEY_NOT_SUPPORTED_YET` until the Sandbox Inbox (M3) |
+| Dashboard user | — | Not this feature: the dashboard never sends through `/v1` |
+
+## Needs (dependencies)
+
+| From | What it needs | Why |
+| :--- | :--- | :--- |
+| `accounts` | The API key check and its workspace ([API keys](../accounts/api-keys.md#how-a-v1-request-is-checked)) | To know who is sending |
+| `accounts` | The workspace's status | Live sending needs `ACTIVE` ([workspaces](../accounts/workspaces.md)) |
+| `mail` | A sending domain in `VERIFIED` or `DEGRADED` state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | You may only send from a domain you proved you own. Until Domains is built, local stand-in mode lets any domain send (`IN-8`) |
+| `billing` | Reserve quota for each recipient when the message is queued | M1 stub always allows; M4 replaces it with real quota (architecture rule 6) |
+
+## Inputs
+
+| Kind | Name | Example |
+| :--- | :--- | :--- |
+| HTTP request | `POST /v1/emails` | Below |
+| HTTP request | `GET /v1/emails/{id}` | Below |
+
+Example request:
+
+    POST /v1/emails
+    Authorization: Bearer lk_live_…
+
+    {
+      "from": "AddisPay <otp@addispay.et>",
+      "to": ["abebe@example.com"],
+      "subject": "Your login code",
+      "html": "<p>Your code is <b>482913</b></p>",
+      "text": "Your code is 482913",
+      "reply_to": "support@addispay.et"
+    }
+
+| Field | Rules |
+| :--- | :--- |
+| `from` | Required. `address` or `Name <address>`; the address's domain must be the workspace's sending domain |
+| `to` | Required. One address, or a list of 1–50 |
+| `subject` | Required. 1–998 characters, no line breaks |
+| `html`, `text` | At least one required; together at most 1 MB |
+| `reply_to` | Optional. One address |
+| Anything else | Refused (`400`), so a field Lakio does not support yet, such as `cc`, is never silently dropped |
+
+No field may contain a line break where it becomes an email header (`from`, `to`, `subject`, `reply_to`). This blocks "header injection", where a crafted value adds hidden recipients.
+
+## Outputs
+
+| Kind | What | Example |
+| :--- | :--- | :--- |
+| HTTP response | `202 Accepted` with the new id | Below |
+| Data written | One `Message` row in `queued` | Stream `transactional` |
+| Background job | `send_message(workspace_id, message_id)` on the `send` queue, queued only after the save commits | [delivery worker](delivery-worker.md) |
+
+Example response (`202`):
+
+    { "id": "8c0b6f2e-…", "status": "queued" }
+
+Example status check (`GET /v1/emails/8c0b6f2e-…`, `200`):
+
+    {
+      "id": "8c0b6f2e-…",
+      "status": "sent",
+      "from": "AddisPay <otp@addispay.et>",
+      "to": ["abebe@example.com"],
+      "subject": "Your login code",
+      "created_at": "2026-12-08T09:14:02Z",
+      "sent_at": "2026-12-08T09:14:03Z",
+      "error": null
+    }
+
+The body (`html`, `text`) is not returned: it may hold login codes, and the caller already has it.
+
+## Data it owns
+
+| Table | Important fields | Notes |
+| :--- | :--- | :--- |
+| `Message` | workspace, the API key that sent it, stream (`transactional`), from (name and address), to (list), reply-to, subject, html, text, status, SES message id, error code and text, created / sent times | Workspace-scoped; every read goes through `for_workspace()` |
+
+## State changes
+
+| From | To | Triggered by |
+| :--- | :--- | :--- |
+| — | `queued` | `POST /v1/emails` accepted |
+| `queued` | `sending` | The worker claims it |
+| `sending` | `sent` | SES (or the local inbox) accepted it |
+| `queued` or `sending` | `failed` | The worker could not send it; `error` says why |
+
+`delivered`, `bounced`, and `complained` arrive with SES feedback in M2. Status never moves backwards.
+
+## Failure cases
+
+| What goes wrong | What the caller sees | What the system does |
+| :--- | :--- | :--- |
+| Bad, revoked, or expired key | `401 INVALID_API_KEY` | Nothing written |
+| `lk_test_` key (send or status check) | `403 TEST_KEY_NOT_SUPPORTED_YET` | Nothing written |
+| Key has neither `sending_access` nor `full_access` | `403 INSUFFICIENT_SCOPE` | Nothing written |
+| Workspace `SANDBOX` or `PENDING_REVIEW` | `403 WORKSPACE_NOT_ACTIVE` ("submit your workspace for review to send live") | Nothing written |
+| Workspace `SUSPENDED` or `ARCHIVED` | `403 WORKSPACE_DISABLED` | Nothing written |
+| `from` domain not the workspace's, or not verified | `403 DOMAIN_NOT_VERIFIED` | Nothing written |
+| Missing, malformed, or unsupported field, line break in a header field, too big | `400 VALIDATION_ERROR` with each field's problem | Nothing written |
+| `GET` for an id from another workspace, or unknown | `404 NOT_FOUND` | Reveals nothing |
+
+A `SUSPENDED` or `ARCHIVED` workspace can still check the status of its past emails; only sending is blocked.
+
+Until the Domains feature exists, the domain rule passes only in local stand-in mode (`MAIL_TRANSPORT=mailpit`). Everywhere else every send gets `DOMAIN_NOT_VERIFIED`, so nothing can go out from an unproven domain.
+
+## Security and tenancy
+
+- Only the API key plane reaches `/v1`; a dashboard session cookie is ignored there ([two auth planes](../../development/concepts.md#foundations-m0)).
+- The workspace comes from the key, never from the request body. Every lookup is workspace-scoped, and another workspace's message is a `404`, never a `403`.
+- The worker re-checks the workspace and domain before sending, so a workspace paused after the request still does not send.
+- Header fields are checked for line breaks before saving. The HTML is stored exactly as sent and never shown in the dashboard in M1 (the Sandbox Inbox in M3 adds safe viewing).
+- Logs never contain the email body.
+- Security checklist sections A (API keys), B (tenancy), and C (background jobs) apply ([security guidelines](../../development/security-guidelines.md)).
+
+## How it works (concepts)
+
+- **Saving and queuing:** the message is saved in one [database transaction](../../development/concepts.md#sending-m1), and the send job is queued only [after the commit](../../development/concepts.md#sending-m1), so a failed save never sends a ghost email ([ADR-0006](../../architecture/decisions/0006-background-jobs.md)).
+- **Answer first, send later:** a [background job](../../development/concepts.md#sending-m1) does the slow part, so the customer's code gets its answer in milliseconds even when Amazon is slow.
+- **`202 Accepted`** means "Lakio has it and will send it", not "delivered". The status check shows progress.
+
+## Decisions and rejected alternatives
+
+| Decision | Why | Rejected alternatives | Record |
+| :--- | :--- | :--- | :--- |
+| Store the HTML as sent; the worker builds the email | Keeps the request fast and the build in one place | Build at request time | `EM-3` |
+| Every M1 message is `transactional` | Marketing arrives in v2 with its own rules | A caller-chosen stream | [versions](../../product/versions.md) |
+| Send the job only after the save | No ghost emails; the database is the truth | Queue first, save second | [ADR-0006](../../architecture/decisions/0006-background-jobs.md) |
+| Live send needs an `ACTIVE` workspace | New workspaces are vetted before reaching real inboxes | Allow `SANDBOX` to send live | [ADR-0008](../../architecture/decisions/0008-workspace-ownership-and-lifecycle.md) |
+| Refuse `lk_test_` keys until M3 | Nobody thinks a test email went somewhere | Send test mail live; silently drop it | Owner, 2026-12-06 |
+| Up to 50 recipients in `to`; `cc`/`bcc` in M2 | Amazon's per-message limit | No limit; `cc`/`bcc` now | Owner, 2026-12-06 |
+| `html` plus `text` at most 1 MB | Ample for transactional mail; attachments come in M2 | Amazon's 40 MB raw limit | Owner, 2026-12-06 |
+| Answer `202` with the id and `queued` | Honest: accepted, not yet sent | `200 OK` as if already sent | Owner, 2026-12-06 |
+| Ignore `Idempotency-Key` until M2 | M1 has no customers; M2 builds it properly | A half-built version now | Owner, 2026-12-06 |
+
+## Tests that prove it
+
+- [x] A valid request saves one `queued` message and returns `202` with its id
+- [x] The send job is queued only after the commit, and not at all when the save fails (`WK-6`)
+- [x] Each failure case above returns its code and writes nothing
+- [x] A line break in `from`, `to`, `subject`, or `reply_to` is refused
+- [x] A key from workspace A cannot read workspace B's message (`404`)
+- [ ] A `from` domain belonging to another workspace is refused (with Domains)
+- [x] The status check never returns the body
+
+## Known gaps
+
+- Idempotency, `cc`/`bcc`, attachments, batch sends, and retries arrive in M2.
+- Rate limits arrive in M5.
+
+## Where the code is
+
+- Model: [`backend/apps/mail/models/message.py`](../../../backend/apps/mail/models/message.py) (read-only in Django Admin; bodies are never shown there)
+- `/v1` API key check: [`backend/apps/mail/features/sending/authentication.py`](../../../backend/apps/mail/features/sending/authentication.py), using `authenticate_api_key()` from the accounts facade
+- Endpoints, request checks, and send rules: [`backend/apps/mail/features/sending/`](../../../backend/apps/mail/features/sending/) (`views.py`, `serializers.py`, `services.py`, `selectors.py`)
+- `/v1` routes: [`backend/apps/mail/urls.py`](../../../backend/apps/mail/urls.py)
+- Tests: [`backend/apps/mail/tests/test_send_email.py`](../../../backend/apps/mail/tests/test_send_email.py) and the rest of [`backend/apps/mail/tests/`](../../../backend/apps/mail/tests/)
+
+## Related
+
+- [Delivery worker](delivery-worker.md)
+- [API keys](../accounts/api-keys.md), [workspaces](../accounts/workspaces.md)
+- [ADR-0006](../../architecture/decisions/0006-background-jobs.md), [ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)
+- [M1 milestone](../../roadmap/m1-first-email.md)

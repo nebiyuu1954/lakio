@@ -18,14 +18,14 @@ lakio/
 │   ├── apps/
 │   │   ├── accounts/         # Auth, workspaces, invitations, roles, API keys, audit (built in M0)
 │   │   ├── mail/             # Delivery core: domains, sending, SES/SNS feedback, suppressions,
-│   │   │                     # outbound webhooks, logs (folders only; built from M1)
+│   │   │                     # outbound webhooks, logs (being built in M1)
 │   │   └── billing/          # Birr wallet, CBE/Telebirr receipts, VAT, quota (empty until M4)
 │   ├── tests/                # Project-wide tests (core building blocks, workspace scoping, API docs)
 │   ├── scripts/              # check.py (all backend gates) and check_docs.py
 │   └── pyproject.toml        # Dependencies plus ruff, mypy, pytest, and import-linter settings
 ├── frontend/                 # React dashboard (see ../frontend/structure-and-conventions.md)
 ├── docs/                     # This documentation
-├── docker-compose.yml        # Local Postgres, Redis, MinIO
+├── docker-compose.yml        # Local Postgres, Redis, MinIO, Mailpit
 └── check.py                  # Runs every backend and frontend check
 ```
 
@@ -48,10 +48,10 @@ backend/apps/<app>/
 ```
 
 - **`accounts` today:** `models/` holds `user.py`, `workspace.py`, `invitation.py`, `api_key.py`, and `audit.py`; `features/` holds `auth/`, `workspaces/`, `invitations/`, `api_keys/`, and `audit/`. Each feature file in [`docs/features/`](../../features/) links to its exact folders.
-- **`mail` (planned):** models for domains, messages, events, suppressions, webhooks, idempotency keys, and API request logs; features `sending/`, `domains/`, `sns_feedback/`, `suppressions/`, `outbound_webhooks/`, and `logs/` (the folders exist and are empty).
+- **`mail` (being built in M1):** `models/` holds `message.py`; domains, events, suppressions, webhooks, idempotency keys, and API request logs follow. `features/sending/` holds the `/v1` API key check, the `/v1/emails` endpoints, and the delivery worker; `domains/`, `sns_feedback/`, `suppressions/`, `outbound_webhooks/`, and `logs/` are still empty. `mail/urls.py` keeps dashboard routes (`/api/`) apart from developer API routes (`/v1/`).
 - **Keep features lean:** create only the files a feature uses. For example, `audit/` has no `tasks.py`.
 
 ## How apps talk to each other
 
-- **Through the facade only.** When one app needs something from another, it calls that app's `facade.py`. The functions take and return small frozen data objects or plain values, never Django model objects. Today `accounts/facade.py` offers `get_workspace_context()`, which returns a user's role and the workspace status. `mail` and `billing` will add functions such as API key checks and quota reservation as they are built.
+- **Through the facade only.** When one app needs something from another, it calls that app's `facade.py`. The functions take and return small frozen data objects or plain values, never Django model objects. Today `accounts/facade.py` offers `get_workspace_context()`, which returns a user's role and the workspace status, `authenticate_api_key()`, which turns a `/v1` request's key into a small read-only record of its key, scopes, and workspace state, and `get_workspace_state()`, which background jobs call right before acting. `billing/facade.py` offers the quota calls (reserve, commit, release), stubs that allow everything until M4.
 - **Checked automatically.** `import-linter` (configured in `backend/pyproject.toml`, run by `backend/scripts/check.py`) fails the check if any app imports another app's models, features, or helpers instead of its `facade.py`, or if `core` imports any app. Links between tables in different apps use string references such as `'accounts.Workspace'`, so the apps are tied together only in the database.

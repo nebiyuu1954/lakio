@@ -59,13 +59,13 @@ Build order (decided 2026-12-06): the send path first, because it can be seen wo
 - [x] Decide `DM-1`, `EM-3`, `EM-4`
 - [x] Decide `IN-8`
 - [ ] Decide `IN-2` (SES region; waits on AWS, not needed for stand-ins)
-- [ ] Set up the stand-ins: Mailpit in Docker Compose, fake AWS (`moto`) in tests, one setting to choose
-- [ ] Write `send-email.md` and `delivery-worker.md`
-- [ ] `Message` model and `/v1` routing with API key authentication
-- [ ] `POST /v1/emails` and `GET /v1/emails/{id}`, with tenancy and lifecycle tests
-- [ ] Celery send task and SES client, queued after commit, crash-safe settings, with tests
-- [ ] Billing "allow all" stub behind the billing facade
-- [ ] Stand-in demo works (email appears in the local catch-all inbox)
+- [x] Set up the stand-ins: Mailpit in Docker Compose, fake AWS (`moto`) in tests, one setting to choose
+- [x] Write `send-email.md` and `delivery-worker.md`
+- [x] `Message` model and `/v1` routing with API key authentication
+- [x] `POST /v1/emails` and `GET /v1/emails/{id}`, with tenancy and lifecycle tests
+- [x] Celery send task and SES client, queued after commit, crash-safe settings, with tests
+- [x] Billing "allow all" stub behind the billing facade
+- [x] Stand-in demo works (email appears in the local catch-all inbox)
 - [ ] Write `domains.md`
 - [ ] Domains: model, verify against SES (fake in tests), endpoints, tests; remove the "any domain" stand-in rule
 - [ ] Dashboard: Domains page
