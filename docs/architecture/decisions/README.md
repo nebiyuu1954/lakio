@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-07
 - **Owner:** Nebiyu
 
 # Architecture Decision Records (ADRs)
@@ -25,7 +25,8 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0010](0010-lakio-naming-and-key-prefixes.md) | Lakio Brand Naming & `lk_live_` / `lk_test_` API Key Prefixes | `accepted` | 2026-11-29 |
 | [0011](0011-suspended-workspace-recovery-and-archiving.md) | Suspended Workspace Recovery Writes, Workspace Archiving (`ARCHIVED`), & Member-Removal Key Handling | `accepted` *(extended by 0013)* | 2026-11-29 |
 | [0012](0012-frontend-stack-and-structure.md) | Frontend Stack, Same-Origin `/api` Proxy & Feature-Sliced Structure | `accepted` | 2026-12-02 |
-| [0013](0013-api-key-lifecycle-scope-and-expiry.md) | API Key Lifecycle, Scope, Expiry & Audit Semantics | `accepted` *(docs gate narrowed by 0014)* | 2026-12-04 |
+| [0013](0013-api-key-lifecycle-scope-and-expiry.md) | API Key Lifecycle, Scope, Expiry & Audit Semantics | `accepted` *(docs gate narrowed by 0014, decision 3 replaced by 0017)* | 2026-12-04 |
 | [0014](0014-documentation-structure.md) | Documentation Structure: One Fact, One Home | `accepted` | 2026-12-06 |
 | [0015](0015-dashboard-mirrors-plunk-with-own-code.md) | The Logged-In Dashboard Mirrors Plunk, Written With Our Own Code | `accepted` | 2026-12-06 |
 | [0016](0016-sending-domain-states.md) | Sending Domain States | `accepted` | 2026-12-06 |
+| [0017](0017-one-access-level-per-api-key.md) | One Access Level per API Key | `accepted` | 2026-12-07 |

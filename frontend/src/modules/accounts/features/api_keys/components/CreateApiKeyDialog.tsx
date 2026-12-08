@@ -18,7 +18,14 @@ import {
 } from '@/core/ui/dialog';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
-import type { ApiKeyCreated, ApiKeyScope } from '../api';
+import {
+  API_KEY_ACCESS_DESCRIPTIONS,
+  API_KEY_ACCESS_LABELS,
+  API_KEY_ACCESS_LEVELS,
+  apiKeyAccessLabel,
+  type ApiKeyAccessLevel,
+} from '../../../lib/apiKeyAccess';
+import type { ApiKeyCreated } from '../api';
 import { useCreateApiKey } from '../hooks';
 import { type ApiKeyCreateFormValues, apiKeyCreateSchema } from '../schemas';
 
@@ -28,11 +35,6 @@ interface CreateApiKeyDialogProps {
   onOpenChange: (open: boolean) => void;
   canIssueFullAccess: boolean;
 }
-
-const SCOPE_LABELS: Record<ApiKeyScope, string> = {
-  sending_access: 'sending_access — send email only',
-  full_access: 'full_access — send plus manage domains & webhooks',
-};
 
 export function CreateApiKeyDialog({
   workspaceId,
@@ -58,11 +60,9 @@ export function CreateApiKeyDialog({
   const selectedScopes = form.watch('scopes');
   const expiryPreset = form.watch('expiryPreset');
 
-  const toggleScope = (scope: ApiKeyScope) => {
-    const next = selectedScopes.includes(scope)
-      ? selectedScopes.filter((value) => value !== scope)
-      : [...selectedScopes, scope];
-    form.setValue('scopes', next, { shouldValidate: true });
+  // One access level per key (ADR-0017): picking one replaces the other.
+  const chooseAccessLevel = (level: ApiKeyAccessLevel) => {
+    form.setValue('scopes', [level], { shouldValidate: true });
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -117,7 +117,7 @@ export function CreateApiKeyDialog({
                 <Badge variant="outline">
                   {created.environment === 'TEST' ? 'lk_test_' : 'lk_live_'}
                 </Badge>
-                <Badge variant="secondary">{created.scopes.join(', ')}</Badge>
+                <Badge variant="secondary">{apiKeyAccessLabel(created.scopes)}</Badge>
               </div>
               <p className="break-all font-mono text-xs">{created.secret}</p>
               <CopyButton value={created.secret} label="Copy secret" />
@@ -224,24 +224,30 @@ export function CreateApiKeyDialog({
               </div>
 
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Scopes</legend>
-                {(['sending_access', 'full_access'] as ApiKeyScope[]).map((scope) => {
-                  const disabled = scope === 'full_access' && !canIssueFullAccess;
+                <legend className="text-sm font-medium">Access</legend>
+                {API_KEY_ACCESS_LEVELS.map((level) => {
+                  const disabled = level === 'full_access' && !canIssueFullAccess;
                   return (
                     <label
-                      key={scope}
+                      key={level}
                       className="flex items-start gap-2.5 text-sm text-muted-foreground"
                     >
                       <input
-                        type="checkbox"
-                        checked={selectedScopes.includes(scope)}
+                        type="radio"
+                        name="api-key-access"
+                        value={level}
+                        checked={selectedScopes.includes(level)}
                         disabled={disabled}
-                        onChange={() => toggleScope(scope)}
-                        aria-label={scope}
-                        className="mt-1 h-4 w-4 rounded border-input accent-primary"
+                        onChange={() => chooseAccessLevel(level)}
+                        aria-label={API_KEY_ACCESS_LABELS[level]}
+                        className="mt-1 h-4 w-4 border-input accent-primary"
                       />
                       <span>
-                        {SCOPE_LABELS[scope]}
+                        <span className="font-medium text-foreground">
+                          {API_KEY_ACCESS_LABELS[level]}
+                        </span>
+                        {' — '}
+                        {API_KEY_ACCESS_DESCRIPTIONS[level]}
                         {disabled ? ' (ADMIN/OWNER only)' : ''}
                       </span>
                     </label>

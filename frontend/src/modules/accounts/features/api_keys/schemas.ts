@@ -6,7 +6,10 @@ export const apiKeyCreateSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required.').max(100, 'Use 100 characters or fewer.'),
     environment: z.enum(['LIVE', 'TEST']),
-    scopes: z.array(z.enum(['full_access', 'sending_access'])).min(1, 'Select at least one scope.'),
+    // One access level per key (ADR-0017); kept as a list to match the API's `scopes`.
+    scopes: z
+      .array(z.enum(['full_access', 'sending_access']))
+      .length(1, 'Choose one access level.'),
     expiryPreset: z.enum(apiKeyExpiryPresets),
     customExpiryDays: z.string(),
   })

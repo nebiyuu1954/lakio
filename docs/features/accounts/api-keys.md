@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M0
@@ -31,10 +31,12 @@ Lets a workspace create, list, and revoke API keys, and checks the key on every 
 
 | Endpoint | Purpose |
 | :--- | :--- |
-| `POST /api/workspaces/{id}/api-keys` | Create a key: `name`, `environment` (`LIVE` / `TEST`), `scopes`, optional `expires_in_days` |
+| `POST /api/workspaces/{id}/api-keys` | Create a key: `name`, `environment` (`LIVE` / `TEST`), `scopes` (exactly one access level), optional `expires_in_days` |
 | `GET /api/workspaces/{id}/api-keys` | List keys (never the secret or hash); revoked keys stay listed |
 | `DELETE /api/workspaces/{id}/api-keys/{key_id}` | Revoke (repeating it is harmless) |
 | Any `/v1/*` request | `Authorization: Bearer <key>` is checked |
+
+**Access level:** each key has one: `sending_access` ("Sending only" in the dashboard: send email only) or `full_access` ("Full access": send plus manage domains and webhooks). The dashboard shows one choice; the API takes a `scopes` list holding exactly one of them ([ADR-0017](../../architecture/decisions/0017-one-access-level-per-api-key.md)).
 
 **Expiry:** omit `expires_in_days` (or send `null`) for a key that never expires (the default), or send a whole number from 1 to 3650. The dashboard offers No expiry, 30, 60, 90 days, and Custom. The server computes `expires_at`; clients never send it.
 
@@ -70,9 +72,9 @@ Example response (`201`):
 | `key_hash` | Keyed hash of the secret; unique; the fast lookup used on every request |
 | `pepper_version` | Which server secret made the hash, so the secret can be rotated |
 | `prefix` | First 16 characters, for display only; **not unique** on purpose |
-| `scopes` | `sending_access`, `full_access`, or both; `full_access` includes sending; duplicates collapse |
+| `scopes` | One access level: `sending_access` or `full_access`; `full_access` includes sending. Keys made before ADR-0017 may hold both and work as `full_access` |
 | `created_by`, `revoked_by` | Who; kept empty if that user is deleted |
-| `last_used_at` | Last successful use, updated at most every 5 minutes |
+| `last_used_at` | Last successful use, updated at most every 5 minutes. The dashboard shows "2 hours ago" within the last 24 hours, the full date and time after that, and "Not used yet" when empty |
 | `expires_at` | Empty means never |
 | `revoked_at` | When revoked; revoked keys are kept for history in v1 |
 
@@ -109,7 +111,7 @@ Any failure in steps 1–3 gives the same `401 INVALID_API_KEY`. Failed `/v1` lo
 | `VIEWER` or `ACCOUNTANT` | `403 PERMISSION_DENIED` | Writes a `…_denied` audit event for create or revoke |
 | Create while `SUSPENDED`; create or revoke while `ARCHIVED` | `403 WORKSPACE_DISABLED` | Writes a `…_denied` audit event |
 | Key or workspace from elsewhere | `404 NOT_FOUND` | Reveals nothing |
-| Bad environment, empty scopes, `expires_in_days` outside 1–3650 | `400 VALIDATION_ERROR` | Nothing |
+| Bad environment, no access level or both, `expires_in_days` outside 1–3650 | `400 VALIDATION_ERROR` | Nothing |
 
 ## Security and tenancy
 
@@ -133,6 +135,7 @@ Any failure in steps 1–3 gives the same `401 INVALID_API_KEY`. Failed `/v1` lo
 | Direct hash lookup with pepper versions | Fast, rotatable | Slow password hashing per request; lookup by prefix (collisions) | ADR-0007 |
 | `lk_live_` / `lk_test_` prefixes | Clear environment at a glance | The earlier `eg_` prefixes | [ADR-0010](../../architecture/decisions/0010-lakio-naming-and-key-prefixes.md) |
 | Expiry, scopes, revoke authority, archived reads, denied-attempt audit, history kept | Recorded together | — | [ADR-0013](../../architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md) |
+| One access level per key, chosen with a single choice | `full_access` already includes sending, so tick boxes for both confused people | Combinable tick boxes (ADR-0013 decision 3) | [ADR-0017](../../architecture/decisions/0017-one-access-level-per-api-key.md) |
 | Revoke allowed while suspended; create not | Contain leaks without letting a suspended tenant mint keys | Blocking revoke too; allowing create | [ADR-0011](../../architecture/decisions/0011-suspended-workspace-recovery-and-archiving.md) |
 | `last_used_at` at most every 5 minutes | Useful signal without a write on every request | Writing on every request | ADR-0013 |
 
@@ -142,14 +145,15 @@ Any failure in steps 1–3 gives the same `401 INVALID_API_KEY`. Failed `/v1` lo
 - [x] `full_access` needs `ADMIN` or `OWNER`; `VIEWER` and `ACCOUNTANT` are refused
 - [x] Revoke is idempotent, audited, and tenant-scoped
 - [x] `SUSPENDED` allows revoke but blocks create; `ARCHIVED` blocks writes but allows reading
-- [x] Validation errors, expiry presets, custom expiry, and no expiry
+- [x] Validation errors (including both access levels at once), expiry presets, custom expiry, and no expiry
+- [x] The dashboard offers one access choice, sends only that level, and labels older two-level keys "Full access"
 - [x] Expired keys are listed but fail authentication
 - [x] `lk_test_` keys resolve as the test environment
 - [x] Keys made with an older pepper still authenticate
 - [x] Refused management attempts are audited
 - [x] Authentication resolves good keys, rejects bad and revoked ones, and throttles `last_used_at`
 
-**Optional manual check in the browser** (not required for done): create `lk_test_` and `lk_live_` keys; both scopes together; `DEVELOPER` can create but not revoke; the tab is hidden for `VIEWER` and `ACCOUNTANT`; suspended and archived behavior; expiry choices and the `Expired` badge; CSRF on create and revoke; 390 px mobile width; audit rows after create, revoke, and refused attempts.
+**Optional manual check in the browser** (not required for done): create `lk_test_` and `lk_live_` keys; pick Sending only, then Full access; `DEVELOPER` can create but not revoke; the tab is hidden for `VIEWER` and `ACCOUNTANT`; suspended and archived behavior; expiry choices and the `Expired` badge; CSRF on create and revoke; 390 px mobile width; audit rows after create, revoke, and refused attempts.
 
 ## Known gaps
 
@@ -166,11 +170,11 @@ Found during the manual check design; not fixed yet:
 - Backend model: [`backend/apps/accounts/models/api_key.py`](../../../backend/apps/accounts/models/api_key.py)
 - Key hashing helpers: [`backend/core/crypto.py`](../../../backend/core/crypto.py)
 - Backend tests: [`backend/apps/accounts/tests/test_api_keys.py`](../../../backend/apps/accounts/tests/test_api_keys.py)
-- Dashboard API Keys tab and create dialog: [`frontend/src/modules/accounts/features/api_keys/`](../../../frontend/src/modules/accounts/features/api_keys/)
+- Dashboard API Keys tab and create dialog: [`frontend/src/modules/accounts/features/api_keys/`](../../../frontend/src/modules/accounts/features/api_keys/); access-level labels: [`frontend/src/modules/accounts/lib/apiKeyAccess.ts`](../../../frontend/src/modules/accounts/lib/apiKeyAccess.ts)
 - Dashboard tests: [`frontend/src/modules/accounts/features/api_keys/__tests__/apiKeysTab.test.tsx`](../../../frontend/src/modules/accounts/features/api_keys/__tests__/apiKeysTab.test.tsx)
 
 ## Related
 
-- Rules: [ADR-0013](../../architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md)
+- Rules: [ADR-0013](../../architecture/decisions/0013-api-key-lifecycle-scope-and-expiry.md), [ADR-0017](../../architecture/decisions/0017-one-access-level-per-api-key.md)
 - Members and offboarding: [`workspaces.md`](workspaces.md)
 - Plunk's approach: [`../../research/plunk/workflows/authentication.md`](../../research/plunk/workflows/authentication.md)

@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/core/ui/dialog';
+import { apiKeyAccessLabel } from '../../../lib/apiKeyAccess';
 import type { WorkspaceMember } from '../api';
 import { useMemberCreatedKeys, useRemoveWorkspaceMember } from '../hooks';
 
@@ -114,7 +115,7 @@ export function MemberRemoveDialog({ workspaceId, member, onClose }: MemberRemov
                         <Badge variant="outline">{key.environment}</Badge>
                       </div>
                       <p className="font-mono text-xs text-muted-foreground">
-                        {key.prefix}… · {key.scopes.join(', ')}
+                        {key.prefix}… · {apiKeyAccessLabel(key.scopes)}
                       </p>
                     </div>
                   </label>

@@ -1,10 +1,10 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-07
 - **Owner:** Nebiyu
 
 # ADR-0013: API Key Lifecycle, Scope, Expiry & Audit Semantics
 
-- **Status:** Accepted (extends [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md) and [ADR-0011](0011-suspended-workspace-recovery-and-archiving.md); the docs-inventory rule under Consequences is narrowed by [ADR-0014](0014-documentation-structure.md))
+- **Status:** Accepted (extends [ADR-0007](0007-api-key-lookup-and-sandbox-keys.md) and [ADR-0011](0011-suspended-workspace-recovery-and-archiving.md); the docs-inventory rule under Consequences is narrowed by [ADR-0014](0014-documentation-structure.md); decision 3 is replaced by [ADR-0017](0017-one-access-level-per-api-key.md) on 2026-12-07)
 - **Date:** 2026-12-04
 
 ## Context

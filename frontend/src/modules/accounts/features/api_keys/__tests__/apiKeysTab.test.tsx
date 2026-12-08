@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { formatDateTime } from '@/core/lib/format';
 import { createAppQueryClient } from '@/core/lib/queryClient';
 import type { WorkspaceSummary } from '../../workspaces/api';
 import * as apiKeysApi from '../api';
@@ -103,8 +104,8 @@ describe('API Keys Tab', () => {
     expect(await screen.findByText('Admin Full Key')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Create key' }));
 
-    expect(await screen.findByLabelText('sending_access')).toBeEnabled();
-    expect(screen.getByLabelText('full_access')).toBeDisabled();
+    expect(await screen.findByLabelText('Sending only')).toBeEnabled();
+    expect(screen.getByLabelText('Full access')).toBeDisabled();
 
     // The open modal dialog hides the table from the accessibility tree.
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -157,6 +158,47 @@ describe('API Keys Tab', () => {
     );
   });
 
+  it('lets an OWNER pick exactly one access level and sends only that one', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<ApiKeysTab workspace={baseWorkspace} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Create key' }));
+    const sending = screen.getByRole('radio', { name: 'Sending only' });
+    const full = screen.getByRole('radio', { name: 'Full access' });
+    expect(sending).toBeChecked();
+    expect(full).not.toBeChecked();
+
+    await user.click(full);
+    expect(full).toBeChecked();
+    expect(sending).not.toBeChecked();
+
+    await user.type(screen.getByLabelText('Name'), 'Admin Key');
+    await user.click(screen.getByRole('button', { name: 'Create key' }));
+
+    expect(apiKeysApi.createApiKey).toHaveBeenCalledWith(
+      'ws-1',
+      expect.objectContaining({ name: 'Admin Key', scopes: ['full_access'] }),
+    );
+  });
+
+  it('names the access level of each key in plain words, older two-level keys included', async () => {
+    const legacyKey: apiKeysApi.ApiKey = {
+      ...sendingKey,
+      id: 'key-legacy',
+      name: 'Legacy Key',
+      scopes: ['sending_access', 'full_access'],
+    };
+    vi.mocked(apiKeysApi.fetchApiKeys).mockResolvedValue([sendingKey, legacyKey]);
+    renderWithQuery(<ApiKeysTab workspace={baseWorkspace} />);
+
+    const sendingRow = (await screen.findByText('Prod OTP Key')).closest('tr');
+    const legacyRow = screen.getByText('Legacy Key').closest('tr');
+    expect(sendingRow).not.toBeNull();
+    expect(legacyRow).not.toBeNull();
+    expect(within(sendingRow as HTMLElement).getByText('Sending only')).toBeInTheDocument();
+    expect(within(legacyRow as HTMLElement).getByText('Full access')).toBeInTheDocument();
+  });
+
   it('shows an Expired badge and a never-expires value in the table', async () => {
     vi.mocked(apiKeysApi.fetchApiKeys).mockResolvedValue([expiredKey, sendingKey]);
     renderWithQuery(<ApiKeysTab workspace={baseWorkspace} />);
@@ -164,6 +206,21 @@ describe('API Keys Tab', () => {
     expect(await screen.findByText('Expired Key')).toBeInTheDocument();
     expect(screen.getByText('Expired')).toBeInTheDocument();
     expect(screen.getAllByText('Never')).toHaveLength(1);
+  });
+
+  it('shows Last used as time ago within 24 hours and as a date after that', async () => {
+    const hour = 60 * 60 * 1000;
+    const threeDaysAgo = new Date(Date.now() - 72 * hour).toISOString();
+    vi.mocked(apiKeysApi.fetchApiKeys).mockResolvedValue([
+      { ...sendingKey, last_used_at: new Date(Date.now() - 2 * hour).toISOString() },
+      { ...fullAccessKey, last_used_at: threeDaysAgo },
+      { ...revokedKey, last_used_at: null },
+    ]);
+    renderWithQuery(<ApiKeysTab workspace={baseWorkspace} />);
+
+    expect(await screen.findByText('2 hours ago')).toBeInTheDocument();
+    expect(screen.getByText(formatDateTime(threeDaysAgo))).toBeInTheDocument();
+    expect(screen.getByText('Not used yet')).toBeInTheDocument();
   });
 
   it('keeps revocation available while SUSPENDED but blocks new keys', async () => {

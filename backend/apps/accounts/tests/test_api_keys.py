@@ -404,7 +404,7 @@ def test_suspended_allows_revoke_but_blocks_create_and_archived_blocks_writes() 
 
 @pytest.mark.django_db
 def test_create_validation_errors() -> None:
-    """Invalid environment, unknown scope, empty scopes, and blank names return `400`."""
+    """Invalid environment, unknown, empty or two scopes, and blank names return `400`."""
     owner = _make_verified_user("owner.validate.keys@fintech.et")
     ws = Workspace.objects.create(name="Validate Org", status=Workspace.Status.ACTIVE)
     WorkspaceMembership.objects.create(
@@ -440,6 +440,18 @@ def test_create_validation_errors() -> None:
     )
     assert empty_scopes.status_code == 400
     assert "scopes" in empty_scopes.json()["details"]
+
+    # ADR-0017: one access level per key, so both together is refused.
+    both_scopes = _request_with_csrf(
+        client,
+        "post",
+        path,
+        {"name": "X", "environment": "LIVE", "scopes": ["sending_access", "full_access"]},
+    )
+    assert both_scopes.status_code == 400
+    assert both_scopes.json()["code"] == "VALIDATION_ERROR"
+    assert "scopes" in both_scopes.json()["details"]
+    assert not ApiKey.objects.filter(workspace=ws).exists()
 
     blank_name = _request_with_csrf(
         client,

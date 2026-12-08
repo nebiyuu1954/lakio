@@ -6,11 +6,12 @@ import { ConfirmDialog } from '@/core/components/ConfirmDialog';
 import { EmptyState } from '@/core/components/EmptyState';
 import { ErrorBanner } from '@/core/components/ErrorBanner';
 import { LoadingState } from '@/core/components/LoadingState';
-import { formatDateTime } from '@/core/lib/format';
+import { formatDateTime, formatRecentDateTime } from '@/core/lib/format';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/core/ui/table';
+import { apiKeyAccessLabel } from '../../../lib/apiKeyAccess';
 import { isWorkspaceActionAllowed, type WorkspaceStatus } from '../../../lib/lifecycle';
 import { can, type WorkspaceRole } from '../../../lib/rbac';
 import type { WorkspaceSummary } from '../../workspaces/api';
@@ -100,7 +101,7 @@ export function ApiKeysTab({ workspace }: ApiKeysTabProps) {
                 <TableHead>Name</TableHead>
                 <TableHead>Key</TableHead>
                 <TableHead>Environment</TableHead>
-                <TableHead>Scopes</TableHead>
+                <TableHead>Access</TableHead>
                 <TableHead>Last used</TableHead>
                 <TableHead>Expires</TableHead>
                 <TableHead>Status</TableHead>
@@ -124,10 +125,13 @@ export function ApiKeysTab({ workspace }: ApiKeysTabProps) {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {key.scopes.join(', ') || '—'}
+                      {apiKeyAccessLabel(key.scopes)}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                      {formatDateTime(key.last_used_at)}
+                    <TableCell
+                      className="whitespace-nowrap text-xs text-muted-foreground"
+                      title={key.last_used_at ? formatDateTime(key.last_used_at) : undefined}
+                    >
+                      {key.last_used_at ? formatRecentDateTime(key.last_used_at) : 'Not used yet'}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                       {key.expires_at ? formatDateTime(key.expires_at) : 'Never'}

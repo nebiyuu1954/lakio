@@ -57,8 +57,13 @@ class ApiKeyCreateSerializer(serializers.Serializer[dict[str, Any]]):
         return cleaned
 
     def validate_scopes(self, value: list[str]) -> list[str]:
-        """Deduplicate scopes while preserving caller order."""
-        return list(dict.fromkeys(value))
+        """Collapse duplicates, then require exactly one access level (ADR-0017)."""
+        scopes = list(dict.fromkeys(value))
+        if len(scopes) != 1:
+            raise serializers.ValidationError(
+                "Choose one access level: sending_access or full_access."
+            )
+        return scopes
 
 
 class ApiKeyCreatedSerializer(ApiKeySerializer):
