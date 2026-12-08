@@ -9,6 +9,7 @@ export interface AuditEventFilters {
   page_size: number;
   action?: string;
   target_type?: string;
+  category?: 'team' | 'api_keys' | 'invitations' | 'workspace';
 }
 
 export const auditKeys = {
@@ -28,6 +29,7 @@ export async function fetchAuditEvents(
         page_size: filters.page_size,
         action: filters.action || undefined,
         target_type: filters.target_type || undefined,
+        category: filters.category || undefined,
       },
     },
   });

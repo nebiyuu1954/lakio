@@ -21,6 +21,8 @@ class AuditEvent(WorkspaceScopedMixin):
         default=None,
         related_name="audit_events",
     )
+    # Saved when the event happens, so the row still says who acted after the account is deleted.
+    actor_email = models.EmailField(blank=True, default="")
     action = models.CharField(max_length=64, db_index=True)
     target_type = models.CharField(max_length=64)
     target_id = models.UUIDField(null=True, blank=True, default=None)

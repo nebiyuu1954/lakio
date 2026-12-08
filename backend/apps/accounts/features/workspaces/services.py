@@ -115,11 +115,13 @@ def update_workspace(
     with transaction.atomic():
         workspace = Workspace.objects.select_for_update().get(pk=workspace_id)
         changed_fields: list[str] = []
+        changes: dict[str, dict[str, str | None]] = {}
 
         if name is not _UNSET:
             assert isinstance(name, str)
             cleaned_name = name.strip()
             if cleaned_name != workspace.name:
+                changes["name"] = {"from": workspace.name, "to": cleaned_name}
                 workspace.name = cleaned_name
                 changed_fields.append("name")
 
@@ -128,6 +130,7 @@ def update_workspace(
                 billing_email if isinstance(billing_email, str) else None
             )
             if normalized != workspace.billing_email:
+                changes["billing_email"] = {"from": workspace.billing_email, "to": normalized}
                 workspace.billing_email = normalized
                 changed_fields.append("billing_email")
 
@@ -139,9 +142,49 @@ def update_workspace(
                 action="workspace.updated",
                 target_type="Workspace",
                 target_id=workspace.id,
-                metadata={"changed_fields": changed_fields},
+                metadata={
+                    "changed_fields": changed_fields,
+                    "name": workspace.name,
+                    "changes": changes,
+                },
             )
     return workspace
+
+
+# Staff review decisions, keyed by (status before, status after).
+_REVIEW_DECISIONS: dict[tuple[str, str], str] = {
+    (Workspace.Status.PENDING_REVIEW, Workspace.Status.ACTIVE): "workspace.review_approved",
+    # Staff may also take a workspace live before its owner asks.
+    (Workspace.Status.SANDBOX, Workspace.Status.ACTIVE): "workspace.review_approved",
+    (Workspace.Status.PENDING_REVIEW, Workspace.Status.SANDBOX): "workspace.review_rejected",
+}
+
+
+def record_staff_review_decision(
+    *,
+    workspace_id: uuid.UUID,
+    staff_user: User,
+    from_status: str,
+    to_status: str,
+) -> bool:
+    """Log a go-live approval or rejection made by Lakio staff (call inside a transaction).
+
+    Returns False, logging nothing, when the status change is not a review decision.
+    The M5 go-live review screen will call this too.
+    """
+    action = _REVIEW_DECISIONS.get((from_status, to_status))
+    if action is None:
+        return False
+    record_audit_event(
+        workspace_id=workspace_id,
+        actor=staff_user,
+        action=action,
+        target_type="Workspace",
+        target_id=workspace_id,
+        metadata={"from_status": from_status, "to_status": to_status},
+        by_platform=True,
+    )
+    return True
 
 
 def submit_workspace_for_review(*, workspace_id: uuid.UUID, actor: User) -> Workspace:
@@ -247,6 +290,23 @@ def transfer_workspace_ownership(
         target.role = WorkspaceMembership.Role.OWNER
         target.save(update_fields=["role", "updated_at"])
 
+        # The outgoing owner's demotion is its own role change, logged just before the
+        # transfer so the transfer reads first in the newest-first history.
+        record_audit_event(
+            workspace_id=workspace_id,
+            actor=actor,
+            action="member.role_updated",
+            target_type="WorkspaceMembership",
+            target_id=current_owner.id,
+            metadata={
+                "user_id": str(actor.id),
+                "email": actor.email,
+                "old_role": WorkspaceMembership.Role.OWNER,
+                "new_role": WorkspaceMembership.Role.ADMIN,
+                # Lets the dashboard show this row as part of the transfer above it.
+                "reason": "ownership_transferred",
+            },
+        )
         record_audit_event(
             workspace_id=workspace_id,
             actor=actor,
@@ -255,7 +315,9 @@ def transfer_workspace_ownership(
             target_id=target.id,
             metadata={
                 "from_user_id": str(actor.id),
+                "from_email": actor.email,
                 "to_user_id": str(target.user_id),
+                "to_email": target.user.email,
             },
         )
     return current_owner, target
@@ -300,6 +362,7 @@ def update_member_role(
                 target_id=member.id,
                 metadata={
                     "user_id": str(member.user_id),
+                    "email": member.user.email,
                     "old_role": old_role,
                     "new_role": new_role,
                 },
@@ -321,7 +384,8 @@ def remove_workspace_member(
     with transaction.atomic():
         member = (
             WorkspaceMembership.objects.for_workspace(workspace_id)
-            .select_for_update()
+            .select_related("user")
+            .select_for_update(of=("self",))
             .filter(id=member_id)
             .first()
         )
@@ -362,6 +426,7 @@ def remove_workspace_member(
 
         removed_id = member.id
         removed_user_id = member.user_id
+        removed_email = member.user.email
         member.delete()
 
         record_audit_event(
@@ -372,6 +437,7 @@ def remove_workspace_member(
             target_id=removed_id,
             metadata={
                 "removed_user_id": str(removed_user_id),
+                "email": removed_email,
                 "revoked_key_ids": [str(kid) for kid in revoked_ids],
             },
         )

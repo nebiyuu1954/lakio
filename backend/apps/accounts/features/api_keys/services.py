@@ -104,6 +104,7 @@ def create_api_key(
             target_type="ApiKey",
             target_id=key.id,
             metadata={
+                "name": key.name,
                 "prefix": key.prefix,
                 "environment": environment,
                 "scopes": scopes,
@@ -144,7 +145,7 @@ def revoke_api_key(
             action="api_key.revoked",
             target_type="ApiKey",
             target_id=key.id,
-            metadata={"prefix": key.prefix, "during_status": workspace.status},
+            metadata={"name": key.name, "prefix": key.prefix, "during_status": workspace.status},
         )
     assert isinstance(key, ApiKey)
     return key

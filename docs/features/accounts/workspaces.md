@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M0
@@ -37,7 +37,7 @@ Logged-in users with a session and CSRF token, on routes under `/api/workspaces/
 | `GET` / `POST /api/workspaces` | List mine / create one (I become `OWNER`, state `SANDBOX`) |
 | `GET` / `PATCH /api/workspaces/{id}` | Read / change `name` and `billing_email` |
 | `POST .../submit-review` | Ask platform staff to approve going live |
-| `GET .../members` | List members |
+| `GET .../members` | List members, each with email, role, and `last_login_at` (when they last signed in to the dashboard, or `null` if never) |
 | `PATCH .../members/{member_id}` | Change a member's role (never to or from `OWNER`) |
 | `GET .../members/{member_id}/created-keys` | Show active keys that member created (no secrets), before removing them |
 | `DELETE .../members/{member_id}` | Remove a member, optionally revoking chosen keys they created |
@@ -54,7 +54,7 @@ Example: `DELETE .../members/{member_id}`
 | :--- | :--- |
 | HTTP response | Workspace with `status`, my `role`, `member_count`, `api_key_count`; member removal returns a receipt of what was removed and revoked; archive returns how many keys and invites were revoked |
 | Data written | `Workspace`, `WorkspaceMembership`; key and invite revocations |
-| Audit events | `workspace.created`, `workspace.updated`, `workspace.review_submitted`, `workspace.ownership_transferred`, `workspace.archived`, `member.role_updated`, `member.removed` |
+| Audit events | `workspace.created`, `workspace.updated`, `workspace.review_submitted`, `workspace.review_approved`, `workspace.review_rejected`, `workspace.ownership_transferred`, `workspace.archived`, `member.role_updated`, `member.removed` |
 | For other features | The workspace check used by every workspace route, and simple read-only workspace facts through `accounts/facade.py` |
 
 Example response (`201`, create):
@@ -91,7 +91,8 @@ Deleting a workspace or a user deletes the memberships. In practice workspaces a
 | :--- | :--- | :--- |
 | — | `SANDBOX` | Create |
 | `SANDBOX` | `PENDING_REVIEW` | `submit-review` |
-| `PENDING_REVIEW` | `ACTIVE` | Platform staff in Django Admin (M5 builds the proper go-live review) |
+| `PENDING_REVIEW` (or `SANDBOX`) | `ACTIVE` | Platform staff in Django Admin (M5 builds the proper go-live review); logged as `workspace.review_approved` by "Lakio team" |
+| `PENDING_REVIEW` | `SANDBOX` | Platform staff in Django Admin, when the review is not approved; logged as `workspace.review_rejected` |
 | `ACTIVE` | `SUSPENDED` | Platform staff now; automatic pause in M5 |
 | `SUSPENDED` | `ACTIVE` | Platform staff |
 | `SANDBOX`, `PENDING_REVIEW`, `ACTIVE` | `ARCHIVED` | `archive`: also revokes every active key and open invite |
@@ -143,6 +144,8 @@ Deleting a workspace or a user deletes the memberships. In practice workspaces a
 - [x] Creating is blocked while I belong to a suspended workspace
 - [x] Other workspaces' data returns `404`, never `403`
 - [x] Role rules for settings and review submission
+- [x] Changing a member's role in the dashboard asks for confirmation first (old and new role, what the new role can do); Cancel changes nothing
+- [x] The member list shows each member's last sign-in: "3 hours ago" within 24 hours, the date after that, "Never" if they have not signed in
 - [x] Member removal works while `SUSPENDED` but not `ARCHIVED`; created-keys listing
 - [x] Owner protection, ownership transfer, and archive revoking keys and invites
 - [x] Database rules: one membership per user per workspace, one `OWNER`, several `ADMIN`s; `is_disabled` and writable flags

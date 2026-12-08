@@ -4,8 +4,10 @@ from typing import TYPE_CHECKING, Any
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.db import transaction
 from django.http import HttpRequest
 
+from apps.accounts.features.workspaces.services import record_staff_review_decision
 from apps.accounts.models import (
     ApiKey,
     AuditEvent,
@@ -72,6 +74,27 @@ class WorkspaceAdmin(_WorkspaceAdminBase):
     search_fields = ("name", "billing_email")
     readonly_fields = ("id", "created_at", "updated_at")
 
+    def save_model(self, request: HttpRequest, obj: Workspace, form: Any, change: bool) -> None:
+        """Save, and log a go-live approval or rejection as "Lakio team" in the audit trail."""
+        with transaction.atomic():
+            previous_status = (
+                Workspace.objects.select_for_update()
+                .filter(pk=obj.pk)
+                .values_list("status", flat=True)
+                .first()
+                if change
+                else None
+            )
+            super().save_model(request, obj, form, change)
+            if previous_status is not None and previous_status != obj.status:
+                assert isinstance(request.user, User)
+                record_staff_review_decision(
+                    workspace_id=obj.id,
+                    staff_user=request.user,
+                    from_status=previous_status,
+                    to_status=obj.status,
+                )
+
 
 @admin.register(WorkspaceMembership)
 class WorkspaceMembershipAdmin(_MembershipAdminBase):
@@ -126,13 +149,14 @@ class ApiKeyAdmin(_ApiKeyAdminBase):
 class AuditEventAdmin(_AuditEventAdminBase):
     """Read-only Django Admin view preserving AuditEvent immutability."""
 
-    list_display = ("created_at", "workspace", "action", "target_type", "actor")
+    list_display = ("created_at", "workspace", "action", "target_type", "actor_email")
     list_filter = ("action", "target_type")
-    search_fields = ("action", "target_type", "workspace__name", "actor__email")
+    search_fields = ("action", "target_type", "workspace__name", "actor_email")
     readonly_fields = (
         "id",
         "workspace",
         "actor",
+        "actor_email",
         "action",
         "target_type",
         "target_id",

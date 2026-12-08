@@ -16,13 +16,14 @@ import { toast } from 'sonner';
 
 import { EmptyState } from '@/core/components/EmptyState';
 import { PageMeta } from '@/core/components/PageMeta';
-import { formatDateTime } from '@/core/lib/format';
+import { formatDateTime, formatRecentDateTime } from '@/core/lib/format';
 import { Badge, type BadgeProps } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Skeleton } from '@/core/ui/skeleton';
 import { isWorkspaceActionAllowed, type WorkspaceStatus } from '../../../lib/lifecycle';
 import { can, type WorkspaceRole } from '../../../lib/rbac';
+import { auditActorLabel, describeAuditEvent } from '../../audit/describe';
 import { useAuditEvents } from '../../audit/hooks';
 import { useSubmitWorkspaceReview, useWorkspace } from '../hooks';
 
@@ -37,12 +38,6 @@ const STATUS_BADGE: Record<WorkspaceStatus, { label: string; variant: BadgeProps
   SUSPENDED: { label: 'Suspended', variant: 'destructive' },
   ARCHIVED: { label: 'Archived', variant: 'neutral' },
 };
-
-/** Turn an audit code like "member.role_updated" into "Member role updated". */
-function describeAction(action: string): string {
-  const text = action.replace(/[._]/g, ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -231,24 +226,32 @@ function OverviewPage() {
               />
             ) : (
               <ul className="divide-y">
-                {recent.data?.results.map((event) => (
-                  <li key={event.id} className="flex items-center gap-3 py-3">
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border bg-muted">
-                      <Activity className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">
-                        {describeAction(event.action)}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {event.actor_email ?? 'Deleted user'}
-                      </p>
-                    </div>
-                    <span className="flex-shrink-0 text-xs text-muted-foreground">
-                      {formatDateTime(event.created_at)}
-                    </span>
-                  </li>
-                ))}
+                {recent.data?.results.map((event) => {
+                  const description = describeAuditEvent(event);
+                  return (
+                    <li key={event.id} className="flex items-center gap-3 py-3">
+                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border bg-muted">
+                        <Activity className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {description.summary}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {[auditActorLabel(event).label, description.details]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      </div>
+                      <span
+                        className="flex-shrink-0 text-xs text-muted-foreground"
+                        title={formatDateTime(event.created_at)}
+                      >
+                        {formatRecentDateTime(event.created_at)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </CardContent>

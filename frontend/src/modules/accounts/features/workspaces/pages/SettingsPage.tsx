@@ -18,7 +18,7 @@ const settingsSearchSchema = z.object({
   tab: z.enum(['general', 'team', 'audit', 'api-keys', 'billing']).optional().catch(undefined),
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   page_size: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
-  action: z.string().optional(),
+  category: z.enum(['team', 'api_keys', 'invitations', 'workspace']).optional().catch(undefined),
 });
 
 type SettingsTabId = 'general' | 'team' | 'audit' | 'api-keys' | 'billing';
@@ -77,11 +77,13 @@ function SettingsPage() {
         tab: nextTab as SettingsTabId,
         page: 1,
         page_size: pageSize,
-        action: undefined,
+        category: undefined,
       },
     });
   };
 
+  // Form tabs keep a readable width; the table tabs (Audit Trail, API Keys)
+  // use the full page width so their columns fit without sideways scrolling.
   return (
     <div className="space-y-8">
       <PageMeta title={`Settings — ${workspace.name}`} />
@@ -93,7 +95,7 @@ function SettingsPage() {
           description="Viewers can read delivery logs and the Sandbox Inbox once they launch."
         />
       ) : (
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="max-w-4xl">
+        <Tabs value={activeTab} onValueChange={handleTabChange}>
           <TabsList>
             {availableTabs.map((item) => {
               const Icon = item.icon;
@@ -107,13 +109,13 @@ function SettingsPage() {
           </TabsList>
 
           {can(role, 'workspace:update') ? (
-            <TabsContent value="general">
+            <TabsContent value="general" className="max-w-4xl">
               <GeneralSettingsTab workspace={workspace} members={members} />
             </TabsContent>
           ) : null}
 
           {canManageTeam ? (
-            <TabsContent value="team">
+            <TabsContent value="team" className="max-w-4xl">
               <TeamSettingsTab workspace={workspace} currentUserId={currentUser?.id} />
             </TabsContent>
           ) : null}
@@ -124,7 +126,7 @@ function SettingsPage() {
                 workspaceId={workspaceId}
                 page={page}
                 pageSize={pageSize}
-                actionFilter={search.action}
+                category={search.category}
                 onFiltersChange={(next) => {
                   void navigate({
                     to: '/workspaces/$workspaceId/settings',
@@ -133,7 +135,7 @@ function SettingsPage() {
                       tab: 'audit',
                       page: next.page,
                       page_size: next.pageSize,
-                      action: next.action,
+                      category: next.category,
                     },
                   });
                 }}
@@ -148,7 +150,7 @@ function SettingsPage() {
           ) : null}
 
           {can(role, 'billing:view') ? (
-            <TabsContent value="billing">
+            <TabsContent value="billing" className="max-w-4xl">
               <EmptyState
                 icon={CreditCard}
                 title="Billing is coming soon"

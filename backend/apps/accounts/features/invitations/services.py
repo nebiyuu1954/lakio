@@ -196,7 +196,7 @@ def revoke_invitation(
                 action="invitation.revoked",
                 target_type="WorkspaceInvitation",
                 target_id=invitation.id,
-                metadata={"email": invitation.email},
+                metadata={"email": invitation.email, "role": invitation.role},
             )
     assert isinstance(invitation, WorkspaceInvitation)
     return invitation
