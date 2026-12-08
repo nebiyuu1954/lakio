@@ -894,6 +894,8 @@ export interface components {
             readonly email: string;
             readonly role: string;
             /** Format: date-time */
+            readonly last_login_at: string | null;
+            /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
@@ -1736,6 +1738,8 @@ export interface operations {
         parameters: {
             query?: {
                 action?: string;
+                /** @description Readable group: team, api_keys, invitations, or workspace. */
+                category?: "api_keys" | "invitations" | "team" | "workspace";
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */

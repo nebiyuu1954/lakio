@@ -88,6 +88,10 @@ class WorkspaceMemberSerializer(serializers.Serializer[Any]):
     user_id = serializers.UUIDField(read_only=True)
     email = serializers.EmailField(source="user.email", read_only=True)
     role = serializers.CharField(read_only=True)
+    # When they last signed in to the dashboard; null if they never have.
+    last_login_at = serializers.DateTimeField(
+        source="user.last_login", read_only=True, allow_null=True
+    )
     created_at = serializers.DateTimeField(read_only=True)
     updated_at = serializers.DateTimeField(read_only=True)
 

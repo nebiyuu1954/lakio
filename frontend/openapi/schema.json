@@ -1227,6 +1227,20 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "api_keys",
+                                "invitations",
+                                "team",
+                                "workspace"
+                            ]
+                        },
+                        "description": "Readable group: team, api_keys, invitations, or workspace."
+                    },
+                    {
                         "name": "page",
                         "required": false,
                         "in": "query",
@@ -3219,6 +3233,12 @@
                         "type": "string",
                         "readOnly": true
                     },
+                    "last_login_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time",
@@ -3234,6 +3254,7 @@
                     "created_at",
                     "email",
                     "id",
+                    "last_login_at",
                     "role",
                     "updated_at",
                     "user_id"

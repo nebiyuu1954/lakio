@@ -57,6 +57,7 @@ const sampleMembers: workspacesApi.WorkspaceMember[] = [
     user_id: 'u-owner',
     email: 'owner@fintech.et',
     role: 'OWNER',
+    last_login_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
     created_at: '2026-12-01T00:00:00Z',
     updated_at: '2026-12-01T00:00:00Z',
   },
@@ -65,6 +66,7 @@ const sampleMembers: workspacesApi.WorkspaceMember[] = [
     user_id: 'u-dev',
     email: 'dev@fintech.et',
     role: 'DEVELOPER',
+    last_login_at: null,
     created_at: '2026-12-01T00:00:00Z',
     updated_at: '2026-12-01T00:00:00Z',
   },
@@ -142,6 +144,7 @@ describe('Workspace Settings Tabs (Slice 2)', () => {
     renderWithQuery(<TeamSettingsTab workspace={baseWorkspace} currentUserId="u-owner" />);
 
     await user.selectOptions(await screen.findByLabelText('Role for dev@fintech.et'), 'ADMIN');
+    await user.click(await screen.findByRole('button', { name: 'Change role' }));
 
     await waitFor(() =>
       expect(workspacesApi.updateWorkspaceMemberRole).toHaveBeenCalledWith(
@@ -158,5 +161,34 @@ describe('Workspace Settings Tabs (Slice 2)', () => {
         ),
       }),
     );
+  });
+
+  it('asks for confirmation before changing a role, and changes nothing on cancel', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<TeamSettingsTab workspace={baseWorkspace} currentUserId="u-owner" />);
+
+    const select = await screen.findByLabelText('Role for dev@fintech.et');
+    await user.selectOptions(select, 'VIEWER');
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Change dev@fintech.et from Developer to Viewer?');
+    expect(dialog).toHaveTextContent('read-only delivery & sandbox logs');
+    expect(workspacesApi.updateWorkspaceMemberRole).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(workspacesApi.updateWorkspaceMemberRole).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Role for dev@fintech.et')).toHaveValue('DEVELOPER');
+  });
+
+  it('shows when each member last signed in', async () => {
+    renderWithQuery(<TeamSettingsTab workspace={baseWorkspace} currentUserId="u-owner" />);
+
+    expect(await screen.findByRole('columnheader', { name: 'Last login' })).toBeInTheDocument();
+    const ownerRow = screen.getByText('owner@fintech.et').closest('tr');
+    const devRow = screen.getByText('dev@fintech.et').closest('tr');
+    expect(ownerRow).toHaveTextContent('3 hours ago');
+    expect(devRow).toHaveTextContent('Never');
   });
 });

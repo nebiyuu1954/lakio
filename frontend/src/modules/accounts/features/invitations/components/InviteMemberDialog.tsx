@@ -16,6 +16,7 @@ import {
 } from '@/core/ui/dialog';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
+import { ROLE_LABELS, ROLE_SUMMARIES } from '../../../lib/rbac';
 import { useCreateInvitation } from '../hooks';
 import { type InvitationCreateFormValues, invitationCreateSchema } from '../schemas';
 
@@ -25,12 +26,9 @@ interface InviteMemberDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const INVITABLE_ROLES: Array<{ value: InvitationCreateFormValues['role']; label: string }> = [
-  { value: 'ADMIN', label: 'Admin — team, keys, domains & billing' },
-  { value: 'DEVELOPER', label: 'Developer — sending keys, domains & logs' },
-  { value: 'ACCOUNTANT', label: 'Accountant — billing wallet & VAT receipts only' },
-  { value: 'VIEWER', label: 'Viewer — read-only delivery & sandbox logs' },
-];
+const INVITABLE_ROLES: Array<{ value: InvitationCreateFormValues['role']; label: string }> = (
+  ['ADMIN', 'DEVELOPER', 'ACCOUNTANT', 'VIEWER'] as const
+).map((role) => ({ value: role, label: `${ROLE_LABELS[role]} — ${ROLE_SUMMARIES[role]}` }));
 
 export function InviteMemberDialog({ workspaceId, open, onOpenChange }: InviteMemberDialogProps) {
   const createInvite = useCreateInvitation(workspaceId);

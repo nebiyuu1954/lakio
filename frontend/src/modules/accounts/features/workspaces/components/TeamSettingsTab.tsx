@@ -1,9 +1,9 @@
 import { UserMinus, UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { ErrorBanner } from '@/core/components/ErrorBanner';
 import { LoadingState } from '@/core/components/LoadingState';
+import { formatDateTime, formatRecentDateTime } from '@/core/lib/format';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
@@ -12,8 +12,9 @@ import { isWorkspaceActionAllowed, type WorkspaceStatus } from '../../../lib/lif
 import { InviteMemberDialog } from '../../invitations/components/InviteMemberDialog';
 import { PendingInvitationsCard } from '../../invitations/components/PendingInvitationsCard';
 import type { AssignableRole, WorkspaceMember, WorkspaceSummary } from '../api';
-import { useUpdateMemberRole, useWorkspaceMembers } from '../hooks';
+import { useWorkspaceMembers } from '../hooks';
 import { MemberRemoveDialog } from './MemberRemoveDialog';
+import { MemberRoleDialog, type PendingRoleChange } from './MemberRoleDialog';
 
 interface TeamSettingsTabProps {
   workspace: WorkspaceSummary;
@@ -29,30 +30,11 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
   const canRemoveMembers = isWorkspaceActionAllowed(status, 'remove_member');
 
   const { data: members = [], isLoading, error } = useWorkspaceMembers(workspace.id);
-  const updateRole = useUpdateMemberRole(workspace.id);
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<WorkspaceMember | null>(null);
-
-  // Permissions are read from the server on load, so the member keeps their old role
-  // until they reload the Team page — hand the admin a link to send them.
-  const teamPageUrl = `${window.location.origin}/workspaces/${workspace.id}/settings?tab=team&page=1&page_size=25`;
-
-  const handleRoleChange = async (member: WorkspaceMember, nextRole: AssignableRole) => {
-    try {
-      await updateRole.mutateAsync({ memberId: member.id, role: nextRole });
-      toast.success(`Updated ${member.email} to ${nextRole}.`, {
-        description: `Their new permissions apply after they reload: ${teamPageUrl}`,
-        duration: 12_000,
-        action: {
-          label: 'Copy link',
-          onClick: () => void navigator.clipboard.writeText(teamPageUrl),
-        },
-      });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not update member role.');
-    }
-  };
+  // Picking a new role only opens the confirm dialog; nothing changes until they confirm.
+  const [roleChange, setRoleChange] = useState<PendingRoleChange | null>(null);
 
   return (
     <div className="space-y-6">
@@ -86,6 +68,7 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
                 <TableRow>
                   <TableHead>Member</TableHead>
                   <TableHead>Role</TableHead>
+                  <TableHead>Last login</TableHead>
                   <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -106,9 +89,12 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
                           <select
                             aria-label={`Role for ${member.email}`}
                             value={member.role}
-                            disabled={!canWriteGeneral || updateRole.isPending}
+                            disabled={!canWriteGeneral}
                             onChange={(e) =>
-                              void handleRoleChange(member, e.target.value as AssignableRole)
+                              setRoleChange({
+                                member,
+                                nextRole: e.target.value as AssignableRole,
+                              })
                             }
                             className="h-8 rounded-md border border-input bg-background px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                           >
@@ -119,6 +105,16 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
                             ))}
                           </select>
                         )}
+                      </TableCell>
+                      <TableCell
+                        className="whitespace-nowrap text-xs text-muted-foreground"
+                        title={
+                          member.last_login_at ? formatDateTime(member.last_login_at) : undefined
+                        }
+                      >
+                        {member.last_login_at
+                          ? formatRecentDateTime(member.last_login_at)
+                          : 'Never'}
                       </TableCell>
                       <TableCell className="text-right">
                         {!isOwnerRow && canRemoveMembers ? (
@@ -150,6 +146,12 @@ export function TeamSettingsTab({ workspace, currentUserId }: TeamSettingsTabPro
         workspaceId={workspace.id}
         open={inviteOpen}
         onOpenChange={setInviteOpen}
+      />
+
+      <MemberRoleDialog
+        workspaceId={workspace.id}
+        change={roleChange}
+        onClose={() => setRoleChange(null)}
       />
 
       <MemberRemoveDialog

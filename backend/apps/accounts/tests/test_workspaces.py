@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import secrets
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -540,3 +540,28 @@ def test_ownership_transfer_owner_protection_and_archive_cascade() -> None:
         ).status_code
         == 403
     )
+
+
+@pytest.mark.django_db
+def test_member_list_shows_when_each_member_last_signed_in() -> None:
+    """Signing in records the time; a member who never signed in has no time."""
+    owner = _make_verified_user("owner.login@fintech.et")
+    newcomer = _make_verified_user("new.login@fintech.et")
+    ws = Workspace.objects.create(name="Login Org")
+    WorkspaceMembership.objects.create(
+        workspace=ws, user=owner, role=WorkspaceMembership.Role.OWNER
+    )
+    WorkspaceMembership.objects.create(
+        workspace=ws, user=newcomer, role=WorkspaceMembership.Role.DEVELOPER
+    )
+    before = timezone.now()
+
+    client = _login_client("owner.login@fintech.et")
+    response = client.get(f"/api/workspaces/{ws.id}/members")
+
+    assert response.status_code == 200
+    by_email = {row["email"]: row for row in response.json()}
+    owner_login = by_email["owner.login@fintech.et"]["last_login_at"]
+    assert owner_login is not None
+    assert datetime.fromisoformat(owner_login) >= before
+    assert by_email["new.login@fintech.et"]["last_login_at"] is None

@@ -77,6 +77,23 @@ const ROLE_CAPABILITIES: Record<WorkspaceRole, ReadonlySet<WorkspaceCapability>>
 };
 
 /** Return true when `role` is permitted to see or trigger `capability` in the UI. */
+/** Role names and what each can do, in plain words (used when inviting and changing roles). */
+export const ROLE_LABELS: Record<WorkspaceRole, string> = {
+  OWNER: 'Owner',
+  ADMIN: 'Admin',
+  DEVELOPER: 'Developer',
+  ACCOUNTANT: 'Accountant',
+  VIEWER: 'Viewer',
+};
+
+export const ROLE_SUMMARIES: Record<WorkspaceRole, string> = {
+  OWNER: 'everything, including transferring and archiving the workspace',
+  ADMIN: 'team, keys, domains & billing',
+  DEVELOPER: 'sending keys, domains & logs',
+  ACCOUNTANT: 'billing wallet & VAT receipts only',
+  VIEWER: 'read-only delivery & sandbox logs',
+};
+
 export function can(
   role: WorkspaceRole | null | undefined,
   capability: WorkspaceCapability,
