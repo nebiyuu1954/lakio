@@ -32,7 +32,7 @@ from core.pagination import StandardPageNumberPagination
             type=str,
             required=False,
             enum=sorted(AUDIT_CATEGORIES),
-            description="Readable group: team, api_keys, invitations, or workspace.",
+            description="Readable group: team, api_keys, invitations, domains, or workspace.",
         ),
     ],
     responses={

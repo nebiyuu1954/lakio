@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 from rest_framework.request import Request
 
@@ -129,3 +130,61 @@ def get_workspace_state(*, workspace_id: uuid.UUID) -> WorkspaceStateDTO | None:
         is_active=workspace.status == Workspace.Status.ACTIVE,
         is_disabled=workspace.is_disabled,
     )
+
+
+# Workspace roles, for sibling apps' role rules (docs/architecture/tenancy.md).
+WorkspaceRole = WorkspaceMembership.Role
+
+
+def record_workspace_audit_event(
+    *,
+    workspace_id: uuid.UUID,
+    actor: Any,
+    action: str,
+    target_type: str,
+    target_id: uuid.UUID | None = None,
+    metadata: dict[str, Any] | None = None,
+    by_platform: bool = False,
+) -> None:
+    """Record an audit event for a sibling app (call inside its `transaction.atomic()`).
+
+    `actor` is the request's user, or None for background jobs. `by_platform` marks an
+    action by Lakio staff, shown to customers as "Lakio team".
+    """
+    from apps.accounts.features.audit.services import record_audit_event
+
+    record_audit_event(
+        workspace_id=workspace_id,
+        actor=actor,
+        action=action,
+        target_type=target_type,
+        target_id=target_id,
+        metadata=metadata,
+        by_platform=by_platform,
+    )
+
+
+# Dashboard permission helpers for sibling apps' session-plane views. Imported last
+# because `permissions` itself imports the DTOs above.
+from apps.accounts.permissions import (  # noqa: E402
+    HasWorkspaceRole,
+    IsWorkspaceMember,
+    get_request_membership_role,
+    get_request_workspace_context,
+)
+
+__all__ = [
+    "SENDING_SCOPES",
+    "ApiKeyPrincipalDTO",
+    "HasWorkspaceRole",
+    "IsWorkspaceMember",
+    "WorkspaceContextDTO",
+    "WorkspaceRole",
+    "WorkspaceStateDTO",
+    "authenticate_api_key",
+    "get_request_membership_role",
+    "get_request_workspace_context",
+    "get_workspace_context",
+    "get_workspace_state",
+    "record_workspace_audit_event",
+]

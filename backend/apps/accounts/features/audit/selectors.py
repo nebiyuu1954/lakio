@@ -14,6 +14,7 @@ AUDIT_CATEGORIES: dict[str, Q] = {
     "team": Q(action__startswith="member.") | Q(action=_OWNERSHIP_TRANSFER),
     "api_keys": Q(action__startswith="api_key."),
     "invitations": Q(action__startswith="invitation."),
+    "domains": Q(action__startswith="domain."),
     "workspace": Q(action__startswith="workspace.") & ~Q(action=_OWNERSHIP_TRANSFER),
 }
 
