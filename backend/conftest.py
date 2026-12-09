@@ -8,8 +8,9 @@ from typing import Any
 
 import pytest
 from django.core.cache import cache
+from django.utils import timezone
 
-from apps.accounts.models import ApiKey, Workspace
+from apps.accounts.models import ApiKey, AuditEvent, User, Workspace, WorkspaceMembership
 from core.crypto import get_current_pepper, hmac_sha256_hex
 
 
@@ -61,3 +62,35 @@ def make_api_key(db: None) -> Callable[..., tuple[str, ApiKey]]:
         return raw, key
 
     return _make
+
+
+@pytest.fixture
+def make_member(db: None) -> Callable[..., User]:
+    """Create a user who is a member of `workspace` with `role` (stored value, e.g. "ADMIN").
+
+    Lets app test suites build dashboard users without importing `accounts` models.
+    """
+
+    def _make(workspace: Workspace, role: str = "OWNER", email: str | None = None) -> User:
+        user = User.objects.create_user(
+            email=email or f"{role.lower()}-{secrets.token_hex(4)}@example.com",
+            password="Correct-Horse-9",
+        )
+        user.email_verified_at = timezone.now()
+        user.save(update_fields=["email_verified_at"])
+        WorkspaceMembership.objects.create(user=user, workspace=workspace, role=role)
+        return user
+
+    return _make
+
+
+@pytest.fixture
+def audit_log(db: None) -> Callable[..., list[tuple[str, dict[str, Any]]]]:
+    """Return a workspace's audit events, oldest first, as `(action, metadata)` pairs."""
+
+    def _read(workspace: Any) -> list[tuple[str, dict[str, Any]]]:
+        workspace_id = getattr(workspace, "id", workspace)
+        events = AuditEvent.objects.for_workspace(workspace_id).order_by("created_at", "id")
+        return [(event.action, event.metadata) for event in events]
+
+    return _read

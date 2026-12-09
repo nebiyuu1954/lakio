@@ -25,12 +25,6 @@ VALID_EMAIL: dict[str, Any] = {
 }
 
 
-@pytest.fixture(autouse=True)
-def _local_stand_in_mode(settings: Any) -> None:
-    """Domains does not exist yet; local stand-in mode lets any domain send (IN-8)."""
-    settings.MAIL_TRANSPORT = "mailpit"
-
-
 def _client(raw_key: str | None) -> APIClient:
     client = APIClient(enforce_csrf_checks=True)
     if raw_key:
@@ -142,10 +136,18 @@ def test_missing_or_unknown_key_is_401(raw: str | None) -> None:
     assert not Message.objects.exists()
 
 
-def test_domain_must_be_verified_outside_local_stand_in_mode(settings: Any, live_key: str) -> None:
-    settings.MAIL_TRANSPORT = "ses"
+@pytest.mark.parametrize("transport", ["ses", "mailpit"])
+def test_domain_not_added_to_the_workspace_is_refused(
+    settings: Any,
+    make_workspace: Callable[..., Any],
+    make_api_key: Callable[..., Any],
+    transport: str,
+) -> None:
+    # Local stand-in mode no longer lets any domain send (Domains replaced IN-8's rule).
+    settings.MAIL_TRANSPORT = transport
+    raw, _ = make_api_key(make_workspace(sending_domain=None))
 
-    resp = _send(live_key)
+    resp = _send(raw)
 
     assert resp.status_code == 403
     assert resp.json()["code"] == "DOMAIN_NOT_VERIFIED"

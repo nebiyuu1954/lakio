@@ -160,11 +160,9 @@ def test_workspace_paused_after_queuing_fails_without_sending(
 
 @pytest.mark.usefixtures("fake_aws")
 def test_unverified_domain_fails_without_sending(
-    queued: Callable[..., Message], settings: Any
+    queued: Callable[..., Message], make_workspace: Callable[..., Any]
 ) -> None:
-    settings.MAIL_TRANSPORT = "ses"
-
-    message = _run(queued())
+    message = _run(queued(workspace=make_workspace(sending_domain=None)))
 
     assert message.status == Message.Status.FAILED
     assert message.error_code == "DOMAIN_NOT_VERIFIED"
