@@ -29,7 +29,7 @@ Keeps a permanent, per-workspace record of who changed what and when: workspace 
 | Kind | Name | Notes |
 | :--- | :--- | :--- |
 | Function call | Record an event: workspace, actor, action, target type, target id, metadata | Called by `workspaces`, `invitations`, `api_keys`; later by `mail` and `billing` |
-| HTTP request | `GET /api/workspaces/{id}/audit-events` | Optional `?category=` (`team`, `api_keys`, `invitations`, `workspace`), `?action=`, `?target_type=`, `?page=`, `?page_size=`; an unknown category is `400 VALIDATION_ERROR` |
+| HTTP request | `GET /api/workspaces/{id}/audit-events` | Optional `?category=` (`team`, `api_keys`, `invitations`, `domains`, `workspace`), `?action=`, `?target_type=`, `?page=`, `?page_size=`; an unknown category is `400 VALIDATION_ERROR` |
 
 ## Outputs
 
@@ -64,6 +64,7 @@ Each event saves the names it needs **at the moment it happens** (emails, key na
 | `api_keys` | `api_key.created` | `name`, `prefix`, `environment`, `scopes`, expiry |
 | `api_keys` | `api_key.revoked` | `name`, `prefix` |
 | `api_keys` | `api_key.create_denied`, `api_key.revoke_denied` | `reason`, what was asked for |
+| `domains` | `domain.added`, `domain.status_changed`, `domain.deleted`, `domain.released` | `name`; `from_status`, `to_status`; `status`; `reason` (`claimed` or `staff`) ([domains](../mail/domains.md)) |
 
 New features add their actions to this table, with the names their Details need.
 

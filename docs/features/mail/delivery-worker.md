@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M1
@@ -23,7 +23,7 @@ The background job that takes a `queued` message from the [send API](send-email.
 | From | What it needs | Why |
 | :--- | :--- | :--- |
 | `accounts` | The workspace's status, read fresh from PostgreSQL | A workspace paused after the request must not send (`WK-5`) |
-| `mail` | The sending domain's state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | Only `VERIFIED` and `DEGRADED` domains send. Local stand-in mode skips this until Domains exists (`IN-8`) |
+| `mail` | The sending domain's state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | Only `VERIFIED` and `DEGRADED` domains of the message's workspace send ([domains](domains.md)) |
 | `billing` | Commit or release the quota the send API reserved | M1 stub does nothing; M4 makes it real (architecture rule 6) |
 | Settings | `MAIL_TRANSPORT`: `ses` or `mailpit` | Chooses where the email goes. Production refuses `mailpit` |
 | Celery and Redis | The `send` queue ([ADR-0006](../../architecture/decisions/0006-background-jobs.md)) | Runs the job |
@@ -128,7 +128,7 @@ After a failure:
 - [x] Running the job twice sends once
 - [x] A message from workspace A cannot be loaded with workspace B's id
 - [x] A workspace paused after queuing ends `failed` and nothing is sent
-- [x] An unverified domain ends `failed` (today: any domain outside local stand-in mode; Domains makes it per domain)
+- [x] An unverified domain ends `failed`, and so does a queued message whose domain was deleted
 - [x] An SES error ends `failed` with the error recorded and no body or recipient in the logs, even at DEBUG level
 - [x] The built email has the right sender, recipients, subject, and parts, and non-Latin names and subjects are encoded safely
 - [x] Quota is committed on success and released on failure

@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 - **Implementation:** partial
 - **Milestone:** M1
@@ -24,7 +24,7 @@ Lets a developer's code send one email through Lakio's API with an API key, and 
 | :--- | :--- | :--- |
 | `accounts` | The API key check and its workspace ([API keys](../accounts/api-keys.md#how-a-v1-request-is-checked)) | To know who is sending |
 | `accounts` | The workspace's status | Live sending needs `ACTIVE` ([workspaces](../accounts/workspaces.md)) |
-| `mail` | A sending domain in `VERIFIED` or `DEGRADED` state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | You may only send from a domain you proved you own. Until Domains is built, local stand-in mode lets any domain send (`IN-8`) |
+| `mail` | A sending domain in `VERIFIED` or `DEGRADED` state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | You may only send from a domain you proved you own: exactly that name, in this workspace ([domains](domains.md)) |
 | `billing` | Reserve quota for each recipient when the message is queued | M1 stub always allows; M4 replaces it with real quota (architecture rule 6) |
 
 ## Inputs
@@ -118,7 +118,7 @@ The body (`html`, `text`) is not returned: it may hold login codes, and the call
 
 A `SUSPENDED` or `ARCHIVED` workspace can still check the status of its past emails; only sending is blocked.
 
-Until the Domains feature exists, the domain rule passes only in local stand-in mode (`MAIL_TRANSPORT=mailpit`). Everywhere else every send gets `DOMAIN_NOT_VERIFIED`, so nothing can go out from an unproven domain.
+The domain rule applies everywhere, local stand-in mode included; locally, [Domains](domains.md) fakes Amazon so a domain verifies at once.
 
 ## Security and tenancy
 
@@ -156,7 +156,7 @@ Until the Domains feature exists, the domain rule passes only in local stand-in 
 - [x] Each failure case above returns its code and writes nothing
 - [x] A line break in `from`, `to`, `subject`, or `reply_to` is refused
 - [x] A key from workspace A cannot read workspace B's message (`404`)
-- [ ] A `from` domain belonging to another workspace is refused (with Domains)
+- [x] A `from` domain belonging to another workspace is refused
 - [x] The status check never returns the body
 
 ## Known gaps

@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 
 # M1: First Email
@@ -16,7 +16,7 @@ A developer verifies a domain and sends one email through the API, delivered by 
 
 | Feature | What the user gets | App | Feature file |
 | :--- | :--- | :--- | :--- |
-| Sending domains | Add a domain, copy the DKIM/SPF/DMARC records into DNS, press "verify", see its status. Dashboard Domains page. | `mail` | `features/mail/domains.md` |
+| Sending domains | Add a domain, copy the DKIM records (and a recommended DMARC record) into DNS, press "verify", see its status. Dashboard Domains page. | `mail` | [`features/mail/domains.md`](../features/mail/domains.md) |
 | Single send API | `POST /v1/emails` (from, to, subject, HTML/text) returns a message id; `GET /v1/emails/{id}` shows its status. Every message is tagged `transactional`. | `mail` | `features/mail/send-email.md` |
 | Background sending | The API saves the message and answers at once; a Celery worker sends it to SES. | `mail` | `features/mail/delivery-worker.md` |
 | Billing stub | An "always allow" check so sending works before M4. | `billing` | (replaced by M4's quota feature) |
@@ -35,7 +35,7 @@ A developer verifies a domain and sends one email through the API, delivered by 
 
 ## Questions to decide first
 
-`WK-0`, `WK-1`, `WK-7`, `IN-2`, `IN-3`, `IN-8`, `DM-1`, `EM-3`, `EM-4` in [`../product/open-questions-and-risks.md`](../product/open-questions-and-risks.md).
+`WK-0`, `WK-1`, `WK-7`, `IN-2`, `IN-3`, `IN-8`, `DM-1` to `DM-7`, `EM-3`, `EM-4` in [`../product/open-questions-and-risks.md`](../product/open-questions-and-risks.md).
 
 ## Concepts to understand
 
@@ -66,8 +66,8 @@ Build order (decided 2026-12-06): the send path first, because it can be seen wo
 - [x] Celery send task and SES client, queued after commit, crash-safe settings, with tests
 - [x] Billing "allow all" stub behind the billing facade
 - [x] Stand-in demo works (email appears in the local catch-all inbox)
-- [ ] Write `domains.md`
-- [ ] Domains: model, verify against SES (fake in tests), endpoints, tests; remove the "any domain" stand-in rule
+- [x] Write `domains.md`
+- [x] Domains: model, verify against SES (fake in tests), endpoints, tests; remove the "any domain" stand-in rule
 - [ ] Dashboard: Domains page
 - [ ] Waiting on AWS: real domain verified in SES
 - [ ] Waiting on AWS: exit demo works against SES (sandbox recipient until production access)

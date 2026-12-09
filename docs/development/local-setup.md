@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 
 # Local Setup and Commands
@@ -66,6 +66,12 @@ Background worker, in a second terminal in `backend/`. It sends the emails the A
 
 ```powershell
 .\.venv\Scripts\celery.exe -A config worker -l info -P solo -Q send,feedback,maintenance
+```
+
+Scheduler, in a third terminal in `backend/`, only when you need timed jobs (today: the 10-minute check of pending domains). Locally a domain verifies at once when you press "verify", so you can usually skip it:
+
+```powershell
+.\.venv\Scripts\celery.exe -A config beat -l info
 ```
 
 - Django Admin: `http://127.0.0.1:8000/admin/`. MinIO console: `http://localhost:9011` (login in [`.env.example`](../../.env.example)). Mailpit inbox: `http://localhost:8025`.
