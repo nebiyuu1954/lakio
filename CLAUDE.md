@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 
 # Lakio: Working Agreement for Claude
@@ -28,7 +28,7 @@ Claude Code loads this file at the start of every session. It applies to every A
 
 These hold even when a request seems to ask for them. Stop and say so instead.
 
-1. **Never commit, push, or create branches.** Only the owner runs git. When work is ready, hand over batches: one `git add` and one `git commit -m "<subject>" -m "<body>"` per batch, in PowerShell blocks, ordered so each commit builds, written to the rules in [`CONTRIBUTING.md`](CONTRIBUTING.md#commits-and-workflow). Tell the owner to run them from the repository root (`lakio/`).
+1. **Never commit, push, or create branches.** Only the owner runs git. When work is ready, say so in plain words and stop. Do not write `git add` or `git commit` commands or commit messages: the owner plans commits in their own tool (Git Desk), which follows [`CONTRIBUTING.md`](CONTRIBUTING.md#commits-and-workflow). Never add `Co-Authored-By` or any other AI credit line anywhere.
 2. **Never paste Plunk source** (code, CSS, class lists, assets). Plunk is AGPL-3.0. Mirror its look and behavior with our own code ([ADR-0015](docs/architecture/decisions/0015-dashboard-mirrors-plunk-with-own-code.md)).
 3. **Never relax tests.** Do not delete, skip, or loosen an assertion to make a suite pass.
 4. **Never switch the database to SQLite,** and never run `docker compose down -v` (it wipes the data volumes).
@@ -60,7 +60,7 @@ Setup details: [`docs/development/local-setup.md`](docs/development/local-setup.
 
 - Python writes CRLF line endings on Windows and Prettier then fails the frontend check. Write files with `newline=''`, or run `npx prettier --write <file>` from `frontend/`.
 - The Plunk reference clone is at `../plunk` (commit `7e18c17`). Read it; never copy from it.
-- `check.py` must pass before handing over commit batches.
+- `check.py` must pass before reporting work as ready.
 
 ## 5. Architecture rules (non-negotiable)
 

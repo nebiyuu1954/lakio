@@ -1,5 +1,5 @@
 - **Status:** proposed
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 
 # Contributing Guide
@@ -10,9 +10,9 @@ Lakio follows the commit style of [Plunk](docs/research/plunk/README.md) (checke
 
 ### Who commits
 
-- **Only the owner commits and pushes.** AI agents never run `git commit`, `git push`, `git branch`, `git checkout -b`, or any command that rewrites history. When work is ready, an agent prepares the commits as batches: for each batch, one `git add` command and one `git commit` command, written for PowerShell and run from the repository root (`lakio/`), in an order where every commit still builds.
+- **Only the owner commits and pushes.** AI agents never run `git commit`, `git push`, `git branch`, `git checkout -b`, or any command that rewrites history. When work is ready, an agent says so and stops. It does not write `git add` or `git commit` commands or commit messages: the owner groups the changes and writes the messages in their own commit tool (Git Desk's Plan commits), which follows the rules in this section.
 - **No branches.** All work lands on `main`. Plunk works on a `next` branch and merges outside pull requests into it; Lakio has no outside contributors, so it skips that step.
-- **Check before committing.** Run `python check.py` from the repository root. It must pass before the batches are handed over.
+- **Check before committing.** Run `python check.py` from the repository root. It must pass before work is reported as ready.
 
 ### Message format
 
@@ -23,12 +23,11 @@ Why the change was needed and what was wrong before. What happens now,
 in plain words, including anything a user or API caller will notice.
 
 Closes #12
-Co-Authored-By: <AI model name> <noreply@anthropic.com>
 ```
 
 - **Subject:** `type(scope): Summary`, at most 72 characters (Plunk's median is about 60). Write the summary as an outcome in the imperative ("Keep an explicit startDate on every cursor page", "Self-host Inter on the dashboard"), not as a list of files or "updated X". Start it with a capital letter, as Plunk's recent commits do, and end it without a full stop.
 - **Body:** a blank line after the subject, then short prose paragraphs wrapped near 72 characters. Explain the problem first, then the new behavior. Name security advisories or issues it fixes. Keep lists for genuinely separate items.
-- **Trailers:** `Closes #<issue>` when an issue exists. Add the `Co-Authored-By` line when an AI agent wrote the change.
+- **Trailers:** `Closes #<issue>` when an issue exists. Never add `Co-Authored-By`, `Signed-off-by`, or any line crediting an AI or a tool: the owner is the only author.
 - **Breaking changes:** add `!` after the scope (`feat(api)!: ...`) and explain the break in the body.
 
 ### Types
