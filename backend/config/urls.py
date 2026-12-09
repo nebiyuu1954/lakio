@@ -12,5 +12,6 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/docs/", LakioSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/redoc/", LakioRedocView.as_view(url_name="api-schema"), name="api-redoc"),
     path("api/", include("apps.accounts.urls")),
+    path("api/", include("apps.mail.urls")),
     path("v1/", include(mail_v1_urlpatterns)),
 ]

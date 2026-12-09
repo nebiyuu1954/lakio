@@ -12,4 +12,5 @@ class MailConfig(AppConfig):
 
     def ready(self) -> None:
         # Register feature tasks with Celery; autodiscovery only finds `<app>/tasks.py`.
+        from apps.mail.features.domains import tasks as domain_tasks  # noqa: F401
         from apps.mail.features.sending import tasks  # noqa: F401

@@ -155,6 +155,11 @@ REST_FRAMEWORK: dict[str, Any] = {
 
 SPECTACULAR_SETTINGS: dict[str, Any] = {
     "TITLE": "Lakio API",
+    # Several models have a `status`; give the domain states their own schema name.
+    "ENUM_NAME_OVERRIDES": {
+        "DomainStatusEnum": "apps.mail.models.domain.Domain.Status",
+        "StatusEnum": "apps.mail.models.message.Message.Status",
+    },
     "DESCRIPTION": (
         "Email delivery, made simple.\n\n"
         "### Authentication & CSRF\n"
@@ -225,6 +230,11 @@ CELERY_TASK_DEFAULT_QUEUE = "maintenance"
 CELERY_TASK_ROUTES: dict[str, dict[str, str]] = {"mail.send_message": {"queue": "send"}}
 # With late acknowledgement, take one job at a time so a crash re-queues at most one.
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+# Periodic jobs run by Celery beat (ADR-0006). Each lands on `maintenance`.
+CELERY_BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
+    # Ask SES about domains still waiting for their DNS records (ADR-0018, DM-7).
+    "check-pending-domains": {"task": "mail.check_pending_domains", "schedule": 600.0},
+}
 
 # Outgoing customer email (IN-8). "ses" sends through Amazon SES; "mailpit" sends to the
 # local catch-all inbox. Only local development may use "mailpit"; prod.py refuses it.
@@ -257,3 +267,8 @@ MAIL_TRANSPORT: str = read_mail_transport(default="ses")
 MAILPIT_SMTP_HOST: str = env.str("MAILPIT_SMTP_HOST", default="localhost")
 MAILPIT_SMTP_PORT: int = env.int("MAILPIT_SMTP_PORT", default=1025)
 AWS_SES_REGION: str = env.str("AWS_SES_REGION", default="eu-west-1")
+# Names no workspace may add as a sending domain, nor any subdomain of them:
+# Lakio's own domain and Amazon's (docs/features/mail/domains.md).
+MAIL_RESERVED_DOMAINS: list[str] = env.list(
+    "MAIL_RESERVED_DOMAINS", default=["lakio.et", "amazonses.com", "amazonaws.com"]
+)
