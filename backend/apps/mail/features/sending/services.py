@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.conf import settings
 from django.db import transaction
 from rest_framework import status as http_status
 
 from apps.accounts.facade import SENDING_SCOPES, ApiKeyPrincipalDTO
 from apps.billing.facade import reserve_send_quota
+from apps.mail.features.domains.services import domain_may_send
 from apps.mail.models import Message
 from core.exceptions import DomainError
 
@@ -64,18 +64,6 @@ def ensure_may_send(principal: ApiKeyPrincipalDTO) -> None:
         raise WorkspaceDisabledError()
     if not principal.workspace_is_active:
         raise WorkspaceNotActiveError()
-
-
-def domain_may_send(*, workspace_id: Any, domain: str) -> bool:
-    """Return True when `domain` is a sending domain of the workspace that may send.
-
-    Until the Domains feature exists, only local stand-in mode (`MAIL_TRANSPORT=mailpit`)
-    lets any domain send (IN-8). Everywhere else nothing passes, so production cannot
-    send from an unproven domain. Domains replaces this with the VERIFIED/DEGRADED rule
-    (ADR-0016).
-    """
-    del workspace_id, domain
-    return bool(settings.MAIL_TRANSPORT == "mailpit")
 
 
 def create_message(*, principal: ApiKeyPrincipalDTO, data: dict[str, Any]) -> Message:

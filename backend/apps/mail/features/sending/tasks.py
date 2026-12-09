@@ -10,8 +10,8 @@ from django.utils import timezone
 
 from apps.accounts.facade import get_workspace_state
 from apps.billing.facade import commit_send_quota, release_send_quota
+from apps.mail.features.domains.services import domain_may_send
 from apps.mail.features.sending import delivery
-from apps.mail.features.sending.services import domain_may_send
 from apps.mail.models import Message
 
 logger = logging.getLogger(__name__)
