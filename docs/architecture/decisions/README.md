@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-07
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 
 # Architecture Decision Records (ADRs)
@@ -28,5 +28,6 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0013](0013-api-key-lifecycle-scope-and-expiry.md) | API Key Lifecycle, Scope, Expiry & Audit Semantics | `accepted` *(docs gate narrowed by 0014, decision 3 replaced by 0017)* | 2026-12-04 |
 | [0014](0014-documentation-structure.md) | Documentation Structure: One Fact, One Home | `accepted` | 2026-12-06 |
 | [0015](0015-dashboard-mirrors-plunk-with-own-code.md) | The Logged-In Dashboard Mirrors Plunk, Written With Our Own Code | `accepted` | 2026-12-06 |
-| [0016](0016-sending-domain-states.md) | Sending Domain States | `accepted` | 2026-12-06 |
+| [0016](0016-sending-domain-states.md) | Sending Domain States | `accepted` *(extended by 0018)* | 2026-12-06 |
 | [0017](0017-one-access-level-per-api-key.md) | One Access Level per API Key | `accepted` | 2026-12-07 |
+| [0018](0018-sending-domain-ownership-and-removal.md) | Sending Domain Ownership, Roles, Removal, and Pending Checks | `accepted` | 2026-12-08 |

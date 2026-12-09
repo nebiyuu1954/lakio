@@ -1,10 +1,10 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 
 # ADR-0016: Sending Domain States
 
-- **Status:** Accepted (decides `DM-1`)
+- **Status:** Accepted (decides `DM-1`; extended by [ADR-0018](0018-sending-domain-ownership-and-removal.md) on 2026-12-08: M1 also checks `PENDING` domains in the background)
 - **Date:** 2026-12-06
 
 ## Context

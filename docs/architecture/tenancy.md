@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-08
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -53,7 +53,8 @@ Roles live only on the membership: one role per member, exactly one `OWNER` per 
 | See workspace overview and usage totals | | | ✅ | ✅ | ✅ |
 | See message logs, API logs, Sandbox Inbox | ✅ | ✅ | | ✅ | ✅ |
 | Send email (live or sandbox) | | ✅ | | ✅ | ✅ |
-| Manage domains and webhooks | | ✅ | | ✅ | ✅ |
+| Add and verify domains; manage webhooks | | ✅ | | ✅ | ✅ |
+| Delete domains ([ADR-0018](decisions/0018-sending-domain-ownership-and-removal.md)) | | | | ✅ | ✅ |
 | See and override suppressions | | ✅ | | ✅ | ✅ |
 | See wallet, ledger, invoices | | | ✅ | ✅ | ✅ |
 | Upload receipts, manage billing settings | | | ✅ | ✅ | ✅ |
