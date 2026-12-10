@@ -360,6 +360,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace_id}/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List domains
+         * @description Lists the workspace's sending domains with their DNS records (any member).
+         */
+        get: operations["workspaces_domains_list"];
+        put?: never;
+        /**
+         * Add domain
+         * @description Adds a sending domain in `PENDING` state and returns the DNS records to add (`OWNER`/`ADMIN`/`DEVELOPER`). A name held by another workspace is `409 DOMAIN_UNAVAILABLE`.
+         */
+        post: operations["workspaces_domains_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/domains/{domain_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get domain
+         * @description Session plane; any member reads, `DEVELOPER`+ writes; writes refused when disabled.
+         */
+        get: operations["workspaces_domains_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete domain
+         * @description Deletes the domain at once (`OWNER`/`ADMIN`). Sent messages are untouched; messages still queued from it fail with `DOMAIN_NOT_VERIFIED`.
+         */
+        delete: operations["workspaces_domains_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/domains/{domain_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify domain
+         * @description Asks Amazon SES now and returns the domain's state (`OWNER`/`ADMIN`/`DEVELOPER`). At most once every 10 seconds per domain; a `FAILED` domain starts again with fresh records.
+         */
+        post: operations["workspaces_domains_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace_id}/invitations": {
         parameters: {
             query?: never;
@@ -625,6 +693,42 @@ export interface components {
         CsrfTokenResponse: {
             readonly csrf_token: string;
         };
+        /** @description One DNS record the customer copies into their DNS provider. */
+        DnsRecord: {
+            purpose: components["schemas"]["PurposeEnum"];
+            type: components["schemas"]["TypeEnum"];
+            name: string;
+            value: string;
+            /** @description True for records that must exist before the domain can verify. */
+            required: boolean;
+        };
+        /** @description A sending domain, its state, and the DNS records to add. */
+        Domain: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            /** @default PENDING */
+            readonly status: components["schemas"]["DomainStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly verified_at: string | null;
+            /** Format: date-time */
+            readonly last_checked_at: string | null;
+            readonly records: components["schemas"]["DnsRecord"][];
+        };
+        /** @description `POST .../domains`: the name to add, checked and normalized. */
+        DomainCreate: {
+            name: string;
+        };
+        /**
+         * @description * `PENDING` - Pending
+         *     * `VERIFIED` - Verified
+         *     * `DEGRADED` - Degraded
+         *     * `FAILED` - Failed
+         * @enum {string}
+         */
+        DomainStatusEnum: "PENDING" | "VERIFIED" | "DEGRADED" | "FAILED";
         /**
          * @description * `LIVE` - Live
          *     * `TEST` - Test
@@ -744,6 +848,12 @@ export interface components {
             /** Format: email */
             billing_email?: string | null;
         };
+        /**
+         * @description * `dkim` - dkim
+         *     * `dmarc` - dmarc
+         * @enum {string}
+         */
+        PurposeEnum: "dkim" | "dmarc";
         /** @description Input serializer for account registration. */
         Register: {
             /** Format: email */
@@ -807,6 +917,12 @@ export interface components {
             readonly new_owner_member_id: string;
             readonly previous_owner_role: string;
         };
+        /**
+         * @description * `CNAME` - CNAME
+         *     * `TXT` - TXT
+         * @enum {string}
+         */
+        TypeEnum: "CNAME" | "TXT";
         /** @description Read-only representation of the authenticated user. */
         UserMe: {
             /** Format: uuid */
@@ -1738,8 +1854,8 @@ export interface operations {
         parameters: {
             query?: {
                 action?: string;
-                /** @description Readable group: team, api_keys, invitations, or workspace. */
-                category?: "api_keys" | "invitations" | "team" | "workspace";
+                /** @description Readable group: team, api_keys, invitations, domains, or workspace. */
+                category?: "api_keys" | "domains" | "invitations" | "team" | "workspace";
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
@@ -1773,6 +1889,245 @@ export interface operations {
             };
             /** @description Workspace not found or caller is not a member. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_domains_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Domain"][];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_domains_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DomainCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["DomainCreate"];
+                "multipart/form-data": components["schemas"]["DomainCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Domain"];
+                };
+            };
+            /** @description Invalid name. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Role not allowed, or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Already added here, or used by another workspace. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Amazon SES unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_domains_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domain_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Domain"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_domains_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domain_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Domain deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role not allowed, or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_domains_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domain_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Domain"];
+                };
+            };
+            /** @description Role not allowed, or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description A failed domain's name is now used by another workspace. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Checked too recently; see `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Amazon SES unavailable. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2270,6 +2625,15 @@ export interface operations {
             };
             /** @description `TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, `WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED`. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `REQUEST_TOO_LARGE`: over 3 MB, refused before reading. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

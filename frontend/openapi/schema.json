@@ -1233,12 +1233,13 @@
                             "type": "string",
                             "enum": [
                                 "api_keys",
+                                "domains",
                                 "invitations",
                                 "team",
                                 "workspace"
                             ]
                         },
-                        "description": "Readable group: team, api_keys, invitations, or workspace."
+                        "description": "Readable group: team, api_keys, invitations, domains, or workspace."
                     },
                     {
                         "name": "page",
@@ -1313,6 +1314,375 @@
                             }
                         },
                         "description": "Workspace not found or caller is not a member."
+                    }
+                }
+            }
+        },
+        "/api/workspaces/{workspace_id}/domains": {
+            "get": {
+                "operationId": "workspaces_domains_list",
+                "description": "Lists the workspace's sending domains with their DNS records (any member).",
+                "summary": "List domains",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Domains"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Domain"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "workspaces_domains_create",
+                "description": "Adds a sending domain in `PENDING` state and returns the DNS records to add (`OWNER`/`ADMIN`/`DEVELOPER`). A name held by another workspace is `409 DOMAIN_UNAVAILABLE`.",
+                "summary": "Add domain",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Domains"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DomainCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DomainCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DomainCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domain"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Invalid name."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed, or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Already added here, or used by another workspace."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Amazon SES unavailable."
+                    }
+                }
+            }
+        },
+        "/api/workspaces/{workspace_id}/domains/{domain_id}": {
+            "get": {
+                "operationId": "workspaces_domains_retrieve",
+                "description": "Session plane; any member reads, `DEVELOPER`+ writes; writes refused when disabled.",
+                "summary": "Get domain",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "domain_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Domains"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domain"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "workspaces_domains_destroy",
+                "description": "Deletes the domain at once (`OWNER`/`ADMIN`). Sent messages are untouched; messages still queued from it fail with `DOMAIN_NOT_VERIFIED`.",
+                "summary": "Delete domain",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "domain_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Domains"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Domain deleted."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed, or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/api/workspaces/{workspace_id}/domains/{domain_id}/verify": {
+            "post": {
+                "operationId": "workspaces_domains_verify_create",
+                "description": "Asks Amazon SES now and returns the domain's state (`OWNER`/`ADMIN`/`DEVELOPER`). At most once every 10 seconds per domain; a `FAILED` domain starts again with fresh records.",
+                "summary": "Verify domain",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "domain_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Domains"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domain"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed, or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "A failed domain's name is now used by another workspace."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Checked too recently; see `Retry-After`."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Amazon SES unavailable."
                     }
                 }
             }
@@ -2083,6 +2453,16 @@
                         },
                         "description": "Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`)."
                     },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`REQUEST_TOO_LARGE`: over 3 MB, refused before reading."
+                    },
                     "403": {
                         "content": {
                             "application/json": {
@@ -2427,6 +2807,115 @@
                 "required": [
                     "csrf_token"
                 ]
+            },
+            "DnsRecord": {
+                "type": "object",
+                "description": "One DNS record the customer copies into their DNS provider.",
+                "properties": {
+                    "purpose": {
+                        "$ref": "#/components/schemas/PurposeEnum"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/TypeEnum"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "required": {
+                        "type": "boolean",
+                        "description": "True for records that must exist before the domain can verify."
+                    }
+                },
+                "required": [
+                    "name",
+                    "purpose",
+                    "required",
+                    "type",
+                    "value"
+                ]
+            },
+            "Domain": {
+                "type": "object",
+                "description": "A sending domain, its state, and the DNS records to add.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DomainStatusEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "default": "PENDING"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "last_checked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DnsRecord"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "last_checked_at",
+                    "name",
+                    "records",
+                    "status",
+                    "verified_at"
+                ]
+            },
+            "DomainCreate": {
+                "type": "object",
+                "description": "`POST .../domains`: the name to add, checked and normalized.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "DomainStatusEnum": {
+                "enum": [
+                    "PENDING",
+                    "VERIFIED",
+                    "DEGRADED",
+                    "FAILED"
+                ],
+                "type": "string",
+                "description": "* `PENDING` - Pending\n* `VERIFIED` - Verified\n* `DEGRADED` - Degraded\n* `FAILED` - Failed"
             },
             "EnvironmentEnum": {
                 "enum": [
@@ -2783,6 +3272,14 @@
                     }
                 }
             },
+            "PurposeEnum": {
+                "enum": [
+                    "dkim",
+                    "dmarc"
+                ],
+                "type": "string",
+                "description": "* `dkim` - dkim\n* `dmarc` - dmarc"
+            },
             "Register": {
                 "type": "object",
                 "description": "Input serializer for account registration.",
@@ -2951,6 +3448,14 @@
                     "previous_owner_role",
                     "workspace_id"
                 ]
+            },
+            "TypeEnum": {
+                "enum": [
+                    "CNAME",
+                    "TXT"
+                ],
+                "type": "string",
+                "description": "* `CNAME` - CNAME\n* `TXT` - TXT"
             },
             "UserMe": {
                 "type": "object",
