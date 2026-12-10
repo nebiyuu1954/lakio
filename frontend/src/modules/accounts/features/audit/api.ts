@@ -9,7 +9,7 @@ export interface AuditEventFilters {
   page_size: number;
   action?: string;
   target_type?: string;
-  category?: 'team' | 'api_keys' | 'invitations' | 'workspace';
+  category?: 'team' | 'api_keys' | 'invitations' | 'workspace' | 'domains';
 }
 
 export const auditKeys = {

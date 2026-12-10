@@ -89,6 +89,8 @@ describe('AuditEventsTab', () => {
     expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: 'Team' }));
     expect(onFiltersChange).toHaveBeenCalledWith({ page: 1, pageSize: 25, category: 'team' });
+    await user.click(screen.getByRole('button', { name: 'Domains' }));
+    expect(onFiltersChange).toHaveBeenCalledWith({ page: 1, pageSize: 25, category: 'domains' });
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(onFiltersChange).toHaveBeenCalledWith({ page: 2, pageSize: 25, category: undefined });

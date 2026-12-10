@@ -153,6 +153,41 @@ describe('continuesPrevious', () => {
   });
 });
 
+describe('describeAuditEvent for domains', () => {
+  it('names the domain and shows state changes in plain words', () => {
+    expect(describeIt('domain.added', { name: 'mail.addispay.et' })).toMatchObject({
+      summary: 'Added a domain',
+      details: 'mail.addispay.et',
+    });
+    expect(
+      describeIt('domain.status_changed', {
+        name: 'mail.addispay.et',
+        from_status: 'VERIFIED',
+        to_status: 'DEGRADED',
+      }),
+    ).toMatchObject({
+      summary: 'Domain status changed',
+      details: 'mail.addispay.et · Verified → Needs attention',
+    });
+    expect(describeIt('domain.deleted', { name: 'mail.addispay.et' })).toMatchObject({
+      summary: 'Deleted a domain',
+      details: 'mail.addispay.et',
+    });
+  });
+
+  it('explains why a domain was removed without naming another workspace', () => {
+    expect(
+      describeIt('domain.released', { name: 'mail.addispay.et', reason: 'claimed' }),
+    ).toMatchObject({
+      summary: 'Domain removed',
+      details: 'mail.addispay.et · Verification had failed, and another workspace added it',
+    });
+    expect(
+      describeIt('domain.released', { name: 'mail.addispay.et', reason: 'staff' }),
+    ).toMatchObject({ details: 'mail.addispay.et · Removed by Lakio staff' });
+  });
+});
+
 describe('auditActorLabel', () => {
   it('shows Lakio team for staff actions, the email otherwise, and Deleted user as a last resort', () => {
     expect(auditActorLabel({ actor_email: null, metadata: { by: 'lakio_team' } })).toEqual({
@@ -167,5 +202,24 @@ describe('auditActorLabel', () => {
       label: 'Deleted user',
       known: false,
     });
+  });
+
+  it("shows Lakio (automatic) for domain changes made by Lakio's own checks", () => {
+    expect(
+      auditActorLabel({
+        action: 'domain.status_changed',
+        actor_email: null,
+        actor_id: null,
+        metadata: {},
+      }),
+    ).toEqual({ label: 'Lakio (automatic)', known: true });
+    expect(
+      auditActorLabel({
+        action: 'domain.added',
+        actor_email: 'dev@addispay.et',
+        actor_id: 'u-1',
+        metadata: {},
+      }),
+    ).toEqual({ label: 'dev@addispay.et', known: true });
   });
 });

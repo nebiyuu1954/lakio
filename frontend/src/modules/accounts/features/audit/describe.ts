@@ -17,6 +17,7 @@ export const AUDIT_CATEGORIES = [
   { value: 'api_keys', label: 'API keys' },
   { value: 'invitations', label: 'Invitations' },
   { value: 'workspace', label: 'Workspace' },
+  { value: 'domains', label: 'Domains' },
 ] as const;
 
 export type AuditCategory = (typeof AUDIT_CATEGORIES)[number]['value'];
@@ -35,6 +36,13 @@ const STATUS_LABELS: Record<string, string> = {
   ACTIVE: 'Active',
   SUSPENDED: 'Suspended',
   ARCHIVED: 'Archived',
+};
+
+const DOMAIN_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Pending',
+  VERIFIED: 'Verified',
+  DEGRADED: 'Needs attention',
+  FAILED: 'Failed',
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -78,14 +86,20 @@ export function humanizeAction(action: string): string {
 
 /**
  * The Who column: the actor's email, "Lakio team" for actions by Lakio staff (whose
- * account is never shown), or "Deleted user" for old events that saved no email.
+ * account is never shown), "Lakio (automatic)" for domain changes made by Lakio's own
+ * checks with no person behind them, or "Deleted user" for old events that saved no email.
  */
-export function auditActorLabel(event: Pick<AuditEvent, 'actor_email' | 'metadata'>): {
+export function auditActorLabel(
+  event: Pick<AuditEvent, 'actor_email' | 'metadata'> & { action?: string; actor_id?: unknown },
+): {
   label: string;
   known: boolean;
 } {
   const m = (event.metadata ?? {}) as Record<string, unknown>;
   if (m.by === 'lakio_team') return { label: 'Lakio team', known: true };
+  if (!event.actor_email && !event.actor_id && event.action?.startsWith('domain.')) {
+    return { label: 'Lakio (automatic)', known: true };
+  }
   return event.actor_email
     ? { label: event.actor_email, known: true }
     : { label: 'Deleted user', known: false };
@@ -251,6 +265,39 @@ export function describeAuditEvent(
             : 'Tried to revoke an API key',
         details: DENIAL_REASONS[String(m.reason)] ?? 'Not allowed',
         denied: true,
+      };
+
+    case 'domain.added':
+      return { summary: 'Added a domain', details: text(m.name) };
+
+    case 'domain.status_changed': {
+      const from = text(m.from_status);
+      const to = text(m.to_status);
+      return {
+        summary: 'Domain status changed',
+        details: joinDetails(
+          text(m.name),
+          from && to
+            ? `${DOMAIN_STATUS_LABELS[from] ?? from} → ${DOMAIN_STATUS_LABELS[to] ?? to}`
+            : undefined,
+        ),
+      };
+    }
+
+    case 'domain.deleted':
+      return { summary: 'Deleted a domain', details: text(m.name) };
+
+    case 'domain.released':
+      return {
+        summary: 'Domain removed',
+        details: joinDetails(
+          text(m.name),
+          m.reason === 'claimed'
+            ? 'Verification had failed, and another workspace added it'
+            : m.reason === 'staff'
+              ? 'Removed by Lakio staff'
+              : undefined,
+        ),
       };
 
     default:
