@@ -6,6 +6,7 @@ export type WorkspaceCapability =
   | 'sandbox:view'
   | 'mail:send'
   | 'domains:manage'
+  | 'domains:delete'
   | 'suppressions:manage'
   | 'webhooks:manage'
   | 'api_keys:list'
@@ -28,6 +29,7 @@ const ROLE_CAPABILITIES: Record<WorkspaceRole, ReadonlySet<WorkspaceCapability>>
     'sandbox:view',
     'mail:send',
     'domains:manage',
+    'domains:delete',
     'suppressions:manage',
     'webhooks:manage',
     'api_keys:list',
@@ -49,6 +51,7 @@ const ROLE_CAPABILITIES: Record<WorkspaceRole, ReadonlySet<WorkspaceCapability>>
     'sandbox:view',
     'mail:send',
     'domains:manage',
+    'domains:delete',
     'suppressions:manage',
     'webhooks:manage',
     'api_keys:list',

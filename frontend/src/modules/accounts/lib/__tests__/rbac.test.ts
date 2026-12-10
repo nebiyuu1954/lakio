@@ -18,6 +18,18 @@ describe('RBAC UI permissions', () => {
     expect(can('VIEWER', 'mail:send')).toBe(false);
   });
 
+  it('shows the Domains tab to developers and up, and delete only to admins and owners', () => {
+    for (const role of ['DEVELOPER', 'ADMIN', 'OWNER'] as const) {
+      expect(can(role, 'domains:manage')).toBe(true);
+    }
+    for (const role of ['VIEWER', 'ACCOUNTANT'] as const) {
+      expect(can(role, 'domains:manage')).toBe(false);
+    }
+    expect(can('DEVELOPER', 'domains:delete')).toBe(false);
+    expect(can('ADMIN', 'domains:delete')).toBe(true);
+    expect(can('OWNER', 'domains:delete')).toBe(true);
+  });
+
   it('restricts transfer_ownership and archive strictly to OWNER', () => {
     expect(can('ADMIN', 'workspace:transfer_ownership')).toBe(false);
     expect(can('ADMIN', 'workspace:archive')).toBe(false);
