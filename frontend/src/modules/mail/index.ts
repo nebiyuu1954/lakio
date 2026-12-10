@@ -1,2 +1,3 @@
-// Public boundary for P0 Delivery Core module (implemented in Phase 2 alongside backend mail feats).
-export {};
+// Public boundary of the mail module: other modules import only from here.
+export { DomainsPanel, SENDING_STATUSES, useDomains } from './features/domains';
+export type { Domain, DomainStatus } from './features/domains';
