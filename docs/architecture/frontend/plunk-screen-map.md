@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -24,7 +24,7 @@ Which Plunk screen or part each logged-in Lakio screen mirrors, and what changes
 | Message detail and preview | `components/EmailPreviewModal.tsx` | Event timeline (queued → sent → delivered/bounced) next to the preview; HTML shown in a locked-down frame | M2–M3 |
 | Sandbox Inbox | No direct screen; built from the Activity list plus `EmailPreviewModal` | Shows emails sent with `lk_test_` keys; nothing reaches SES | M3 |
 | Delivery stats | `pages/analytics/index.tsx`, `components/analytics/` (overview and deliverability tabs) | Delivery, bounce, and complaint rates only; engagement tabs wait for v2 | M3 |
-| Domains | `components/DomainsSettings.tsx` (a Settings tab in Plunk) | DNS records to copy, verification status (`PENDING`, `VERIFIED`, `DEGRADED`, `FAILED`); placement is an [open question](#open-question) | M1 |
+| Domains | `components/DomainsSettings.tsx` (a Settings tab in Plunk) | DNS records to copy, verification status (`PENDING`, `VERIFIED`, `DEGRADED`, `FAILED`); a Settings tab like Plunk's ([UI-1](../../product/open-questions-and-risks.md#m1-first-email)) | Built (M1) |
 | Suppressions | Plunk's list pages (`components/data-table/`) | Per-workspace bounce, complaint, and manual blocks; remove or add an address | M2 |
 | Webhooks | Plunk's list and settings card patterns | Endpoints, signing secret shown once, delivery attempts | M3 |
 | Settings page frame | `pages/settings/index.tsx`: title, tab list with icons, one card per section | Tabs filtered by role ([`auth-and-routing.md`](auth-and-routing.md#what-each-role-sees)) | Built (M0) |
@@ -70,4 +70,4 @@ Every built screen was compared with its Plunk screen at desktop and 375 px widt
 
 ## Open question
 
-**Where do Domains live?** Plunk puts Domains inside **Settings** as a tab; Lakio's sidebar currently reserves a **Domains** row. Tracked as [UI-1](../../product/open-questions-and-risks.md#m1-first-email); decide before M1 builds the screen.
+None open. Domains placement was settled as [UI-1](../../product/open-questions-and-risks.md#m1-first-email): a Settings tab.

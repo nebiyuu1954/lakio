@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -39,7 +39,7 @@ frontend/src/
 └── modules/          one folder per backend app                         ← mirrors backend/apps/
     ├── public/       landing page
     ├── accounts/     auth, workspaces, invitations, members, audit, API keys
-    ├── mail/         placeholder until M1
+    ├── mail/         domains (M1); logs, suppressions, webhooks later
     └── billing/      placeholder until M4
 ```
 

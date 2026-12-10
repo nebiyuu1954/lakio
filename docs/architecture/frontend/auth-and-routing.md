@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -64,9 +64,9 @@ Every error is turned into one typed error object (status, code, message, detail
 | `/workspaces/new` | Logged in | Create a workspace |
 | `/account` | Logged in | Change password, delete account |
 | `/workspaces/$workspaceId` | Members | Overview (workspace layout with the sidebar) |
-| `/workspaces/$workspaceId/settings?tab=…` | Members, per role | Tabs: General, Team & Invites, Audit Trail, API Keys, Billing (M4) |
+| `/workspaces/$workspaceId/settings?tab=…` | Members, per role | Tabs: General, Team & Invites, Domains ([domains](../../features/mail/domains.md)), Audit Trail, API Keys, Billing (M4) |
 
-Planned with their milestones: `logs`, `sandbox` (M2–M3), `domains` (M1), `suppressions` (M2), `webhooks` (M3). They appear in the sidebar as **Soon** until then.
+Planned with their milestones: `logs`, `sandbox` (M2–M3), `suppressions` (M2), `webhooks` (M3). They appear in the sidebar as **Soon** until then.
 
 ## Guards
 
@@ -78,7 +78,8 @@ Planned with their milestones: `logs`, `sandbox` (M2–M3), `domains` (M1), `sup
 
 The backend's [role table](../tenancy.md#who-may-do-what) is the source of truth; the dashboard mirrors it with a capability map (`accounts/lib/rbac.ts`) so users are not shown buttons that would fail. UI-only rules:
 
-- **Settings tabs:** General (rename, submit for review) for `OWNER`/`ADMIN`, with transfer and archive for `OWNER` only; Team & Invites and Audit Trail for `OWNER`/`ADMIN`; API Keys for `DEVELOPER`/`ADMIN`/`OWNER`; Billing for `ACCOUNTANT`/`ADMIN`/`OWNER`.
+- **Settings tabs:** General (rename, submit for review) for `OWNER`/`ADMIN`, with transfer and archive for `OWNER` only; Team & Invites and Audit Trail for `OWNER`/`ADMIN`; Domains for `DEVELOPER`/`ADMIN`/`OWNER`; API Keys for `DEVELOPER`/`ADMIN`/`OWNER`; Billing for `ACCOUNTANT`/`ADMIN`/`OWNER`.
+- **Domains:** add and verify for `DEVELOPER`/`ADMIN`/`OWNER`; delete only for `ADMIN`/`OWNER`; nothing changes while `SUSPENDED` or `ARCHIVED`.
 - **`ACCOUNTANT` never sees** logs, the Sandbox Inbox, recipients, or message content.
 - **Landing screen per role (planned):** once mail ships, `VIEWER` and `DEVELOPER` should land on Logs or the Sandbox Inbox instead of the Overview. Today `DEVELOPER` opens Settings → API Keys and `VIEWER` sees the read-only shell.
 - **Role changes apply on reload.** After changing a member's role, the admin's success message offers a **Copy link** to the Team page to send to that member.
