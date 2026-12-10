@@ -14,6 +14,10 @@ from apps.mail.models import Message
 from core.exceptions import DomainError
 
 SEND_QUEUE = "send"
+# The body limit is 1 MB of `html` plus `text`, checked after parsing. JSON escaping can
+# double non-Latin text (one Amharic letter is 3 bytes in UTF-8, 6 as a JSON escape), so
+# the raw request may be larger; anything over 3 MB is refused before it is read.
+MAX_REQUEST_BYTES = 3 * 1024 * 1024
 
 
 class TestKeyNotSupportedYetError(DomainError):
@@ -47,6 +51,22 @@ class DomainNotVerifiedError(DomainError):
     default_code = "DOMAIN_NOT_VERIFIED"
     default_message = "The sender's domain is not a verified sending domain of this workspace."
     status_code = http_status.HTTP_403_FORBIDDEN
+
+
+class RequestTooLargeError(DomainError):
+    default_code = "REQUEST_TOO_LARGE"
+    default_message = "The request is too large. `html` and `text` together must be at most 1 MB."
+    status_code = http_status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+
+
+def ensure_request_size(content_length: str | None) -> None:
+    """Refuse a send whose declared size is over `MAX_REQUEST_BYTES`, before parsing it."""
+    try:
+        size = int(content_length or 0)
+    except ValueError:
+        size = 0
+    if size > MAX_REQUEST_BYTES:
+        raise RequestTooLargeError(details={"max_bytes": MAX_REQUEST_BYTES})
 
 
 def ensure_key_may_use_v1_emails(principal: ApiKeyPrincipalDTO) -> None:

@@ -46,6 +46,10 @@ class EmailSendView(APIView):
             202: SendEmailResponseSerializer,
             400: OpenApiResponse(response=ErrorEnvelopeSerializer, description="Validation error."),
             401: _UNAUTHORIZED,
+            413: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="`REQUEST_TOO_LARGE`: over 3 MB, refused before reading.",
+            ),
             403: OpenApiResponse(
                 response=ErrorEnvelopeSerializer,
                 description=(
@@ -58,6 +62,7 @@ class EmailSendView(APIView):
     def post(self, request: Request) -> Response:
         principal = get_principal(request)
         services.ensure_may_send(principal)
+        services.ensure_request_size(request.META.get("CONTENT_LENGTH"))
         serializer = SendEmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         message = services.create_message(principal=principal, data=serializer.validated_data)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from collections.abc import Callable
 from typing import Any
@@ -10,6 +11,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.mail.features.sending.serializers import MAX_BODY_BYTES
+from apps.mail.features.sending.services import MAX_REQUEST_BYTES
 from apps.mail.models import Message
 
 pytestmark = pytest.mark.django_db
@@ -214,6 +216,35 @@ def test_fifty_recipients_and_one_megabyte_are_allowed(live_key: str) -> None:
         text="y",
     )
     assert resp.status_code == 202
+
+
+def test_one_megabyte_of_amharic_is_allowed_even_when_escaped(live_key: str) -> None:
+    # One Amharic letter is 3 bytes in UTF-8 and 6 characters as a JSON escape.
+    letters = (MAX_BODY_BYTES - 3) // 3
+    payload = json.dumps(
+        {
+            "from": "AddisPay <otp@addispay.et>",
+            "to": "abebe@example.com",
+            "subject": "Hello",
+            "text": "\u1230" * letters,
+        },
+        ensure_ascii=True,
+    )
+    assert len(payload) > MAX_BODY_BYTES * 2
+
+    resp = _client(live_key).post(SEND_URL, payload, content_type="application/json")
+
+    assert resp.status_code == 202
+
+
+def test_an_oversized_request_is_refused_before_it_is_read(live_key: str) -> None:
+    payload = json.dumps({"html": "x" * (MAX_REQUEST_BYTES + 1)})
+
+    resp = _client(live_key).post(SEND_URL, payload, content_type="application/json")
+
+    assert resp.status_code == 413
+    assert resp.json()["code"] == "REQUEST_TOO_LARGE"
+    assert not Message.objects.exists()
 
 
 def test_status_check_returns_metadata_but_never_the_body(live_key: str) -> None:
