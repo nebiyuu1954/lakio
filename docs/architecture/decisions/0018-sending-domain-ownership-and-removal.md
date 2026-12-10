@@ -1,10 +1,10 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 
 # ADR-0018: Sending Domain Ownership, Roles, Removal, and Pending Checks
 
-- **Status:** Accepted (decides `DM-2`, `DM-5`, `DM-6`, `DM-7`; extends [ADR-0016](0016-sending-domain-states.md))
+- **Status:** Accepted (decides `DM-2`, `DM-5`, `DM-6`, `DM-7`; extends [ADR-0016](0016-sending-domain-states.md); extended by [ADR-0019](0019-sending-domain-limits.md) on 2026-12-09: domain limits, and a squatter can renew a hold, so the 72-hour limit is not guaranteed)
 - **Date:** 2026-12-08
 
 ## Context

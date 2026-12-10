@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 
 # Architecture Decision Records (ADRs)
@@ -30,4 +30,5 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0015](0015-dashboard-mirrors-plunk-with-own-code.md) | The Logged-In Dashboard Mirrors Plunk, Written With Our Own Code | `accepted` | 2026-12-06 |
 | [0016](0016-sending-domain-states.md) | Sending Domain States | `accepted` *(extended by 0018)* | 2026-12-06 |
 | [0017](0017-one-access-level-per-api-key.md) | One Access Level per API Key | `accepted` | 2026-12-07 |
-| [0018](0018-sending-domain-ownership-and-removal.md) | Sending Domain Ownership, Roles, Removal, and Pending Checks | `accepted` | 2026-12-08 |
+| [0018](0018-sending-domain-ownership-and-removal.md) | Sending Domain Ownership, Roles, Removal, and Pending Checks | `accepted` *(extended by 0019)* | 2026-12-08 |
+| [0019](0019-sending-domain-limits.md) | Sending Domain Limits and Renewable Holds | `accepted` | 2026-12-09 |
