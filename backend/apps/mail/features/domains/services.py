@@ -22,6 +22,10 @@ logger = logging.getLogger(__name__)
 
 DELETE_ROLES = (WorkspaceRole.OWNER, WorkspaceRole.ADMIN)
 VERIFY_COOLDOWN = timedelta(seconds=10)
+# Each domain is an identity in Lakio's one shared SES account (about 10,000 per region),
+# and the pending check asks SES about every PENDING one, so both are capped.
+MAX_DOMAINS_PER_WORKSPACE = 10
+MAX_PENDING_PER_USER = 10
 TARGET_TYPE = "domain"
 
 _S = Domain.Status
@@ -50,6 +54,12 @@ class DomainUnavailableError(DomainError):
     default_message = (
         "This domain is already used by another Lakio workspace. Contact support if you own it."
     )
+    status_code = http_status.HTTP_409_CONFLICT
+
+
+class DomainLimitReachedError(DomainError):
+    default_code = "DOMAIN_LIMIT_REACHED"
+    default_message = "This workspace already has the most domains allowed."
     status_code = http_status.HTTP_409_CONFLICT
 
 
@@ -118,10 +128,35 @@ def get_workspace_domain(*, workspace_id: uuid.UUID, domain_id: uuid.UUID) -> Do
     return domain
 
 
+def _ensure_pending_room(actor: Any) -> None:
+    """Refuse when `actor` already has `MAX_PENDING_PER_USER` domains waiting, anywhere."""
+    if actor is None:
+        return
+    # Deliberately across workspaces, so opening more workspaces does not lift the cap.
+    pending = Domain.objects.filter(created_by=actor, status=_S.PENDING).count()
+    if pending >= MAX_PENDING_PER_USER:
+        raise DomainLimitReachedError(
+            message=(
+                f"You already have {MAX_PENDING_PER_USER} domains waiting to verify. "
+                "Finish or delete one first."
+            ),
+            details={"limit": MAX_PENDING_PER_USER, "kind": "pending_per_user"},
+        )
+
+
 def add_domain(*, workspace_id: uuid.UUID, actor: Any, name: str) -> Domain:
     """Add an already-normalized `name` to the workspace and start SES verification."""
     if Domain.objects.for_workspace(workspace_id).filter(name=name).exists():
         raise DomainAlreadyAddedError()
+    if Domain.objects.for_workspace(workspace_id).count() >= MAX_DOMAINS_PER_WORKSPACE:
+        raise DomainLimitReachedError(
+            message=(
+                f"A workspace can have at most {MAX_DOMAINS_PER_WORKSPACE} domains. "
+                "Delete one you no longer use first."
+            ),
+            details={"limit": MAX_DOMAINS_PER_WORKSPACE, "kind": "per_workspace"},
+        )
+    _ensure_pending_room(actor)
     try:
         with transaction.atomic():
             lock_name(name)
@@ -212,6 +247,7 @@ def _claim_check(domain: Domain) -> None:
 
 def _restart_failed(domain: Domain, *, actor: Any) -> Domain:
     """Start SES verification again for a `FAILED` domain, with fresh records."""
+    _ensure_pending_room(actor)
     with transaction.atomic():
         lock_name(domain.name)
         if _held_elsewhere(domain.name, domain.workspace_id):

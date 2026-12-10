@@ -188,6 +188,56 @@ def test_ses_down_on_add_writes_nothing(workspace: Any, fake_ses: FakeSes) -> No
     assert not Domain.objects.exists()
 
 
+def test_a_workspace_holds_at_most_ten_domains(workspace: Any, fake_ses: FakeSes) -> None:
+    for index in range(services.MAX_DOMAINS_PER_WORKSPACE):
+        _domain(workspace, name=f"m{index}.addispay.et", status=S.VERIFIED)
+
+    with pytest.raises(services.DomainLimitReachedError) as caught:
+        services.add_domain(workspace_id=workspace.id, actor=None, name="extra.addispay.et")
+
+    assert caught.value.details == {"limit": 10, "kind": "per_workspace"}
+    assert fake_ses.created == []
+
+
+def test_one_person_has_at_most_ten_pending_domains_across_workspaces(
+    make_workspace: Callable[..., Any], make_member: Callable[..., Any], fake_ses: FakeSes
+) -> None:
+    first = make_workspace(name="First", sending_domain=None)
+    person = make_member(first, role="OWNER")
+    for index in range(services.MAX_PENDING_PER_USER):
+        services.add_domain(workspace_id=first.id, actor=person, name=f"p{index}.addispay.et")
+    # A fresh workspace does not lift the cap.
+    second = make_workspace(name="Second", sending_domain=None)
+
+    with pytest.raises(services.DomainLimitReachedError) as caught:
+        services.add_domain(workspace_id=second.id, actor=person, name="more.addispay.et")
+
+    assert caught.value.details == {"limit": 10, "kind": "pending_per_user"}
+    # Once one verifies, there is room again.
+    Domain.objects.filter(name="p0.addispay.et").update(status=S.VERIFIED)
+    services.add_domain(workspace_id=second.id, actor=person, name="more.addispay.et")
+
+
+def test_restarting_a_failed_domain_counts_toward_the_pending_cap(
+    make_workspace: Callable[..., Any], make_member: Callable[..., Any], fake_ses: FakeSes
+) -> None:
+    workspace = make_workspace(name="First", sending_domain=None)
+    other = make_workspace(name="Second", sending_domain=None)
+    person = make_member(workspace, role="DEVELOPER")
+    failed = services.add_domain(workspace_id=workspace.id, actor=person, name="late.addispay.et")
+    Domain.objects.filter(pk=failed.pk).update(
+        status=S.FAILED, last_checked_at=timezone.now() - timedelta(days=3)
+    )
+    for index in range(services.MAX_PENDING_PER_USER):
+        services.add_domain(workspace_id=other.id, actor=person, name=f"p{index}.addispay.et")
+
+    with pytest.raises(services.DomainLimitReachedError):
+        services.verify_domain(workspace_id=workspace.id, actor=person, domain_id=failed.id)
+
+    failed.refresh_from_db()
+    assert failed.status == S.FAILED
+
+
 # --- SES status mapping and state changes -----------------------------------------------
 
 
