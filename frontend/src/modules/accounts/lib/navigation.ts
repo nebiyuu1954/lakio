@@ -1,7 +1,6 @@
 import { can, type WorkspaceCapability, type WorkspaceRole } from './rbac';
 
-export type WorkspaceNavKey =
-  'dashboard' | 'logs' | 'sandbox' | 'domains' | 'suppressions' | 'webhooks';
+export type WorkspaceNavKey = 'dashboard' | 'logs' | 'sandbox' | 'suppressions' | 'webhooks';
 
 export interface WorkspaceNavItem {
   key: WorkspaceNavKey;
@@ -31,7 +30,6 @@ const NAV_SECTIONS: Array<{
   {
     title: 'Configuration',
     items: [
-      { key: 'domains', label: 'Domains', path: '/domains', capability: 'domains:manage' },
       {
         key: 'suppressions',
         label: 'Suppressions',

@@ -7,12 +7,13 @@ function navItems(role: Parameters<typeof getWorkspaceNavSections>[0]) {
 }
 
 describe('workspace sidebar navigation', () => {
-  it('keeps every shipped route clickable and every mail route disabled', () => {
+  it('keeps every shipped route clickable and every unshipped mail route disabled', () => {
     const items = navItems('OWNER');
+    const shipped = new Set(['dashboard']);
 
-    expect(items.find((item) => item.key === 'dashboard')?.enabled).toBe(true);
+    expect(items.filter((item) => shipped.has(item.key)).every((item) => item.enabled)).toBe(true);
     expect(
-      items.filter((item) => item.key !== 'dashboard').every((item) => item.enabled === false),
+      items.filter((item) => !shipped.has(item.key)).every((item) => item.enabled === false),
     ).toBe(true);
   });
 
@@ -34,7 +35,6 @@ describe('workspace sidebar navigation', () => {
       'dashboard',
       'logs',
       'sandbox',
-      'domains',
       'suppressions',
       'webhooks',
     ]);

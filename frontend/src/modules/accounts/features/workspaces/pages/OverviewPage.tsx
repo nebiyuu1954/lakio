@@ -21,6 +21,7 @@ import { Badge, type BadgeProps } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Skeleton } from '@/core/ui/skeleton';
+import { SENDING_STATUSES, useDomains } from '@/modules/mail';
 import { isWorkspaceActionAllowed, type WorkspaceStatus } from '../../../lib/lifecycle';
 import { can, type WorkspaceRole } from '../../../lib/rbac';
 import { auditActorLabel, describeAuditEvent } from '../../audit/describe';
@@ -56,6 +57,8 @@ function OverviewPage() {
   const role = workspace?.role as WorkspaceRole | undefined;
   const canViewAudit = can(role, 'audit:view');
   const recent = useAuditEvents(workspaceId, { page: 1, page_size: 5 }, canViewAudit);
+  const canManageDomains = can(role, 'domains:manage');
+  const { data: domains = [] } = useDomains(workspaceId, canManageDomains);
 
   if (!workspace || !role) return null;
 
@@ -102,15 +105,22 @@ function OverviewPage() {
     },
   ];
 
+  const hasSendingDomain = domains.some((domain) => SENDING_STATUSES.has(domain.status));
+
   const steps: QuickStartStep[] = [
-    {
-      id: 'domain',
-      title: 'Verify your domain',
-      description: 'Add DNS records so email from your domain is trusted. Coming with sending.',
-      icon: Globe,
-      done: false,
-      soon: true,
-    },
+    ...(canManageDomains
+      ? [
+          {
+            id: 'domain',
+            title: 'Verify your domain',
+            description: 'Add DNS records so email from your domain is trusted.',
+            icon: Globe,
+            done: hasSendingDomain,
+            linkText: hasSendingDomain ? 'View domains' : 'Add domain',
+            tab: 'domains' as const,
+          },
+        ]
+      : []),
     ...(can(role, 'api_keys:list')
       ? [
           {
@@ -269,7 +279,7 @@ interface QuickStartStep {
   done: boolean;
   soon?: boolean;
   linkText?: string;
-  tab?: 'api-keys' | 'team' | 'general';
+  tab?: 'api-keys' | 'team' | 'general' | 'domains';
 }
 
 function QuickStart({ workspaceId, steps }: { workspaceId: string; steps: QuickStartStep[] }) {

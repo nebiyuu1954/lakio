@@ -1,11 +1,13 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { CreditCard, History, KeyRound, Settings, Users } from 'lucide-react';
+import { CreditCard, Globe, History, KeyRound, Settings, Users } from 'lucide-react';
 import { z } from 'zod';
 
 import { EmptyState } from '@/core/components/EmptyState';
 import { PageHeader } from '@/core/components/PageHeader';
 import { PageMeta } from '@/core/components/PageMeta';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
+import { DomainsPanel } from '@/modules/mail';
+import type { WorkspaceStatus } from '../../../lib/lifecycle';
 import { can, type WorkspaceRole } from '../../../lib/rbac';
 import { useCurrentUser } from '../../auth/hooks';
 import { ApiKeysTab } from '../../api_keys/components/ApiKeysTab';
@@ -15,13 +17,19 @@ import { TeamSettingsTab } from '../components/TeamSettingsTab';
 import { useWorkspace, useWorkspaceMembers } from '../hooks';
 
 const settingsSearchSchema = z.object({
-  tab: z.enum(['general', 'team', 'audit', 'api-keys', 'billing']).optional().catch(undefined),
+  tab: z
+    .enum(['general', 'team', 'domains', 'audit', 'api-keys', 'billing'])
+    .optional()
+    .catch(undefined),
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   page_size: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
-  category: z.enum(['team', 'api_keys', 'invitations', 'workspace']).optional().catch(undefined),
+  category: z
+    .enum(['team', 'api_keys', 'invitations', 'workspace', 'domains'])
+    .optional()
+    .catch(undefined),
 });
 
-type SettingsTabId = 'general' | 'team' | 'audit' | 'api-keys' | 'billing';
+type SettingsTabId = 'general' | 'team' | 'domains' | 'audit' | 'api-keys' | 'billing';
 
 export const Route = createFileRoute('/_auth-guard/workspaces/$workspaceId/settings')({
   validateSearch: settingsSearchSchema,
@@ -53,6 +61,9 @@ function SettingsPage() {
       ? [{ id: 'general' as const, label: 'General', icon: Settings }]
       : []),
     ...(canManageTeam ? [{ id: 'team' as const, label: 'Team & Invites', icon: Users }] : []),
+    ...(can(role, 'domains:manage')
+      ? [{ id: 'domains' as const, label: 'Domains', icon: Globe }]
+      : []),
     ...(can(role, 'audit:view')
       ? [{ id: 'audit' as const, label: 'Audit Trail', icon: History }]
       : []),
@@ -117,6 +128,16 @@ function SettingsPage() {
           {canManageTeam ? (
             <TabsContent value="team" className="max-w-4xl">
               <TeamSettingsTab workspace={workspace} currentUserId={currentUser?.id} />
+            </TabsContent>
+          ) : null}
+
+          {can(role, 'domains:manage') ? (
+            <TabsContent value="domains" className="max-w-4xl">
+              <DomainsPanel
+                workspaceId={workspaceId}
+                role={role}
+                status={workspace.status as WorkspaceStatus}
+              />
             </TabsContent>
           ) : null}
 

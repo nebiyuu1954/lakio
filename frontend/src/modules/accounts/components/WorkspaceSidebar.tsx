@@ -2,7 +2,6 @@ import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import {
   Check,
   ChevronDown,
-  Globe,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -33,9 +32,13 @@ const NAV_ICONS: Record<WorkspaceNavKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   logs: ScrollText,
   sandbox: Inbox,
-  domains: Globe,
   suppressions: ShieldBan,
   webhooks: Webhook,
+};
+
+/** Route of each clickable row; rows without a route stay "Soon". */
+const NAV_ROUTES: Partial<Record<WorkspaceNavKey, '/workspaces/$workspaceId'>> = {
+  dashboard: '/workspaces/$workspaceId',
 };
 
 const STATUS_DOT: Record<WorkspaceStatus, string> = {
@@ -187,7 +190,9 @@ export function WorkspaceSidebar({
               {section.items.map((item) => {
                 const Icon = NAV_ICONS[item.key];
 
-                if (!item.enabled) {
+                const route = NAV_ROUTES[item.key];
+
+                if (!item.enabled || !route) {
                   return (
                     <span
                       key={item.key}
@@ -207,9 +212,9 @@ export function WorkspaceSidebar({
                 return (
                   <Link
                     key={item.key}
-                    to="/workspaces/$workspaceId"
+                    to={route}
                     params={{ workspaceId: workspace.id }}
-                    activeOptions={{ exact: true }}
+                    activeOptions={{ exact: item.key === 'dashboard' }}
                     onClick={onNavigate}
                     className={cn(
                       NAV_ROW_CLASS,
