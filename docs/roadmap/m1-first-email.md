@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 
 # M1: First Email
@@ -68,7 +68,7 @@ Build order (decided 2026-12-06): the send path first, because it can be seen wo
 - [x] Stand-in demo works (email appears in the local catch-all inbox)
 - [x] Write `domains.md`
 - [x] Domains: model, verify against SES (fake in tests), endpoints, tests; remove the "any domain" stand-in rule
-- [ ] Dashboard: Domains page
+- [x] Dashboard: Domains page
 - [ ] Waiting on AWS: real domain verified in SES
 - [ ] Waiting on AWS: exit demo works against SES (sandbox recipient until production access)
-- [ ] Security checklist reviewed for mail and API key changes
+- [x] Security checklist reviewed for mail and API key changes (`SEC-1`, `SEC-2`)

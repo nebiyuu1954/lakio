@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 
 # External Track
@@ -25,6 +25,8 @@ Every business and admin dependency that code cannot solve is ready before the m
 | Business registration, TIN, VAT | Needed to sell and issue VAT invoices. | M6 |
 | Personal data protection check | Where recipient data may live and for how long. | M6 |
 
+**Rule for every domain Lakio's own team uses in SES** (the test domain, Lakio's sending domain, any later one): add it to `MAIL_RESERVED_DOMAINS` in the server settings **before** verifying it in SES. Lakio replaces an SES identity that no workspace holds, so an unlisted Lakio domain could be added by a customer and wiped (`SEC-2`).
+
 ## Out of scope
 
 Code. Anything here that turns into a feature moves to a milestone.
@@ -49,8 +51,8 @@ SES production access granted, AWS paid without a problem for one month, and the
 
 - [ ] AWS account created, budget alerts set
 - [ ] SES region chosen (`IN-2`)
-- [ ] Test domain verified in the SES sandbox; one test email sent
-- [ ] Lakio sending domain registered and DNS set up
+- [ ] Test domain added to `MAIL_RESERVED_DOMAINS`, then verified in the SES sandbox; one test email sent
+- [ ] Lakio sending domain registered, added to `MAIL_RESERVED_DOMAINS`, and DNS set up
 - [ ] SES production access requested (use case: bounce/complaint handling, opt-in policy, KYC, auto-pause)
 - [ ] SES production access granted
 - [ ] USD payment method for AWS working
