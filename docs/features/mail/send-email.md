@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-09
 - **Owner:** Nebiyu
 - **Implementation:** partial
 - **Milestone:** M1
@@ -108,6 +108,7 @@ The body (`html`, `text`) is not returned: it may hold login codes, and the call
 | What goes wrong | What the caller sees | What the system does |
 | :--- | :--- | :--- |
 | Bad, revoked, or expired key | `401 INVALID_API_KEY` | Nothing written |
+| Request over 3 MB | `413 REQUEST_TOO_LARGE` | Refused before the body is read; the exact 1 MB body rule applies after |
 | `lk_test_` key (send or status check) | `403 TEST_KEY_NOT_SUPPORTED_YET` | Nothing written |
 | Key has neither `sending_access` nor `full_access` | `403 INSUFFICIENT_SCOPE` | Nothing written |
 | Workspace `SANDBOX` or `PENDING_REVIEW` | `403 WORKSPACE_NOT_ACTIVE` ("submit your workspace for review to send live") | Nothing written |
@@ -153,6 +154,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 
 - [x] A valid request saves one `queued` message and returns `202` with its id
 - [x] The send job is queued only after the commit, and not at all when the save fails (`WK-6`)
+- [x] A request over 3 MB is refused unread; 1 MB of Amharic text still fits after JSON escaping
 - [x] Each failure case above returns its code and writes nothing
 - [x] A line break in `from`, `to`, `subject`, or `reply_to` is refused
 - [x] A key from workspace A cannot read workspace B's message (`404`)
