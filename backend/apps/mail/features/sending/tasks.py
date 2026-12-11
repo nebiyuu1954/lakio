@@ -11,7 +11,8 @@ from django.utils import timezone
 from apps.accounts.facade import get_workspace_state
 from apps.billing.facade import commit_send_quota, release_send_quota
 from apps.mail.features.domains.services import domain_may_send
-from apps.mail.features.sending import delivery
+from apps.mail.features.sending import delivery, status
+from apps.mail.features.suppressions.services import suppressed_among
 from apps.mail.models import Message
 
 logger = logging.getLogger(__name__)
@@ -21,15 +22,12 @@ SEND_MESSAGE_TASK = "mail.send_message"
 
 def _fail(message: Message, *, code: str, reason: str) -> None:
     """Move a claimed message to `failed` and give its quota back."""
-    updated = (
-        Message.objects.for_workspace(message.workspace_id)
-        .filter(pk=message.pk, status=Message.Status.SENDING)
-        .update(
-            status=Message.Status.FAILED,
-            error_code=code,
-            error_message=reason,
-            updated_at=timezone.now(),
-        )
+    updated = status.move(
+        workspace_id=message.workspace_id,
+        message_id=message.id,
+        to=Message.Status.FAILED,
+        error_code=code,
+        error_message=reason,
     )
     if updated:
         release_send_quota(workspace_id=message.workspace_id, message_id=message.id)
@@ -49,9 +47,7 @@ def send_message(workspace_id: str, message_id: str) -> None:
     scoped = Message.objects.for_workspace(ws_id)
 
     # Claim: only one run can move it from `queued` to `sending` (ADR-0006).
-    claimed = scoped.filter(pk=msg_id, status=Message.Status.QUEUED).update(
-        status=Message.Status.SENDING, updated_at=timezone.now()
-    )
+    claimed = status.move(workspace_id=ws_id, message_id=msg_id, to=Message.Status.SENDING)
     if not claimed:
         logger.info("Message not claimable, skipping [workspace=%s message=%s]", ws_id, msg_id)
         return
@@ -75,17 +71,27 @@ def send_message(workspace_id: str, message_id: str) -> None:
         )
         return
 
+    if suppressed_among(workspace_id=ws_id, addresses=message.to):
+        # Blocked after the request was accepted (a bounce or complaint arrived meanwhile).
+        _fail(
+            message,
+            code="RECIPIENT_SUPPRESSED",
+            reason="A recipient is on the workspace's suppression list.",
+        )
+        return
+
     try:
         result = delivery.deliver(message)
     except delivery.DeliveryError as exc:
         _fail(message, code=exc.code, reason=exc.reason)
         return
 
-    scoped.filter(pk=msg_id, status=Message.Status.SENDING).update(
-        status=Message.Status.SENT,
+    status.move(
+        workspace_id=ws_id,
+        message_id=msg_id,
+        to=Message.Status.SENT,
         ses_message_id=result.provider_message_id,
         sent_at=timezone.now(),
-        updated_at=timezone.now(),
     )
     commit_send_quota(workspace_id=ws_id, message_id=msg_id)
     logger.info("Message sent [workspace=%s message=%s]", ws_id, msg_id)
