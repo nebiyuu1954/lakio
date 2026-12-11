@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 
 # Architecture Decision Records (ADRs)
@@ -32,3 +32,7 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0017](0017-one-access-level-per-api-key.md) | One Access Level per API Key | `accepted` | 2026-12-07 |
 | [0018](0018-sending-domain-ownership-and-removal.md) | Sending Domain Ownership, Roles, Removal, and Pending Checks | `accepted` *(extended by 0019)* | 2026-12-08 |
 | [0019](0019-sending-domain-limits.md) | Sending Domain Limits and Renewable Holds | `accepted` | 2026-12-09 |
+| [0020](0020-idempotency-replays-the-original-response.md) | Idempotency Replays the Original Response | `accepted` | 2026-12-10 |
+| [0021](0021-message-status-machine.md) | Message Status Machine | `accepted` | 2026-12-11 |
+| [0022](0022-ses-feedback-through-signed-sns.md) | SES Feedback Through Signed SNS Messages | `accepted` | 2026-12-11 |
+| [0023](0023-per-workspace-suppression-list.md) | Per-Workspace Suppression List | `accepted` | 2026-12-11 |
