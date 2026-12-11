@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+import uuid
+from typing import Any
+
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.mail.features.sending import selectors, services
+from apps.mail.features.sending import idempotency, selectors, services
 from apps.mail.features.sending.authentication import (
     HasApiKey,
     V1ApiKeyAuthentication,
@@ -39,8 +43,20 @@ class EmailSendView(APIView):
         description=(
             "Checks and saves one email, then answers at once; a background worker sends "
             "it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an "
-            "`lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace."
+            "`lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace. "
+            "Send an `Idempotency-Key` to make retries safe: a retry with the same key and "
+            "body within 24 hours returns the first answer (header `Idempotent-Replayed: "
+            "true`) and sends nothing."
         ),
+        parameters=[
+            OpenApiParameter(
+                name=idempotency.HEADER,
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.HEADER,
+                required=False,
+                description="1-255 printable ASCII characters, unique per email.",
+            )
+        ],
         request=SendEmailSerializer,
         responses={
             202: SendEmailResponseSerializer,
@@ -57,19 +73,51 @@ class EmailSendView(APIView):
                     "`WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED`."
                 ),
             ),
+            409: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description=(
+                    "`IDEMPOTENCY_REQUEST_IN_PROGRESS`: a request with this key is still "
+                    "being processed; retry shortly."
+                ),
+            ),
+            422: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description=(
+                    "`IDEMPOTENCY_KEY_MISMATCH`: the key was used for a different request."
+                ),
+            ),
         },
     )
     def post(self, request: Request) -> Response:
         principal = get_principal(request)
         services.ensure_may_send(principal)
         services.ensure_request_size(request.META.get("CONTENT_LENGTH"))
+        key = idempotency.read_key(request.headers)
         serializer = SendEmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        message = services.create_message(principal=principal, data=serializer.validated_data)
-        return Response(
-            SendEmailResponseSerializer(message).data,
-            status=status.HTTP_202_ACCEPTED,
+
+        def perform() -> tuple[int, dict[str, Any], uuid.UUID]:
+            message = services.create_message(principal=principal, data=serializer.validated_data)
+            return (
+                status.HTTP_202_ACCEPTED,
+                dict(SendEmailResponseSerializer(message).data),
+                (message.id),
+            )
+
+        if key is None:
+            status_code, body, _ = perform()
+            return Response(body, status=status_code)
+
+        outcome = idempotency.run_once(
+            workspace_id=principal.workspace_id,
+            key=key,
+            request_fingerprint=idempotency.fingerprint(
+                method=request.method or "POST", path=request.path, data=request.data
+            ),
+            perform=perform,
         )
+        headers = {idempotency.REPLAYED_HEADER: "true"} if outcome.replayed else None
+        return Response(outcome.body, status=outcome.status_code, headers=headers)
 
 
 class EmailDetailView(APIView):
