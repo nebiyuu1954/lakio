@@ -556,6 +556,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace_id}/suppressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List suppressions
+         * @description Addresses this workspace will not email, newest first, with why (`OWNER`/`ADMIN`/`DEVELOPER`).
+         */
+        get: operations["workspaces_suppressions_list"];
+        put?: never;
+        /**
+         * Add suppression
+         * @description Blocks an address by hand (`OWNER`/`ADMIN`/`DEVELOPER`).
+         */
+        post: operations["workspaces_suppressions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/suppressions/{suppression_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Clear suppression
+         * @description Removes an accidental bounce or a manual block, so the address can be emailed again. A complaint is `409 COMPLAINT_CANNOT_BE_CLEARED`.
+         */
+        delete: operations["workspaces_suppressions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace_id}/transfer-ownership": {
         parameters: {
             query?: never;
@@ -587,7 +631,7 @@ export interface paths {
         put?: never;
         /**
          * Send an email
-         * @description Checks and saves one email, then answers at once; a background worker sends it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an `lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace.
+         * @description Checks and saves one email, then answers at once; a background worker sends it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an `lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace. Send an `Idempotency-Key` to make retries safe: a retry with the same key and body within 24 hours returns the first answer (header `Idempotent-Replayed: true`) and sends nothing.
          */
         post: operations["emails_create"];
         delete?: never;
@@ -822,6 +866,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["AuditEvent"][];
         };
+        PaginatedSuppressionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Suppression"][];
+        };
         /** @description Input serializer for authenticated password change. */
         PasswordChange: {
             current_password: string;
@@ -854,6 +913,13 @@ export interface components {
          * @enum {string}
          */
         PurposeEnum: "dkim" | "dmarc";
+        /**
+         * @description * `manual` - Added by a member
+         *     * `bounce` - Hard bounce
+         *     * `complaint` - Spam complaint
+         * @enum {string}
+         */
+        ReasonEnum: "manual" | "bounce" | "complaint";
         /** @description Input serializer for account registration. */
         Register: {
             /** Format: email */
@@ -900,10 +966,33 @@ export interface components {
          * @description * `queued` - Queued
          *     * `sending` - Sending
          *     * `sent` - Sent
+         *     * `delivered` - Delivered
+         *     * `bounced` - Bounced
+         *     * `complained` - Complained
          *     * `failed` - Failed
          * @enum {string}
          */
-        StatusEnum: "queued" | "sending" | "sent" | "failed";
+        StatusEnum: "queued" | "sending" | "sent" | "delivered" | "bounced" | "complained" | "failed";
+        Suppression: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: email */
+            readonly email: string;
+            readonly reason: components["schemas"]["ReasonEnum"];
+            readonly detail: unknown;
+            readonly note: string;
+            /** Format: uuid */
+            readonly message: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_clear: boolean;
+        };
+        SuppressionCreate: {
+            /** Format: email */
+            email: string;
+            /** @default  */
+            note: string;
+        };
         /** @description Input serializer for transferring workspace OWNER role. */
         TransferOwnership: {
             /** Format: uuid */
@@ -1854,8 +1943,8 @@ export interface operations {
         parameters: {
             query?: {
                 action?: string;
-                /** @description Readable group: team, api_keys, invitations, domains, or workspace. */
-                category?: "api_keys" | "domains" | "invitations" | "team" | "workspace";
+                /** @description Readable group: team, api_keys, invitations, domains, suppressions, or workspace. */
+                category?: "api_keys" | "domains" | "invitations" | "suppressions" | "team" | "workspace";
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
@@ -2528,6 +2617,164 @@ export interface operations {
             };
         };
     };
+    workspaces_suppressions_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                reason?: "bounce" | "complaint" | "manual";
+                /** @description Part of an address. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSuppressionList"];
+                };
+            };
+            /** @description Role not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_suppressions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuppressionCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["SuppressionCreate"];
+                "multipart/form-data": components["schemas"]["SuppressionCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suppression"];
+                };
+            };
+            /** @description Invalid address. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Role not allowed, or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `ALREADY_SUPPRESSED`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_suppressions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suppression_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cleared. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Role not allowed, or workspace disabled. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `COMPLAINT_CANNOT_BE_CLEARED`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     workspaces_transfer_ownership_create: {
         parameters: {
             query?: never;
@@ -2585,7 +2832,10 @@ export interface operations {
     emails_create: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description 1-255 printable ASCII characters, unique per email. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2632,8 +2882,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            /** @description `IDEMPOTENCY_REQUEST_IN_PROGRESS`: a request with this key is still being processed; retry shortly. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description `REQUEST_TOO_LARGE`: over 3 MB, refused before reading. */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `IDEMPOTENCY_KEY_MISMATCH`: the key was used for a different request. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

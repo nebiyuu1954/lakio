@@ -1235,11 +1235,12 @@
                                 "api_keys",
                                 "domains",
                                 "invitations",
+                                "suppressions",
                                 "team",
                                 "workspace"
                             ]
                         },
-                        "description": "Readable group: team, api_keys, invitations, domains, or workspace."
+                        "description": "Readable group: team, api_keys, invitations, domains, suppressions, or workspace."
                     },
                     {
                         "name": "page",
@@ -2301,6 +2302,268 @@
                 }
             }
         },
+        "/api/workspaces/{workspace_id}/suppressions": {
+            "get": {
+                "operationId": "workspaces_suppressions_list",
+                "description": "Addresses this workspace will not email, newest first, with why (`OWNER`/`ADMIN`/`DEVELOPER`).",
+                "summary": "List suppressions",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "Number of results to return per page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "reason",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "bounce",
+                                "complaint",
+                                "manual"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Part of an address."
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Suppressions"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedSuppressionList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "workspaces_suppressions_create",
+                "description": "Blocks an address by hand (`OWNER`/`ADMIN`/`DEVELOPER`).",
+                "summary": "Add suppression",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Suppressions"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SuppressionCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SuppressionCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SuppressionCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Suppression"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Invalid address."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed, or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`ALREADY_SUPPRESSED`."
+                    }
+                }
+            }
+        },
+        "/api/workspaces/{workspace_id}/suppressions/{suppression_id}": {
+            "delete": {
+                "operationId": "workspaces_suppressions_destroy",
+                "description": "Removes an accidental bounce or a manual block, so the address can be emailed again. A complaint is `409 COMPLAINT_CANNOT_BE_CLEARED`.",
+                "summary": "Clear suppression",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "suppression_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Suppressions"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Cleared."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed, or workspace disabled."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`COMPLAINT_CANNOT_BE_CLEARED`."
+                    }
+                }
+            }
+        },
         "/api/workspaces/{workspace_id}/transfer-ownership": {
             "post": {
                 "operationId": "workspaces_transfer_ownership_create",
@@ -2392,8 +2655,18 @@
         "/v1/emails": {
             "post": {
                 "operationId": "emails_create",
-                "description": "Checks and saves one email, then answers at once; a background worker sends it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an `lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace.",
+                "description": "Checks and saves one email, then answers at once; a background worker sends it. `202` means accepted, not delivered: poll `GET /v1/emails/{id}`. Needs an `lk_live_` key with `sending_access` or `full_access` and an `ACTIVE` workspace. Send an `Idempotency-Key` to make retries safe: a retry with the same key and body within 24 hours returns the first answer (header `Idempotent-Replayed: true`) and sends nothing.",
                 "summary": "Send an email",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "1-255 printable ASCII characters, unique per email."
+                    }
+                ],
                 "tags": [
                     "Emails"
                 ],
@@ -2472,6 +2745,26 @@
                             }
                         },
                         "description": "`TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, `WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED`."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`IDEMPOTENCY_REQUEST_IN_PROGRESS`: a request with this key is still being processed; retry shortly."
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`IDEMPOTENCY_KEY_MISMATCH`: the key was used for a different request."
                     }
                 }
             }
@@ -3196,6 +3489,37 @@
                     }
                 }
             },
+            "PaginatedSuppressionList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Suppression"
+                        }
+                    }
+                }
+            },
             "PasswordChange": {
                 "type": "object",
                 "description": "Input serializer for authenticated password change.",
@@ -3279,6 +3603,15 @@
                 ],
                 "type": "string",
                 "description": "* `dkim` - dkim\n* `dmarc` - dmarc"
+            },
+            "ReasonEnum": {
+                "enum": [
+                    "manual",
+                    "bounce",
+                    "complaint"
+                ],
+                "type": "string",
+                "description": "* `manual` - Added by a member\n* `bounce` - Hard bounce\n* `complaint` - Spam complaint"
             },
             "Register": {
                 "type": "object",
@@ -3406,10 +3739,86 @@
                     "queued",
                     "sending",
                     "sent",
+                    "delivered",
+                    "bounced",
+                    "complained",
                     "failed"
                 ],
                 "type": "string",
-                "description": "* `queued` - Queued\n* `sending` - Sending\n* `sent` - Sent\n* `failed` - Failed"
+                "description": "* `queued` - Queued\n* `sending` - Sending\n* `sent` - Sent\n* `delivered` - Delivered\n* `bounced` - Bounced\n* `complained` - Complained\n* `failed` - Failed"
+            },
+            "Suppression": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "reason": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReasonEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "detail": {
+                        "readOnly": true
+                    },
+                    "note": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "can_clear": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "can_clear",
+                    "created_at",
+                    "detail",
+                    "email",
+                    "id",
+                    "message",
+                    "note",
+                    "reason"
+                ]
+            },
+            "SuppressionCreate": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "note": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "email"
+                ]
             },
             "TransferOwnership": {
                 "type": "object",
