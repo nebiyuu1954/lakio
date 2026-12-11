@@ -11,7 +11,10 @@ MAX_SUBJECT_LENGTH = 998
 
 
 class Message(WorkspaceScopedModel):
-    """One outgoing email and its delivery status (docs/features/mail/send-email.md)."""
+    """One outgoing email and its delivery status (docs/features/mail/send-email.md).
+
+    Change `status` only through `features/sending/status.move()` (ADR-0021).
+    """
 
     class Stream(models.TextChoices):
         TRANSACTIONAL = "transactional", "Transactional"
@@ -20,6 +23,9 @@ class Message(WorkspaceScopedModel):
         QUEUED = "queued", "Queued"
         SENDING = "sending", "Sending"
         SENT = "sent", "Sent"
+        DELIVERED = "delivered", "Delivered"
+        BOUNCED = "bounced", "Bounced"
+        COMPLAINED = "complained", "Complained"
         FAILED = "failed", "Failed"
 
     api_key = models.ForeignKey(
@@ -73,7 +79,17 @@ class Message(WorkspaceScopedModel):
         )
         constraints = (
             models.CheckConstraint(
-                condition=Q(status__in=["queued", "sending", "sent", "failed"]),
+                condition=Q(
+                    status__in=[
+                        "queued",
+                        "sending",
+                        "sent",
+                        "delivered",
+                        "bounced",
+                        "complained",
+                        "failed",
+                    ]
+                ),
                 name="message_status_valid",
             ),
             models.CheckConstraint(

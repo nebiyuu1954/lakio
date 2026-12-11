@@ -50,7 +50,7 @@ def test_messages_are_isolated_per_workspace(make_workspace: Callable[..., Any])
     [
         {"html": "", "text": ""},
         {"to": []},
-        {"status": "delivered"},
+        {"status": "opened"},
     ],
     ids=["no-body", "no-recipient", "unknown-status"],
 )
