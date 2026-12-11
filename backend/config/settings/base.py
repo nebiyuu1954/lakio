@@ -227,7 +227,10 @@ CELERY_TASK_ALWAYS_EAGER = False
 # Three queues (ADR-0006, WK-1): `send` for outgoing mail, `feedback` for SES events,
 # `maintenance` for sweeps. Anything without its own route lands on `maintenance`.
 CELERY_TASK_DEFAULT_QUEUE = "maintenance"
-CELERY_TASK_ROUTES: dict[str, dict[str, str]] = {"mail.send_message": {"queue": "send"}}
+CELERY_TASK_ROUTES: dict[str, dict[str, str]] = {
+    "mail.send_message": {"queue": "send"},
+    "mail.process_ses_report": {"queue": "feedback"},
+}
 # With late acknowledgement, take one job at a time so a crash re-queues at most one.
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 # Periodic jobs run by Celery beat (ADR-0006). Each lands on `maintenance`.
@@ -267,6 +270,11 @@ MAIL_TRANSPORT: str = read_mail_transport(default="ses")
 MAILPIT_SMTP_HOST: str = env.str("MAILPIT_SMTP_HOST", default="localhost")
 MAILPIT_SMTP_PORT: int = env.int("MAILPIT_SMTP_PORT", default=1025)
 AWS_SES_REGION: str = env.str("AWS_SES_REGION", default="eu-west-1")
+# SES configuration set whose event destination publishes delivery reports to SNS
+# (docs/features/mail/ses-feedback.md). Empty: sends carry none and no reports arrive.
+AWS_SES_CONFIGURATION_SET: str = env.str("AWS_SES_CONFIGURATION_SET", default="")
+# The only SNS topics whose reports Lakio believes (ADR-0022). Empty: every report is refused.
+AWS_SNS_TOPIC_ARNS: list[str] = env.list("AWS_SNS_TOPIC_ARNS", default=[])
 # Names no workspace may add as a sending domain, nor any subdomain of them:
 # Lakio's own domain and Amazon's (docs/features/mail/domains.md).
 MAIL_RESERVED_DOMAINS: list[str] = env.list(

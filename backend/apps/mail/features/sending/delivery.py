@@ -74,13 +74,17 @@ def ses_client() -> Any:
 
 
 def _send_with_ses(message: Message, email: EmailMessage) -> DeliveryResult:
+    request: dict[str, Any] = {
+        "FromEmailAddress": message.from_email,
+        "Destination": {"ToAddresses": list(message.to)},
+        "Content": {"Raw": {"Data": email.as_bytes()}},
+        "EmailTags": [{"Name": SES_MESSAGE_TAG, "Value": str(message.id)}],
+    }
+    if settings.AWS_SES_CONFIGURATION_SET:
+        # Delivery reports flow only for sends through the configuration set (ADR-0022).
+        request["ConfigurationSetName"] = settings.AWS_SES_CONFIGURATION_SET
     try:
-        response = ses_client().send_email(
-            FromEmailAddress=message.from_email,
-            Destination={"ToAddresses": list(message.to)},
-            Content={"Raw": {"Data": email.as_bytes()}},
-            EmailTags=[{"Name": SES_MESSAGE_TAG, "Value": str(message.id)}],
-        )
+        response = ses_client().send_email(**request)
     except ClientError as exc:
         error = exc.response.get("Error", {})
         code = "TRANSPORT_ERROR" if error.get("Code") in _SES_RETRYABLE_CODES else "SES_REJECTED"
