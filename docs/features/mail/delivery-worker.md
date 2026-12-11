@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M1
@@ -42,7 +42,8 @@ Only the two ids travel through Redis. The email itself stays in PostgreSQL, so 
 | :--- | :--- | :--- |
 | Email sent | A standard email with an HTML part, a plain-text part, or both | To Amazon SES, or to Mailpit at `http://localhost:8025` |
 | Data written | The message's status, SES message id, send time, or error | `sent`, `0102018c…` |
-| SES tag | `lakio_message_id` on every SES send | Lets M2 feedback find the message |
+| SES tag | `lakio_message_id` on every SES send | Lets [SES feedback](ses-feedback.md) find the message |
+| SES configuration set | `AWS_SES_CONFIGURATION_SET`, when set | Its event destination sends Amazon's reports to Lakio ([ADR-0022](../../architecture/decisions/0022-ses-feedback-through-signed-sns.md)) |
 
 ## Data it owns
 
@@ -53,7 +54,7 @@ None. It updates the `Message` rows owned by [Send Email](send-email.md#data-it-
 1. **Load** the message through the workspace-scoped lookup, using both ids. If it does not exist in that workspace, stop.
 2. **Claim it.** Change the status from `queued` to `sending` only if it is still `queued`, in one database step. If another worker got there first, stop quietly. This is what stops a double send when the same job runs twice ([ADR-0006](../../architecture/decisions/0006-background-jobs.md)).
 3. **Re-check the workspace.** Not `ACTIVE` any more? Mark `failed` with `WORKSPACE_NOT_ACTIVE` and stop.
-4. **Re-check the domain.** Not `VERIFIED` or `DEGRADED`? Mark `failed` with `DOMAIN_NOT_VERIFIED` and stop.
+4. **Re-check the domain.** Not `VERIFIED` or `DEGRADED`? Mark `failed` with `DOMAIN_NOT_VERIFIED` and stop. Then **re-check the [suppression list](suppressions.md):** an address blocked since the request? Mark `failed` with `RECIPIENT_SUPPRESSED` and stop.
 5. **Build the email:** sender, recipients, subject, reply-to, date, a unique message id, the hidden `X-Lakio-Message-Id` header, and the HTML and text parts. Names and subjects in Amharic or any other script are encoded the standard way.
 6. **Send** it through the chosen transport.
 7. **Record the result:** `sent` with Amazon's message id (empty in Mailpit mode), and billing commits the reserved quota; or `failed` with the error, and billing releases it.
@@ -85,12 +86,15 @@ After a failure:
 | `sending` | `sent` | SES or Mailpit accepted the email |
 | `sending` | `failed` | Steps 3–4 refused it, or the transport returned an error |
 
+Every change goes through the status machine ([ADR-0021](../../architecture/decisions/0021-message-status-machine.md)): if an Amazon report already moved the message on (for example to `bounced`), the worker's `sent` is ignored, and the send still counts against quota.
+
 ## Failure cases
 
 | What goes wrong | What the caller sees | What the system does |
 | :--- | :--- | :--- |
 | Message already claimed or not found | Nothing | Job ends quietly |
 | Workspace paused or domain lost after the request | Status `failed`, code `WORKSPACE_NOT_ACTIVE` or `DOMAIN_NOT_VERIFIED` | Nothing sent |
+| A recipient was blocked after the request was accepted | Status `failed`, code `RECIPIENT_SUPPRESSED` | Nothing sent; quota given back ([suppressions](suppressions.md)) |
 | SES refuses the email | Status `failed`, code `SES_REJECTED` with Amazon's reason | Logged without the body |
 | SES slow, throttling, or unreachable | Status `failed`, code `TRANSPORT_ERROR` | M2 adds safe retries (`EM-7`) |
 | Worker crashes mid-job | Message stays in `queued` or `sending` | Redis re-delivers the job (crash-safe settings). A message stuck in `sending` is a known gap until M2 |

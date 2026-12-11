@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** partial
 - **Milestone:** M1
@@ -8,7 +8,7 @@
 
 ## What it does
 
-Lets a developer's code send one email through Lakio's API with an API key, and check its status afterwards. The API checks the request, saves the email, and answers at once; the [delivery worker](delivery-worker.md) sends it through Amazon SES (or the local inbox stand-in) a moment later.
+Lets a developer's code send one email through Lakio's API with an API key, and check its status afterwards. An optional `Idempotency-Key` header makes a retry safe ([idempotency](idempotency.md)). The API checks the request, saves the email, and answers at once; the [delivery worker](delivery-worker.md) sends it through Amazon SES (or the local inbox stand-in) a moment later.
 
 ## Who can use it
 
@@ -24,6 +24,7 @@ Lets a developer's code send one email through Lakio's API with an API key, and 
 | :--- | :--- | :--- |
 | `accounts` | The API key check and its workspace ([API keys](../accounts/api-keys.md#how-a-v1-request-is-checked)) | To know who is sending |
 | `accounts` | The workspace's status | Live sending needs `ACTIVE` ([workspaces](../accounts/workspaces.md)) |
+| `mail` | No `to` address on the workspace's [suppression list](suppressions.md) ([ADR-0023](../../architecture/decisions/0023-per-workspace-suppression-list.md)) | Never mail an address that bounced, complained, or was blocked by hand |
 | `mail` | A sending domain in `VERIFIED` or `DEGRADED` state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | You may only send from a domain you proved you own: exactly that name, in this workspace ([domains](domains.md)) |
 | `billing` | Reserve quota for each recipient when the message is queued | M1 stub always allows; M4 replaces it with real quota (architecture rule 6) |
 
@@ -32,6 +33,7 @@ Lets a developer's code send one email through Lakio's API with an API key, and 
 | Kind | Name | Example |
 | :--- | :--- | :--- |
 | HTTP request | `POST /v1/emails` | Below |
+| HTTP header | `Idempotency-Key` (optional) | `order-1042-receipt`; rules in [idempotency](idempotency.md) |
 | HTTP request | `GET /v1/emails/{id}` | Below |
 
 Example request:
@@ -66,6 +68,7 @@ No field may contain a line break where it becomes an email header (`from`, `to`
 | HTTP response | `202 Accepted` with the new id | Below |
 | Data written | One `Message` row in `queued` | Stream `transactional` |
 | Background job | `send_message(workspace_id, message_id)` on the `send` queue, queued only after the save commits | [delivery worker](delivery-worker.md) |
+| Data written, with a key | One `IdempotencyKey` row, in the same transaction as the message | A retry replays the first answer ([idempotency](idempotency.md)) |
 
 Example response (`202`):
 
@@ -100,8 +103,11 @@ The body (`html`, `text`) is not returned: it may hold login codes, and the call
 | `queued` | `sending` | The worker claims it |
 | `sending` | `sent` | SES (or the local inbox) accepted it |
 | `queued` or `sending` | `failed` | The worker could not send it; `error` says why |
+| `sending`, `sent`, or `failed` | `delivered`, `bounced`, or `complained` | Amazon's report about the email ([SES feedback](ses-feedback.md)) |
+| `delivered` | `bounced` or `complained` | A stronger report arrives later |
+| `bounced` | `complained` | A stronger report arrives later |
 
-`delivered`, `bounced`, and `complained` arrive with SES feedback in M2. Status never moves backwards.
+Every other move is refused: status never moves backwards, and a late or repeated update changes nothing (it is logged, not an error). Amazon's outcomes are ranked delivered < bounced < complained, so in any arrival order the most serious outcome stays; for an email to several addresses, the message shows the most serious outcome among them. Amazon's report overrides `failed`, because after a timeout Amazon may have taken the email after all. Each move is one conditional database update, so two updates at once cannot both win ([ADR-0021](../../architecture/decisions/0021-message-status-machine.md)).
 
 ## Failure cases
 
@@ -114,7 +120,11 @@ The body (`html`, `text`) is not returned: it may hold login codes, and the call
 | Workspace `SANDBOX` or `PENDING_REVIEW` | `403 WORKSPACE_NOT_ACTIVE` ("submit your workspace for review to send live") | Nothing written |
 | Workspace `SUSPENDED` or `ARCHIVED` | `403 WORKSPACE_DISABLED` | Nothing written |
 | `from` domain not the workspace's, or not verified | `403 DOMAIN_NOT_VERIFIED` | Nothing written |
+| A `to` address is on the workspace's [suppression list](suppressions.md) | `422 RECIPIENT_SUPPRESSED` naming each one and why | Nothing written; the `Idempotency-Key` stays unused |
 | Missing, malformed, or unsupported field, line break in a header field, too big | `400 VALIDATION_ERROR` with each field's problem | Nothing written |
+| Malformed `Idempotency-Key` | `400 VALIDATION_ERROR` naming `Idempotency-Key` | Nothing written |
+| `Idempotency-Key` already used for a different request | `422 IDEMPOTENCY_KEY_MISMATCH` | Nothing written or sent |
+| `Idempotency-Key` of a request still saving after 5 seconds | `409 IDEMPOTENCY_REQUEST_IN_PROGRESS` | Nothing written; retry shortly |
 | `GET` for an id from another workspace, or unknown | `404 NOT_FOUND` | Reveals nothing |
 
 A `SUSPENDED` or `ARCHIVED` workspace can still check the status of its past emails; only sending is blocked.
@@ -128,6 +138,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 - The worker re-checks the workspace and domain before sending, so a workspace paused after the request still does not send.
 - Header fields are checked for line breaks before saving. The HTML is stored exactly as sent and never shown in the dashboard in M1 (the Sandbox Inbox in M3 adds safe viewing).
 - Logs never contain the email body.
+- Status changes go through one workspace-scoped function; a move with another workspace's id finds nothing, and a late, repeated, or forged update cannot move a message backwards (security review 2026-12-11, checklist C "status only moves forward": no problems found; signature checks on Amazon's reports come with SES feedback).
 - Security checklist sections A (API keys), B (tenancy), and C (background jobs) apply ([security guidelines](../../development/security-guidelines.md)).
 
 ## How it works (concepts)
@@ -148,7 +159,8 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 | Up to 50 recipients in `to`; `cc`/`bcc` in M2 | Amazon's per-message limit | No limit; `cc`/`bcc` now | Owner, 2026-12-06 |
 | `html` plus `text` at most 1 MB | Ample for transactional mail; attachments come in M2 | Amazon's 40 MB raw limit | Owner, 2026-12-06 |
 | Answer `202` with the id and `queued` | Honest: accepted, not yet sent | `200 OK` as if already sent | Owner, 2026-12-06 |
-| Ignore `Idempotency-Key` until M2 | M1 has no customers; M2 builds it properly | A half-built version now | Owner, 2026-12-06 |
+| Status only moves forward; stronger Amazon outcome wins; most serious outcome across addresses (M2) | A late report can never hide a bounce or complaint | First outcome final; last report wins; per-address status now | [ADR-0021](../../architecture/decisions/0021-message-status-machine.md) |
+| A retry with the same `Idempotency-Key` replays the first answer (M2) | The customer's code learns the email id it missed; never sends twice | `409` on every repeat (Plunk) | [ADR-0020](../../architecture/decisions/0020-idempotency-replays-the-original-response.md) |
 
 ## Tests that prove it
 
@@ -160,23 +172,25 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 - [x] A key from workspace A cannot read workspace B's message (`404`)
 - [x] A `from` domain belonging to another workspace is refused
 - [x] The status check never returns the body
+- [x] Every status move follows the table above; backward, repeated, and out-of-order moves change nothing; two moves at once cannot both win; the worker never overwrites an earlier Amazon report
+- [x] Retries with an `Idempotency-Key` never send twice ([idempotency tests](idempotency.md#tests-that-prove-it))
 
 ## Known gaps
 
-- Idempotency, `cc`/`bcc`, attachments, batch sends, and retries arrive in M2.
+- `cc`/`bcc`, attachments, batch sends, and retries of SES errors arrive in M2.
 - Rate limits arrive in M5.
 
 ## Where the code is
 
 - Model: [`backend/apps/mail/models/message.py`](../../../backend/apps/mail/models/message.py) (read-only in Django Admin; bodies are never shown there)
 - `/v1` API key check: [`backend/apps/mail/features/sending/authentication.py`](../../../backend/apps/mail/features/sending/authentication.py), using `authenticate_api_key()` from the accounts facade
-- Endpoints, request checks, and send rules: [`backend/apps/mail/features/sending/`](../../../backend/apps/mail/features/sending/) (`views.py`, `serializers.py`, `services.py`, `selectors.py`)
+- Endpoints, request checks, and send rules: [`backend/apps/mail/features/sending/`](../../../backend/apps/mail/features/sending/) (`views.py`, `serializers.py`, `services.py`, `selectors.py`, `idempotency.py` for retries, and `status.py`, the only place a status changes)
 - `/v1` routes: [`backend/apps/mail/urls.py`](../../../backend/apps/mail/urls.py)
-- Tests: [`backend/apps/mail/tests/test_send_email.py`](../../../backend/apps/mail/tests/test_send_email.py) and the rest of [`backend/apps/mail/tests/`](../../../backend/apps/mail/tests/)
+- Tests: [`backend/apps/mail/tests/test_send_email.py`](../../../backend/apps/mail/tests/test_send_email.py), [`test_status_machine.py`](../../../backend/apps/mail/tests/test_status_machine.py), and the rest of [`backend/apps/mail/tests/`](../../../backend/apps/mail/tests/)
 
 ## Related
 
-- [Delivery worker](delivery-worker.md)
+- [Delivery worker](delivery-worker.md), [idempotency](idempotency.md), [SES feedback](ses-feedback.md), [suppressions](suppressions.md)
 - [API keys](../accounts/api-keys.md), [workspaces](../accounts/workspaces.md)
 - [ADR-0006](../../architecture/decisions/0006-background-jobs.md), [ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)
 - [M1 milestone](../../roadmap/m1-first-email.md)
