@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -45,7 +45,7 @@ Plunk was checked at commit `7e18c17` (2026-11-26), mostly `apps/api/package.jso
 | Request ids | Middleware gives every request an id, returned in errors and logs | A customer can quote it to support | Same idea (`requestId.ts`) | Built |
 | Pagination | Page numbers with a total count: 25 per page, at most 100 | Dashboard can show totals and jump to a page ([`conventions.md`](conventions.md#lists-and-pagination)) | Cursor pagination (`cursor` = time + id), default 20, at most 100 | Built; [DX-6](../../product/open-questions-and-risks.md#m3-developer-experience) asks about huge lists |
 | Filtering | Simple query parameters per endpoint (for example `?action=`); `django-filter` is installed for richer lists | Small and explicit now; a standard tool when lists grow | Hand-written query parsing, with a `search` parameter | Built (simple) |
-| Repeated requests (idempotency) | `Idempotency-Key` stored in PostgreSQL | No double sends on retries ([EM-9](../../product/open-questions-and-risks.md#m2-reliable-delivery)) | `IdempotencyKey` table, returns `409` on repeats | Planned M2 |
+| Repeated requests (idempotency) | `Idempotency-Key` stored in PostgreSQL with the message; a retry gets the first answer back for 24 hours | No double sends on retries ([ADR-0020](../decisions/0020-idempotency-replays-the-original-response.md)) | `IdempotencyKey` table, returns `409` on repeats | Built (M2) |
 | API surfaces | Dashboard on `/api/*`; customers on `/v1/*` with its own schema | Customers' docs never show dashboard routes | One API, with `/v1` for public calls | Built (`/v1` from M1) |
 | CORS | None needed: the dashboard shares Django's address; `/v1` is called from servers | Fewer settings to get wrong | Open CORS for `/v1`, allowlist for the dashboard | Built |
 
@@ -57,7 +57,7 @@ Plunk was checked at commit `7e18c17` (2026-11-26), mostly `apps/api/package.jso
 | Scheduled sweeps | Celery beat | Same tool as the jobs ([WK-4](../../product/open-questions-and-risks.md#m2-reliable-delivery)) | BullMQ repeatable jobs | Planned M2 |
 | Cache | Redis through Django's cache | Sessions, throttles, short-lived data | Redis (`ioredis`) | Built |
 | Sending email | Amazon SES v2 through the AWS SDK for Python (`boto3`) | Cheapest reliable sending at scale ([EM-4](../../product/open-questions-and-risks.md#m1-first-email)) | Amazon SES (`@aws-sdk/client-ses`) | Planned M1 |
-| Delivery events | SES → SNS → a signed HTTPS endpoint | Bounces and complaints arrive in seconds ([EM-1](../../product/open-questions-and-risks.md#m2-reliable-delivery)) | SNS webhook | Planned M2 |
+| Delivery events | SES → SNS → a signed HTTPS endpoint, applied on the `feedback` queue | Bounces and complaints arrive in seconds ([ADR-0022](../decisions/0022-ses-feedback-through-signed-sns.md)) | SNS webhook, applied in the request | Built (M2) |
 | File storage | S3-compatible storage (MinIO locally) with short-lived signed links | Files never sit in the database | S3 client plus `multer` uploads | Planned M2 |
 | Outbound webhooks | "Standard Webhooks" signatures with retries | A public, documented format ([DX-2](../../product/open-questions-and-risks.md#m3-developer-experience)) | Signed webhooks from workflows | Planned M3 |
 | Staff tools | Django Admin | Free, secure staff screens for review, top-ups, and pausing | Not checked | Built (basic) |

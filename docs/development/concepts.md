@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 
 # Concepts
@@ -39,6 +39,8 @@ Plain-language explanations of the ideas Lakio is built on. No code. Each idea i
 ## Reliable delivery (M2)
 
 **Idempotency.** Doing the same request twice has the same effect as doing it once. The client sends an `Idempotency-Key`; Lakio remembers it, and a retry with the same key returns the first answer instead of sending again.
+
+**Status machine.** A fixed table of which status may follow which. A message's status only moves forward, and an update that arrives late, twice, or out of order changes nothing, so a late "delivered" can never hide a bounce.
 
 **Retries, backoff, and timeouts.** Temporary errors are retried after growing waits (backoff) so a struggling service can recover. A timeout is different: the email may already have gone, so blindly retrying could send it twice.
 

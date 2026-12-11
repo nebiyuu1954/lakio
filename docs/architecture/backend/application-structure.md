@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -48,7 +48,7 @@ backend/apps/<app>/
 ```
 
 - **`accounts` today:** `models/` holds `user.py`, `workspace.py`, `invitation.py`, `api_key.py`, and `audit.py`; `features/` holds `auth/`, `workspaces/`, `invitations/`, `api_keys/`, and `audit/`. Each feature file in [`docs/features/`](../../features/) links to its exact folders.
-- **`mail` (being built in M1):** `models/` holds `message.py` and `domain.py`; events, suppressions, webhooks, idempotency keys, and API request logs follow. `features/sending/` holds the `/v1` API key check, the `/v1/emails` endpoints, and the delivery worker; `features/domains/` holds the Domains endpoints, rules, SES calls, and jobs; `sns_feedback/`, `suppressions/`, `outbound_webhooks/`, and `logs/` are still empty. `mail/urls.py` keeps dashboard routes (`/api/`) apart from developer API routes (`/v1/`).
+- **`mail` (being built in M1):** `models/` holds `message.py`, `domain.py`, `idempotency_key.py`, `ses_report.py`, `message_event.py`, and `suppression.py`; webhooks and API request logs follow. `features/sending/` holds the `/v1` API key check, the `/v1/emails` endpoints with their `Idempotency-Key` handling, and the delivery worker; `features/domains/` holds the Domains endpoints, rules, SES calls, and jobs; `features/sns_feedback/` holds Amazon's report endpoint, its checks, and the `feedback` job; `features/suppressions/` holds the suppression list's rules and dashboard endpoints; `outbound_webhooks/` and `logs/` are still empty. `mail/urls.py` keeps dashboard routes (`/api/`), developer API routes (`/v1/`), and provider webhooks (`/webhooks/`) apart.
 - **Keep features lean:** create only the files a feature uses. For example, `audit/` has no `tasks.py`.
 
 ## How apps talk to each other
