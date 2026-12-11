@@ -10,6 +10,7 @@ from rest_framework import status as http_status
 from apps.accounts.facade import SENDING_SCOPES, ApiKeyPrincipalDTO
 from apps.billing.facade import reserve_send_quota
 from apps.mail.features.domains.services import domain_may_send
+from apps.mail.features.suppressions.services import ensure_not_suppressed
 from apps.mail.models import Message
 from core.exceptions import DomainError
 
@@ -92,6 +93,7 @@ def create_message(*, principal: ApiKeyPrincipalDTO, data: dict[str, Any]) -> Me
     domain = from_email.rsplit("@", 1)[1].lower()
     if not domain_may_send(workspace_id=principal.workspace_id, domain=domain):
         raise DomainNotVerifiedError()
+    ensure_not_suppressed(workspace_id=principal.workspace_id, addresses=data["to"])
 
     with transaction.atomic():
         message: Message = Message.objects.create(

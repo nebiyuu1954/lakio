@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M0
@@ -29,7 +29,7 @@ Keeps a permanent, per-workspace record of who changed what and when: workspace 
 | Kind | Name | Notes |
 | :--- | :--- | :--- |
 | Function call | Record an event: workspace, actor, action, target type, target id, metadata | Called by `workspaces`, `invitations`, `api_keys`; later by `mail` and `billing` |
-| HTTP request | `GET /api/workspaces/{id}/audit-events` | Optional `?category=` (`team`, `api_keys`, `invitations`, `domains`, `workspace`), `?action=`, `?target_type=`, `?page=`, `?page_size=`; an unknown category is `400 VALIDATION_ERROR` |
+| HTTP request | `GET /api/workspaces/{id}/audit-events` | Optional `?category=` (`team`, `api_keys`, `invitations`, `domains`, `suppressions`, `workspace`), `?action=`, `?target_type=`, `?page=`, `?page_size=`; an unknown category is `400 VALIDATION_ERROR` |
 
 ## Outputs
 
