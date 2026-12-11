@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 
 # External Track
@@ -53,6 +53,7 @@ SES production access granted, AWS paid without a problem for one month, and the
 - [ ] SES region chosen (`IN-2`)
 - [ ] Test domain added to `MAIL_RESERVED_DOMAINS`, then verified in the SES sandbox; one test email sent
 - [ ] Lakio sending domain registered, added to `MAIL_RESERVED_DOMAINS`, and DNS set up
+- [ ] SES configuration set with an SNS event destination; SNS topic in `AWS_SNS_TOPIC_ARNS`; HTTPS subscription to `/webhooks/ses/` confirmed ([SES feedback](../features/mail/ses-feedback.md))
 - [ ] SES production access requested (use case: bounce/complaint handling, opt-in policy, KYC, auto-pause)
 - [ ] SES production access granted
 - [ ] USD payment method for AWS working

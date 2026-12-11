@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 
 # M2: Reliable Delivery
@@ -10,7 +10,7 @@ Sending is safe to retry, survives SES errors, and learns from bounces and compl
 
 ## Status
 
-`not started`. Can be built against stand-ins (`IN-8`); only the real bounce-simulator demo waits on AWS.
+`in progress` (started 2026-12-10). Can be built against stand-ins (`IN-8`); only the real bounce-simulator demo waits on AWS.
 
 ## In scope
 
@@ -36,7 +36,7 @@ Sending is safe to retry, survives SES errors, and learns from bounces and compl
 
 ## Questions to decide first
 
-`EM-1`, `EM-5`, `EM-6`, `EM-7`, `EM-9`, `EM-10`, `WK-2`, `WK-3`, `WK-4`, `WK-6`, `SC-8`.
+`EM-1`, `EM-5`, `EM-6`, `EM-7`, `EM-9`, `EM-10`, `EM-11`, `EM-12`, `EM-13`, `WK-2`, `WK-3`, `WK-4`, `WK-6`, `SC-8`.
 
 ## Concepts to understand
 
@@ -56,15 +56,15 @@ Sending to the SES bounce simulator suppresses the address, and a retried reques
 
 - [ ] Decide the questions above
 - [ ] Write the feature files listed above
-- [ ] Idempotency, with tests
+- [x] Idempotency, with tests
 - [ ] Batch send, with tests
 - [ ] Attachments in object storage, with tests
 - [ ] Retry rules and shared SES rate limit, with tests
-- [ ] SES feedback endpoint with signature verification, with tests
-- [ ] Status machine rejects backward moves, with tests
-- [ ] Suppression list, lookup, and safe override, with tests
+- [x] SES feedback endpoint with signature verification, with tests
+- [x] Status machine rejects backward moves, with tests
+- [x] Suppression list, lookup, and safe override, with tests
 - [ ] Maintenance sweeps, with tests
 - [ ] Dashboard: Messages list and detail, Suppressions page
-- [ ] Stand-in demo works (sample bounce message suppresses the address)
+- [x] Stand-in demo works (sample bounce message suppresses the address): `test_stand_in_demo_sample_bounce_blocks_the_next_send`
 - [ ] Waiting on AWS: exit demo works with the real bounce simulator
 - [ ] Security checklist reviewed for webhook and mail changes
