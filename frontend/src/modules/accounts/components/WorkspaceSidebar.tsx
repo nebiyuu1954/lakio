@@ -37,8 +37,17 @@ const NAV_ICONS: Record<WorkspaceNavKey, LucideIcon> = {
 };
 
 /** Route of each clickable row; rows without a route stay "Soon". */
-const NAV_ROUTES: Partial<Record<WorkspaceNavKey, '/workspaces/$workspaceId'>> = {
+const NAV_ROUTES: Partial<
+  Record<
+    WorkspaceNavKey,
+    | '/workspaces/$workspaceId'
+    | '/workspaces/$workspaceId/logs'
+    | '/workspaces/$workspaceId/suppressions'
+  >
+> = {
   dashboard: '/workspaces/$workspaceId',
+  logs: '/workspaces/$workspaceId/logs',
+  suppressions: '/workspaces/$workspaceId/suppressions',
 };
 
 const STATUS_DOT: Record<WorkspaceStatus, string> = {

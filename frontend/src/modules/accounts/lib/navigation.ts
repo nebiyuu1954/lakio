@@ -46,7 +46,7 @@ const NAV_SECTIONS: Array<{
  * listed for roadmap visibility but stay disabled until their Phase 2 routes
  * and pages ship.
  */
-const ENABLED_NAV_KEYS = new Set<WorkspaceNavKey>(['dashboard']);
+const ENABLED_NAV_KEYS = new Set<WorkspaceNavKey>(['dashboard', 'logs', 'suppressions']);
 
 export function getWorkspaceNavSections(role: WorkspaceRole): WorkspaceNavSection[] {
   return NAV_SECTIONS.map((section) => ({

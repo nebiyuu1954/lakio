@@ -1,2 +1,2 @@
-// Placeholder for Phase 2 Per-Tenant Suppressions.
-export {};
+// Public parts of the Suppressions feature; the page loads through the router.
+export type { Suppression, SuppressionReason } from './api';

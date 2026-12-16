@@ -9,7 +9,7 @@ function navItems(role: Parameters<typeof getWorkspaceNavSections>[0]) {
 describe('workspace sidebar navigation', () => {
   it('keeps every shipped route clickable and every unshipped mail route disabled', () => {
     const items = navItems('OWNER');
-    const shipped = new Set(['dashboard']);
+    const shipped = new Set(['dashboard', 'logs', 'suppressions']);
 
     expect(items.filter((item) => shipped.has(item.key)).every((item) => item.enabled)).toBe(true);
     expect(
@@ -21,13 +21,12 @@ describe('workspace sidebar navigation', () => {
     expect(navItems('ACCOUNTANT').map((item) => item.key)).toEqual(['dashboard']);
   });
 
-  it('shows read-only delivery routes to viewers but keeps them disabled', () => {
+  it('shows viewers the read-only delivery routes, with Logs live and the Sandbox Inbox not yet', () => {
     const items = navItems('VIEWER');
 
     expect(items.map((item) => item.key)).toEqual(['dashboard', 'logs', 'sandbox']);
-    expect(items.filter((item) => item.key !== 'dashboard').every((item) => !item.enabled)).toBe(
-      true,
-    );
+    expect(items.find((item) => item.key === 'logs')?.enabled).toBe(true);
+    expect(items.find((item) => item.key === 'sandbox')?.enabled).toBe(false);
   });
 
   it('shows the full configuration group to developers', () => {
