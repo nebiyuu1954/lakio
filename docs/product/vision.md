@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 
 # Vision
@@ -39,6 +39,7 @@ Lakio is also how its owner learns Django, PostgreSQL, Celery, and backend archi
 ## Where to go next
 
 - What ships in each version: [`versions.md`](versions.md)
+- The public website, page by page: [`website.md`](website.md)
 - Where we are now: [`../../PLAN.md`](../../PLAN.md)
 - Words and their meaning: [`domain-glossary.md`](domain-glossary.md)
 - The market research behind this: competitors, pricing, and Ethiopian rules: [`../research/market/`](../research/market/README.md)

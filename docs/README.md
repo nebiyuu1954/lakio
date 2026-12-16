@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 
 # Documentation Map
@@ -20,7 +20,7 @@
 | Why did we choose this? | [`architecture/decisions/`](architecture/decisions/README.md): ADRs, never rewritten |
 | How do I run, test, and review? | [`development/`](development/) |
 | What does Plunk do? | [`research/plunk/`](research/plunk/README.md): read-only snapshots, not our design |
-| Who are the competitors, what do they charge, and what are Ethiopia's money and tax rules? | [`research/market/`](research/market/README.md): research from November 2026, check before relying on it |
+| Who are the competitors, what do they charge, how are their websites built, and what are Ethiopia's money and tax rules? | [`research/market/`](research/market/README.md): research from November 2026, check before relying on it |
 
 ## Starting a session
 
