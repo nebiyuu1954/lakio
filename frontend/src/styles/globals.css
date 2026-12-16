@@ -40,6 +40,20 @@
   --color-danger: hsl(var(--danger));
   --color-danger-soft: hsl(var(--danger-soft));
 
+  /* Website code panels: navy-based so code reads as part of the brand. */
+  --color-code: hsl(var(--code));
+  --color-code-foreground: hsl(var(--code-foreground));
+
+  /* Homepage hero: deep navy lit from below by a brighter blue of the same hue. */
+  --color-hero: hsl(var(--hero));
+  --color-hero-foreground: hsl(var(--hero-foreground));
+  --color-hero-muted: hsl(var(--hero-muted));
+  --color-hero-glow: hsl(var(--hero-glow));
+  --color-hero-haze: hsl(var(--hero-haze));
+
+  /* The slanted accent word in the homepage headline. */
+  --font-serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -82,6 +96,15 @@
     --warning-soft: 48 96% 89%;
     --danger: 0 63% 31%;
     --danger-soft: 0 93% 94%;
+
+    --code: 222 47% 11%;
+    --code-foreground: 214 32% 91%;
+
+    --hero: 222 55% 9%;
+    --hero-foreground: 210 40% 98%;
+    --hero-muted: 220 35% 80%;
+    --hero-glow: 221 83% 53%;
+    --hero-haze: 221 70% 88%;
 
     --radius: 0.5rem;
   }
