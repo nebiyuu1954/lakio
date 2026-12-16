@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 
 # External Track
@@ -10,7 +10,7 @@ Every business and admin dependency that code cannot solve is ready before the m
 
 ## Status
 
-`waiting`: a card problem is blocking the AWS account (and possibly the domain purchase). Coding continues against stand-ins (question `IN-8`); restart here as soon as the card works, beginning with the production access request, because AWS can take days to answer. It runs alongside M1–M6.
+`in progress`: the AWS account works and SES setup started on 2026-12-14 in `us-east-2` (Ohio); the move to Frankfurt waits on AWS lifting an account block (`IN-2`). `lakio.pro.et` cannot be Lakio's sending domain: Yegara refuses SPF, DKIM, and DMARC records on free `.pro.et` domains (2026-12-16), so a paid domain is needed. Coding still runs against stand-ins (question `IN-8`) until the domain is verified. Request production access as early as possible, because AWS can take days to answer. It runs alongside M1–M6.
 
 ## In scope
 
@@ -50,7 +50,7 @@ SES production access granted, AWS paid without a problem for one month, and the
 ## Checklist
 
 - [ ] AWS account created, budget alerts set
-- [ ] SES region chosen (`IN-2`)
+- [x] SES region chosen (`IN-2`)
 - [ ] Test domain added to `MAIL_RESERVED_DOMAINS`, then verified in the SES sandbox; one test email sent
 - [ ] Lakio sending domain registered, added to `MAIL_RESERVED_DOMAINS`, and DNS set up
 - [ ] SES configuration set with an SNS event destination; SNS topic in `AWS_SNS_TOPIC_ARNS`; HTTPS subscription to `/webhooks/ses/` confirmed ([SES feedback](../features/mail/ses-feedback.md))
