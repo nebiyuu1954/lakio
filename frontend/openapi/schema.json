@@ -2234,6 +2234,183 @@
                 }
             }
         },
+        "/api/workspaces/{workspace_id}/messages": {
+            "get": {
+                "operationId": "workspaces_messages_list",
+                "description": "The workspace's emails, newest first (`OWNER`/`ADMIN`/`DEVELOPER`/`VIEWER`). `search` matches part of a recipient address or the subject.",
+                "summary": "List emails",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "Number of results to return per page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Part of a recipient address or the subject."
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "bounced",
+                                "complained",
+                                "delivered",
+                                "failed",
+                                "queued",
+                                "sending",
+                                "sent"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Logs"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedEmailListItemList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Unknown status."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/api/workspaces/{workspace_id}/messages/{message_id}": {
+            "get": {
+                "operationId": "workspaces_messages_retrieve",
+                "description": "One email with its delivery timeline. `html` and `text` are null and `content_visible` is false for `VIEWER`, because bodies hold login codes.",
+                "summary": "Get email",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "message_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "workspace_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Logs"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmailDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Role not allowed."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
         "/api/workspaces/{workspace_id}/submit-review": {
             "post": {
                 "operationId": "workspaces_submit_review_create",
@@ -2734,7 +2911,7 @@
                                 }
                             }
                         },
-                        "description": "`REQUEST_TOO_LARGE`: over 3 MB, refused before reading."
+                        "description": "`REQUEST_TOO_LARGE`: over 18 MB, refused before reading."
                     },
                     "403": {
                         "content": {
@@ -2765,6 +2942,16 @@
                             }
                         },
                         "description": "`IDEMPOTENCY_KEY_MISMATCH`: the key was used for a different request."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`STORAGE_UNAVAILABLE`: attachments could not be stored; nothing was saved or sent. Retry."
                     }
                 }
             }
@@ -2832,6 +3019,123 @@
                             }
                         },
                         "description": "Unknown id, or an email of another workspace."
+                    }
+                }
+            }
+        },
+        "/v1/emails/batch": {
+            "post": {
+                "operationId": "emails_batch_create",
+                "description": "Checks every email first, then saves all of them, or none: one problem in any email refuses the whole batch, and the error names each problem by the email's position (0-based). Each email follows the single-send rules; up to 100 emails and 10 MB per request. `202` lists each email's id in the order sent. One `Idempotency-Key` covers the whole batch.",
+                "summary": "Send a batch of emails",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "1-255 printable ASCII characters, unique per batch."
+                    }
+                ],
+                "tags": [
+                    "Emails"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendBatch"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendBatch"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendBatch"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SendBatchResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Validation error; `details.emails` names each email by position."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`)."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, `WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED` (positions in `details.emails`)."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`IDEMPOTENCY_REQUEST_IN_PROGRESS`."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`REQUEST_TOO_LARGE`: over 10 MB, refused before reading."
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": "`RECIPIENT_SUPPRESSED` (each blocked address with its email's position) or `IDEMPOTENCY_KEY_MISMATCH`."
                     }
                 }
             }
@@ -3032,6 +3336,43 @@
                     "secret"
                 ]
             },
+            "Attachment": {
+                "type": "object",
+                "description": "One file: its name, its bytes as base64, and optionally its type and placement.",
+                "properties": {
+                    "filename": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "The file's bytes, base64-encoded."
+                    },
+                    "content_type": {
+                        "type": "string",
+                        "description": "Such as `application/pdf`. Guessed from the file name when left out.",
+                        "maxLength": 255
+                    },
+                    "disposition": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DispositionEnum"
+                            }
+                        ],
+                        "default": "attachment",
+                        "description": "`inline` for an image the HTML shows with `cid:<content_id>`.\n\n* `attachment` - Attachment\n* `inline` - Inline"
+                    },
+                    "content_id": {
+                        "type": "string",
+                        "description": "Required for `inline`: letters, digits, `.`, `_`, `@`, `-`.",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "content",
+                    "filename"
+                ]
+            },
             "AuditEvent": {
                 "type": "object",
                 "description": "Read-only representation of an immutable workspace audit event.",
@@ -3100,6 +3441,14 @@
                 "required": [
                     "csrf_token"
                 ]
+            },
+            "DispositionEnum": {
+                "enum": [
+                    "attachment",
+                    "inline"
+                ],
+                "type": "string",
+                "description": "* `attachment` - Attachment\n* `inline` - Inline"
             },
             "DnsRecord": {
                 "type": "object",
@@ -3210,6 +3559,281 @@
                 "type": "string",
                 "description": "* `PENDING` - Pending\n* `VERIFIED` - Verified\n* `DEGRADED` - Degraded\n* `FAILED` - Failed"
             },
+            "EmailAttachment": {
+                "type": "object",
+                "description": "A file sent with the email: its name, type and size, never its bytes.",
+                "properties": {
+                    "filename": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "content_type": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "size": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "disposition": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DispositionEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "erased": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "content_type",
+                    "disposition",
+                    "erased",
+                    "filename",
+                    "size"
+                ]
+            },
+            "EmailDetail": {
+                "type": "object",
+                "description": "One email and its timeline.\n\n`html`, `text` and `attachments` are null when the role may not read email content:\nfile names can hold personal data too (ADR-0024).",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "stream": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StreamEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "from_email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "from_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "to": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "email",
+                            "maxLength": 254
+                        },
+                        "readOnly": true
+                    },
+                    "reply_to": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "subject": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "error_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "error_message": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "body_erased_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "content_visible": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "html": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "text": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmailAttachment"
+                        },
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmailEvent"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "attachments",
+                    "body_erased_at",
+                    "content_visible",
+                    "created_at",
+                    "error_code",
+                    "error_message",
+                    "events",
+                    "from_email",
+                    "from_name",
+                    "html",
+                    "id",
+                    "reply_to",
+                    "sent_at",
+                    "status",
+                    "stream",
+                    "subject",
+                    "text",
+                    "to",
+                    "updated_at"
+                ]
+            },
+            "EmailEvent": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KindEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "recipient": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "detail": {
+                        "readOnly": true
+                    },
+                    "simulated": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "detail",
+                    "id",
+                    "kind",
+                    "occurred_at",
+                    "recipient",
+                    "simulated"
+                ]
+            },
+            "EmailListItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "from_email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "to": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "email",
+                            "maxLength": 254
+                        },
+                        "readOnly": true
+                    },
+                    "subject": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "error_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "error_code",
+                    "from_email",
+                    "id",
+                    "sent_at",
+                    "status",
+                    "subject",
+                    "to"
+                ]
+            },
             "EnvironmentEnum": {
                 "enum": [
                     "LIVE",
@@ -3306,6 +3930,16 @@
                     "email",
                     "role"
                 ]
+            },
+            "KindEnum": {
+                "enum": [
+                    "delivered",
+                    "bounced",
+                    "soft_bounced",
+                    "complained"
+                ],
+                "type": "string",
+                "description": "* `delivered` - Delivered\n* `bounced` - Bounced\n* `soft_bounced` - Soft bounce\n* `complained` - Complained"
             },
             "Login": {
                 "type": "object",
@@ -3485,6 +4119,37 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/AuditEvent"
+                        }
+                    }
+                }
+            },
+            "PaginatedEmailListItemList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmailListItem"
                         }
                     }
                 }
@@ -3671,6 +4336,37 @@
                 "type": "string",
                 "description": "* `full_access` - Full Access\n* `sending_access` - Sending Access"
             },
+            "SendBatch": {
+                "type": "object",
+                "description": "Validate a batch: 1-100 emails, each checked like a single send (EM-10).\n\nErrors name each email by its position (0-based), so the developer can fix all of\nthem at once: `{\"emails\": {\"6\": {\"to\": [\"...\"]}}}`.",
+                "properties": {
+                    "emails": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "emails"
+                ]
+            },
+            "SendBatchResponse": {
+                "type": "object",
+                "description": "The `202 Accepted` answer to a batch: one entry per email, in the order sent.",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SendEmailResponse"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "SendEmail": {
                 "type": "object",
                 "description": "Validate one send request (docs/features/mail/send-email.md#inputs).",
@@ -3709,6 +4405,14 @@
                     "reply_to": {
                         "type": "string",
                         "format": "email"
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Attachment"
+                        },
+                        "description": "Up to 10 files, 10 MB in total. Not accepted in batch sends.",
+                        "maxItems": 10
                     }
                 },
                 "required": [
@@ -3746,6 +4450,13 @@
                 ],
                 "type": "string",
                 "description": "* `queued` - Queued\n* `sending` - Sending\n* `sent` - Sent\n* `delivered` - Delivered\n* `bounced` - Bounced\n* `complained` - Complained\n* `failed` - Failed"
+            },
+            "StreamEnum": {
+                "enum": [
+                    "transactional"
+                ],
+                "type": "string",
+                "description": "* `transactional` - Transactional"
             },
             "Suppression": {
                 "type": "object",

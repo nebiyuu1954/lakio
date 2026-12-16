@@ -536,6 +536,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List emails
+         * @description The workspace's emails, newest first (`OWNER`/`ADMIN`/`DEVELOPER`/`VIEWER`). `search` matches part of a recipient address or the subject.
+         */
+        get: operations["workspaces_messages_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get email
+         * @description One email with its delivery timeline. `html` and `text` are null and `content_visible` is false for `VIEWER`, because bodies hold login codes.
+         */
+        get: operations["workspaces_messages_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace_id}/submit-review": {
         parameters: {
             query?: never;
@@ -660,6 +700,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/emails/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a batch of emails
+         * @description Checks every email first, then saves all of them, or none: one problem in any email refuses the whole batch, and the error names each problem by the email's position (0-based). Each email follows the single-send rules; up to 100 emails and 10 MB per request. `202` lists each email's id in the order sent. One `Idempotency-Key` covers the whole batch.
+         */
+        post: operations["emails_batch_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -716,6 +776,24 @@ export interface components {
             /** @description Return the one-time raw key from serializer context (never persisted). */
             readonly secret: string;
         };
+        /** @description One file: its name, its bytes as base64, and optionally its type and placement. */
+        Attachment: {
+            filename: string;
+            /** @description The file's bytes, base64-encoded. */
+            content: string;
+            /** @description Such as `application/pdf`. Guessed from the file name when left out. */
+            content_type?: string;
+            /**
+             * @description `inline` for an image the HTML shows with `cid:<content_id>`.
+             *
+             *     * `attachment` - Attachment
+             *     * `inline` - Inline
+             * @default attachment
+             */
+            disposition: components["schemas"]["DispositionEnum"];
+            /** @description Required for `inline`: letters, digits, `.`, `_`, `@`, `-`. */
+            content_id?: string;
+        };
         /** @description Read-only representation of an immutable workspace audit event. */
         AuditEvent: {
             /** Format: uuid */
@@ -737,6 +815,12 @@ export interface components {
         CsrfTokenResponse: {
             readonly csrf_token: string;
         };
+        /**
+         * @description * `attachment` - Attachment
+         *     * `inline` - Inline
+         * @enum {string}
+         */
+        DispositionEnum: "attachment" | "inline";
         /** @description One DNS record the customer copies into their DNS provider. */
         DnsRecord: {
             purpose: components["schemas"]["PurposeEnum"];
@@ -773,6 +857,73 @@ export interface components {
          * @enum {string}
          */
         DomainStatusEnum: "PENDING" | "VERIFIED" | "DEGRADED" | "FAILED";
+        /** @description A file sent with the email: its name, type and size, never its bytes. */
+        EmailAttachment: {
+            readonly filename: string;
+            readonly content_type: string;
+            readonly size: number;
+            readonly disposition: components["schemas"]["DispositionEnum"];
+            readonly erased: boolean;
+        };
+        /**
+         * @description One email and its timeline.
+         *
+         *     `html`, `text` and `attachments` are null when the role may not read email content:
+         *     file names can hold personal data too (ADR-0024).
+         */
+        EmailDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly stream: components["schemas"]["StreamEnum"];
+            /** Format: email */
+            readonly from_email: string;
+            readonly from_name: string;
+            readonly to: string[];
+            /** Format: email */
+            readonly reply_to: string;
+            readonly subject: string;
+            readonly status: components["schemas"]["StatusEnum"];
+            readonly error_code: string;
+            readonly error_message: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+            /** Format: date-time */
+            readonly body_erased_at: string | null;
+            readonly content_visible: boolean;
+            readonly html: string | null;
+            readonly text: string | null;
+            readonly attachments: components["schemas"]["EmailAttachment"][] | null;
+            readonly events: components["schemas"]["EmailEvent"][];
+        };
+        EmailEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly kind: components["schemas"]["KindEnum"];
+            /** Format: email */
+            readonly recipient: string;
+            readonly detail: unknown;
+            readonly simulated: boolean;
+            /** Format: date-time */
+            readonly occurred_at: string;
+        };
+        EmailListItem: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: email */
+            readonly from_email: string;
+            readonly to: string[];
+            readonly subject: string;
+            readonly status: components["schemas"]["StatusEnum"];
+            readonly error_code: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+        };
         /**
          * @description * `LIVE` - Live
          *     * `TEST` - Test
@@ -808,6 +959,14 @@ export interface components {
             email: string;
             role: components["schemas"]["RoleEnum"];
         };
+        /**
+         * @description * `delivered` - Delivered
+         *     * `bounced` - Bounced
+         *     * `soft_bounced` - Soft bounce
+         *     * `complained` - Complained
+         * @enum {string}
+         */
+        KindEnum: "delivered" | "bounced" | "soft_bounced" | "complained";
         /** @description Input serializer for email/password dashboard login. */
         Login: {
             /** Format: email */
@@ -865,6 +1024,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["AuditEvent"][];
+        };
+        PaginatedEmailListItemList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EmailListItem"][];
         };
         PaginatedSuppressionList: {
             /** @example 123 */
@@ -945,6 +1119,21 @@ export interface components {
          * @enum {string}
          */
         ScopesEnum: "full_access" | "sending_access";
+        /**
+         * @description Validate a batch: 1-100 emails, each checked like a single send (EM-10).
+         *
+         *     Errors name each email by its position (0-based), so the developer can fix all of
+         *     them at once: `{"emails": {"6": {"to": ["..."]}}}`.
+         */
+        SendBatch: {
+            emails: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** @description The `202 Accepted` answer to a batch: one entry per email, in the order sent. */
+        SendBatchResponse: {
+            data: components["schemas"]["SendEmailResponse"][];
+        };
         /** @description Validate one send request (docs/features/mail/send-email.md#inputs). */
         SendEmail: {
             /** @example AddisPay <otp@addispay.et> */
@@ -955,6 +1144,8 @@ export interface components {
             text?: string;
             /** Format: email */
             reply_to?: string;
+            /** @description Up to 10 files, 10 MB in total. Not accepted in batch sends. */
+            attachments?: components["schemas"]["Attachment"][];
         };
         /** @description The `202 Accepted` answer to a send. */
         SendEmailResponse: {
@@ -973,6 +1164,11 @@ export interface components {
          * @enum {string}
          */
         StatusEnum: "queued" | "sending" | "sent" | "delivered" | "bounced" | "complained" | "failed";
+        /**
+         * @description * `transactional` - Transactional
+         * @enum {string}
+         */
+        StreamEnum: "transactional";
         Suppression: {
             /** Format: uuid */
             readonly id: string;
@@ -2569,6 +2765,102 @@ export interface operations {
             };
         };
     };
+    workspaces_messages_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Part of a recipient address or the subject. */
+                search?: string;
+                status?: "bounced" | "complained" | "delivered" | "failed" | "queued" | "sending" | "sent";
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEmailListItemList"];
+                };
+            };
+            /** @description Unknown status. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Role not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    workspaces_messages_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailDetail"];
+                };
+            };
+            /** @description Role not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     workspaces_submit_review_create: {
         parameters: {
             query?: never;
@@ -2891,7 +3183,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `REQUEST_TOO_LARGE`: over 3 MB, refused before reading. */
+            /** @description `REQUEST_TOO_LARGE`: over 18 MB, refused before reading. */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -2902,6 +3194,15 @@ export interface operations {
             };
             /** @description `IDEMPOTENCY_KEY_MISMATCH`: the key was used for a different request. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `STORAGE_UNAVAILABLE`: attachments could not be stored; nothing was saved or sent. Retry. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2950,6 +3251,88 @@ export interface operations {
             };
             /** @description Unknown id, or an email of another workspace. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    emails_batch_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 1-255 printable ASCII characters, unique per batch. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendBatch"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendBatch"];
+                "multipart/form-data": components["schemas"]["SendBatch"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendBatchResponse"];
+                };
+            };
+            /** @description Validation error; `details.emails` names each email by position. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing, unknown, revoked, or expired API key (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, `WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED` (positions in `details.emails`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `IDEMPOTENCY_REQUEST_IN_PROGRESS`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `REQUEST_TOO_LARGE`: over 10 MB, refused before reading. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `RECIPIENT_SUPPRESSED` (each blocked address with its email's position) or `IDEMPOTENCY_KEY_MISMATCH`. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
