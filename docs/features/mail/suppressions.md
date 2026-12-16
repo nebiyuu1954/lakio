@@ -1,7 +1,7 @@
 - **Status:** accepted
 - **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
-- **Implementation:** partial
+- **Implementation:** implemented
 - **Milestone:** M2
 
 # Feature: Suppression List (`mail`)
@@ -136,10 +136,7 @@ Example refused send (`422`):
 - [x] Adding by hand works and is audited; adding twice or an invalid address is refused
 - [x] Clearing a bounce or manual block works, is audited, and lets the address be emailed again; a complaint can never be cleared
 - [x] Another workspace's suppression is `404`; a disabled workspace can read but not change the list
-
-## Known gaps
-
-- The dashboard Suppressions page is part of the M2 "Dashboard" checklist item.
+- [x] Dashboard: reasons and Amazon details shown, a complaint never offers Clear, clearing asks first, adding by hand trims the address, an already-blocked address shows the server message, a disabled workspace is read-only, "View email" opens the email in Logs
 
 ## Where the code is
 
@@ -147,6 +144,8 @@ Example refused send (`422`):
 - Rules, endpoints, and routes: [`backend/apps/mail/features/suppressions/`](../../../backend/apps/mail/features/suppressions/) (`services.py`, `serializers.py`, `views.py`, `urls.py`)
 - Used by: the send rules ([`sending/services.py`](../../../backend/apps/mail/features/sending/services.py)), the worker ([`sending/tasks.py`](../../../backend/apps/mail/features/sending/tasks.py)), and SES feedback ([`sns_feedback/services.py`](../../../backend/apps/mail/features/sns_feedback/services.py))
 - Tests: [`backend/apps/mail/tests/test_suppressions.py`](../../../backend/apps/mail/tests/test_suppressions.py)
+- Dashboard page: [`frontend/src/modules/mail/features/suppressions/`](../../../frontend/src/modules/mail/features/suppressions/) (`pages/SuppressionsPage.tsx`, `components/`)
+- Dashboard tests: [`frontend/src/modules/mail/features/suppressions/__tests__/suppressionsPanel.test.tsx`](../../../frontend/src/modules/mail/features/suppressions/__tests__/suppressionsPanel.test.tsx)
 
 ## Related
 

@@ -1,7 +1,7 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
-- **Implementation:** done (real SES verification waits on AWS, `IN-2`)
+- **Implementation:** done (real SES verification waits on the AWS setup in the [external track](../../roadmap/external-track.md))
 - **Milestone:** M1
 
 # Feature: Sending Domains (`mail`)

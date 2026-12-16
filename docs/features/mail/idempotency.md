@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-10
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M2
@@ -29,6 +29,7 @@ Makes `POST /v1/emails` safe to retry. A developer adds an `Idempotency-Key` hea
 | Kind | Name | Example |
 | :--- | :--- | :--- |
 | HTTP header on `POST /v1/emails` | `Idempotency-Key` | `Idempotency-Key: order-1042-receipt` |
+| HTTP header on `POST /v1/emails/batch` | `Idempotency-Key`, one for the whole batch | `Idempotency-Key: receipts-2026-12-14` ([batch send](batch-send.md)) |
 
 The key is 1–255 printable characters (letters, digits, spaces, and punctuation; no line breaks or non-Latin letters).
 

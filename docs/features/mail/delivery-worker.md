@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 - **Implementation:** implemented
 - **Milestone:** M1
@@ -15,7 +15,7 @@ The background job that takes a `queued` message from the [send API](send-email.
 | Caller | How they authenticate | Allowed |
 | :--- | :--- | :--- |
 | Send API | Queues the job after saving a message | Yes |
-| M2 recovery sweep | Re-queues messages stuck in `queued` | Yes, from M2 |
+| [Maintenance sweeps](sweeps.md) | Re-queue messages stuck in `queued`; settle ones stuck in `sending` | Yes |
 | People | — | No: nobody calls the worker directly |
 
 ## Needs (dependencies)
@@ -26,6 +26,7 @@ The background job that takes a `queued` message from the [send API](send-email.
 | `mail` | The sending domain's state ([ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)) | Only `VERIFIED` and `DEGRADED` domains of the message's workspace send ([domains](domains.md)) |
 | `billing` | Commit or release the quota the send API reserved | M1 stub does nothing; M4 makes it real (architecture rule 6) |
 | Settings | `MAIL_TRANSPORT`: `ses` or `mailpit` | Chooses where the email goes. Production refuses `mailpit` |
+| Settings | `AWS_SES_SEND_RATE_FALLBACK` (default 1) | Recipients per second when Amazon cannot be asked for the real rate ([ADR-0026](../../architecture/decisions/0026-send-retries-and-shared-rate-limit.md)) |
 | Celery and Redis | The `send` queue ([ADR-0006](../../architecture/decisions/0006-background-jobs.md)) | Runs the job |
 
 ## Inputs
@@ -33,6 +34,7 @@ The background job that takes a `queued` message from the [send API](send-email.
 | Kind | Name | Example |
 | :--- | :--- | :--- |
 | Background job | `send_message` on the `send` queue | `{ "workspace_id": "3f1e…", "message_id": "8c0b6f2e-…" }` |
+| Background job | A retry of `send_message` with `attempt`, after 5 s, 30 s, or 2 min | `{ …, "attempt": 1 }` |
 
 Only the two ids travel through Redis. The email itself stays in PostgreSQL, so nothing private sits in the queue.
 
@@ -41,7 +43,7 @@ Only the two ids travel through Redis. The email itself stays in PostgreSQL, so 
 | Kind | What | Example |
 | :--- | :--- | :--- |
 | Email sent | A standard email with an HTML part, a plain-text part, or both | To Amazon SES, or to Mailpit at `http://localhost:8025` |
-| Data written | The message's status, SES message id, send time, or error | `sent`, `0102018c…` |
+| Data written | The message's status, SES message id, send time, or error; `send_attempts` counts tries | `sent`, `0102018c…` |
 | SES tag | `lakio_message_id` on every SES send | Lets [SES feedback](ses-feedback.md) find the message |
 | SES configuration set | `AWS_SES_CONFIGURATION_SET`, when set | Its event destination sends Amazon's reports to Lakio ([ADR-0022](../../architecture/decisions/0022-ses-feedback-through-signed-sns.md)) |
 
@@ -95,9 +97,13 @@ Every change goes through the status machine ([ADR-0021](../../architecture/deci
 | Message already claimed or not found | Nothing | Job ends quietly |
 | Workspace paused or domain lost after the request | Status `failed`, code `WORKSPACE_NOT_ACTIVE` or `DOMAIN_NOT_VERIFIED` | Nothing sent |
 | A recipient was blocked after the request was accepted | Status `failed`, code `RECIPIENT_SUPPRESSED` | Nothing sent; quota given back ([suppressions](suppressions.md)) |
-| SES refuses the email | Status `failed`, code `SES_REJECTED` with Amazon's reason | Logged without the body |
-| SES slow, throttling, or unreachable | Status `failed`, code `TRANSPORT_ERROR` | M2 adds safe retries (`EM-7`) |
-| Worker crashes mid-job | Message stays in `queued` or `sending` | Redis re-delivers the job (crash-safe settings). A message stuck in `sending` is a known gap until M2 |
+| SES refuses the email, or the account is paused | Status `failed`, code `SES_REJECTED` with Amazon's reason | Never retried; logged without the body |
+| The account's daily quota is used up | Status `failed`, code `SES_DAILY_QUOTA_EXCEEDED` | Never retried |
+| SES too busy, a 5xx error, or the connection never opened | Stays `sending` while waiting | Tried again after 5 s, 30 s, and 2 min; after the fourth try `failed`, code `TRANSPORT_ERROR`, quota released ([ADR-0026](../../architecture/decisions/0026-send-retries-and-shared-rate-limit.md)) |
+| Lakio's shared speed limit stays full for 10 s | Stays `sending` | Counts as a retry (`RATE_LIMITED`) |
+| File storage unreachable, or an [attachment](attachments.md) file missing | Stays `sending`, or `failed` with `ATTACHMENT_MISSING` | Unreachable is a retry (`STORAGE_ERROR`); a missing file is never sent without it |
+| Connection dropped after Amazon may have the email | Status `failed`, code `SEND_OUTCOME_UNKNOWN` | Never retried, so it cannot arrive twice; Amazon's report corrects it if it was sent |
+| Worker crashes mid-job | Message stays in `queued` or `sending` | Redis re-delivers the job (crash-safe settings). After 10 minutes in `sending` the [sweep](sweeps.md) marks it `failed` (`SEND_OUTCOME_UNKNOWN`) and never re-sends it |
 
 ## Security and tenancy
 
@@ -111,7 +117,8 @@ Every change goes through the status machine ([ADR-0021](../../architecture/deci
 ## How it works (concepts)
 
 - **Crash-safe jobs:** a job is removed from Redis only after it finishes, and a crashed worker's job goes back on the queue ([background jobs](../../development/concepts.md#sending-m1)).
-- **The claim:** "change it only if it is still `queued`" makes running the same job twice harmless. Plunk does the same check before sending.
+- **The claim:** "change it only if it is still `queued`" makes running the same job twice harmless. Plunk does the same check before sending. A retry claims its try with the `send_attempts` counter, so two copies of one retry never both send.
+- **Retries and the speed limit:** only errors where Amazon certainly did not take the email are retried, and Amazon's toolkit never retries on its own. All workers share one allowance of recipients per second, read from Amazon every 10 minutes ([ADR-0026](../../architecture/decisions/0026-send-retries-and-shared-rate-limit.md)).
 - **Stand-ins:** in tests, a fake Amazon (moto) answers in memory. In development, Mailpit catches every email in a local inbox. Same code path, different last step.
 
 ## Decisions and rejected alternatives
@@ -123,7 +130,8 @@ Every change goes through the status machine ([ADR-0021](../../architecture/deci
 | Conditional claim before sending | Duplicate jobs never double-send | Trust the queue to deliver once | [ADR-0006](../../architecture/decisions/0006-background-jobs.md) |
 | moto for tests, Mailpit for development | Work continues before the AWS account exists | Wait for AWS; mock every call by hand | `IN-8` |
 | Add a `failed` status | A message the worker gives up on has an honest final state, so the M2 sweep never retries it forever | Leave it in `sending` | `WK-3` |
-| No retries in M1 | Safe retries need the M2 rules | Retry everything now | `EM-7`, owner 2026-12-06 |
+| Retry only "Amazon certainly did not take it", 4 tries over about 2.5 minutes | A login code still arrives in time, and never twice | No retries (Plunk in practice); 5 tries over 15 minutes | `EM-7`, [ADR-0026](../../architecture/decisions/0026-send-retries-and-shared-rate-limit.md) |
+| One speed limit for all workers, rate read from Amazon | Never faster than Amazon allows; rises by itself | A fixed setting only | `WK-2`, [ADR-0026](../../architecture/decisions/0026-send-retries-and-shared-rate-limit.md) |
 | A hidden `X-Lakio-Message-Id` header on every email | Support can match a recipient's complaint to our record | Rely on the SES tag only | Owner, 2026-12-06 |
 
 ## Tests that prove it
@@ -136,24 +144,28 @@ Every change goes through the status machine ([ADR-0021](../../architecture/deci
 - [x] An SES error ends `failed` with the error recorded and no body or recipient in the logs, even at DEBUG level
 - [x] The built email has the right sender, recipients, subject, and parts, and non-Latin names and subjects are encoded safely
 - [x] Quota is committed on success and released on failure
+- [x] A busy Amazon is retried after 5 s, 30 s, and 2 min, then `failed` after four tries; 5xx errors and never-opened connections are retried too
+- [x] Rejections, a paused account, and a used-up daily quota are never retried; a timeout after Amazon may have the email becomes `SEND_OUTCOME_UNKNOWN` and is never retried
+- [x] Amazon's toolkit never retries on its own; two copies of one retry, or a stale first-try job, send only once; every retry re-checks the suppression list
+- [x] All workers share one allowance of recipients per second; an oversized email goes alone; a full limiter gives up after 10 s and the try is retried; the rate comes from Amazon and is remembered for 10 minutes, with a fallback; Mailpit has no limit
 - [x] The job is queued on the `send` queue only after the save commits, and not at all if it rolls back
 - [x] In `mailpit` mode the email reaches the local inbox (manual check, 2026-12-06: `curl` to `POST /v1/emails`, status `sent` within two seconds, email shown in Mailpit)
 
 ## Known gaps
 
-- No retries, no recovery sweep, no stuck-in-`sending` handling: M2 (`EM-7`).
-- Bounces, complaints, and deliveries: M2.
+- Bounces, complaints, and deliveries are handled by [SES feedback](ses-feedback.md), not the worker.
 - Priority between API mail and later campaign mail: v2 adds those queues.
-- A timeout after SES may already have accepted the email is recorded as `failed`; M2 settles it from SES events (`EM-7`).
+- Per-customer speed limits: M5 (architecture rule 9).
 
 ## Where the code is
 
-- Send job: [`backend/apps/mail/features/sending/tasks.py`](../../../backend/apps/mail/features/sending/tasks.py)
+- Send job and retries: [`backend/apps/mail/features/sending/tasks.py`](../../../backend/apps/mail/features/sending/tasks.py)
+- Shared speed limit: [`backend/apps/mail/features/sending/rate_limit.py`](../../../backend/apps/mail/features/sending/rate_limit.py)
 - Email builder and the SES and Mailpit transports: [`backend/apps/mail/features/sending/delivery.py`](../../../backend/apps/mail/features/sending/delivery.py)
 - Queueing after commit and the quota reservation: [`backend/apps/mail/features/sending/services.py`](../../../backend/apps/mail/features/sending/services.py)
 - Queues, routing, and logging limits: [`backend/config/settings/base.py`](../../../backend/config/settings/base.py)
 - Billing stub: [`backend/apps/billing/facade.py`](../../../backend/apps/billing/facade.py)
-- Tests: [`backend/apps/mail/tests/test_delivery_worker.py`](../../../backend/apps/mail/tests/test_delivery_worker.py)
+- Tests: [`backend/apps/mail/tests/test_delivery_worker.py`](../../../backend/apps/mail/tests/test_delivery_worker.py), [`backend/apps/mail/tests/test_send_retries.py`](../../../backend/apps/mail/tests/test_send_retries.py)
 
 ## Related
 

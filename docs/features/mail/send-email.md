@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 - **Implementation:** partial
 - **Milestone:** M1
@@ -114,7 +114,7 @@ Every other move is refused: status never moves backwards, and a late or repeate
 | What goes wrong | What the caller sees | What the system does |
 | :--- | :--- | :--- |
 | Bad, revoked, or expired key | `401 INVALID_API_KEY` | Nothing written |
-| Request over 3 MB | `413 REQUEST_TOO_LARGE` | Refused before the body is read; the exact 1 MB body rule applies after |
+| Request over 18 MB | `413 REQUEST_TOO_LARGE` | Refused before the body is read; the exact 1 MB body and 10 MB [attachment](attachments.md) rules apply after |
 | `lk_test_` key (send or status check) | `403 TEST_KEY_NOT_SUPPORTED_YET` | Nothing written |
 | Key has neither `sending_access` nor `full_access` | `403 INSUFFICIENT_SCOPE` | Nothing written |
 | Workspace `SANDBOX` or `PENDING_REVIEW` | `403 WORKSPACE_NOT_ACTIVE` ("submit your workspace for review to send live") | Nothing written |
@@ -136,7 +136,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 - Only the API key plane reaches `/v1`; a dashboard session cookie is ignored there ([two auth planes](../../development/concepts.md#foundations-m0)).
 - The workspace comes from the key, never from the request body. Every lookup is workspace-scoped, and another workspace's message is a `404`, never a `403`.
 - The worker re-checks the workspace and domain before sending, so a workspace paused after the request still does not send.
-- Header fields are checked for line breaks before saving. The HTML is stored exactly as sent and never shown in the dashboard in M1 (the Sandbox Inbox in M3 adds safe viewing).
+- Header fields are checked for line breaks before saving. The HTML is stored exactly as sent and shown only in the dashboard Logs page, inside a locked frame and never to `VIEWER` ([logs](logs.md)).
 - Logs never contain the email body.
 - Status changes go through one workspace-scoped function; a move with another workspace's id finds nothing, and a late, repeated, or forged update cannot move a message backwards (security review 2026-12-11, checklist C "status only moves forward": no problems found; signature checks on Amazon's reports come with SES feedback).
 - Security checklist sections A (API keys), B (tenancy), and C (background jobs) apply ([security guidelines](../../development/security-guidelines.md)).
@@ -157,7 +157,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 | Live send needs an `ACTIVE` workspace | New workspaces are vetted before reaching real inboxes | Allow `SANDBOX` to send live | [ADR-0008](../../architecture/decisions/0008-workspace-ownership-and-lifecycle.md) |
 | Refuse `lk_test_` keys until M3 | Nobody thinks a test email went somewhere | Send test mail live; silently drop it | Owner, 2026-12-06 |
 | Up to 50 recipients in `to`; `cc`/`bcc` in M2 | Amazon's per-message limit | No limit; `cc`/`bcc` now | Owner, 2026-12-06 |
-| `html` plus `text` at most 1 MB | Ample for transactional mail; attachments come in M2 | Amazon's 40 MB raw limit | Owner, 2026-12-06 |
+| `html` plus `text` at most 1 MB | Ample for transactional mail; files go in [attachments](attachments.md) | Amazon's 40 MB raw limit | Owner, 2026-12-06 |
 | Answer `202` with the id and `queued` | Honest: accepted, not yet sent | `200 OK` as if already sent | Owner, 2026-12-06 |
 | Status only moves forward; stronger Amazon outcome wins; most serious outcome across addresses (M2) | A late report can never hide a bounce or complaint | First outcome final; last report wins; per-address status now | [ADR-0021](../../architecture/decisions/0021-message-status-machine.md) |
 | A retry with the same `Idempotency-Key` replays the first answer (M2) | The customer's code learns the email id it missed; never sends twice | `409` on every repeat (Plunk) | [ADR-0020](../../architecture/decisions/0020-idempotency-replays-the-original-response.md) |
@@ -166,7 +166,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 
 - [x] A valid request saves one `queued` message and returns `202` with its id
 - [x] The send job is queued only after the commit, and not at all when the save fails (`WK-6`)
-- [x] A request over 3 MB is refused unread; 1 MB of Amharic text still fits after JSON escaping
+- [x] A request over 18 MB is refused unread; 1 MB of Amharic text still fits after JSON escaping
 - [x] Each failure case above returns its code and writes nothing
 - [x] A line break in `from`, `to`, `subject`, or `reply_to` is refused
 - [x] A key from workspace A cannot read workspace B's message (`404`)
@@ -177,7 +177,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 
 ## Known gaps
 
-- `cc`/`bcc`, attachments, batch sends, and retries of SES errors arrive in M2.
+- `cc`/`bcc` are not supported yet. [Attachments](attachments.md), [batch sends](batch-send.md), and retries of SES errors are built (M2).
 - Rate limits arrive in M5.
 
 ## Where the code is
@@ -190,7 +190,7 @@ The domain rule applies everywhere, local stand-in mode included; locally, [Doma
 
 ## Related
 
-- [Delivery worker](delivery-worker.md), [idempotency](idempotency.md), [SES feedback](ses-feedback.md), [suppressions](suppressions.md)
+- [Batch send](batch-send.md) (up to 100 emails per request), [delivery worker](delivery-worker.md), [idempotency](idempotency.md), [SES feedback](ses-feedback.md), [suppressions](suppressions.md)
 - [API keys](../accounts/api-keys.md), [workspaces](../accounts/workspaces.md)
 - [ADR-0006](../../architecture/decisions/0006-background-jobs.md), [ADR-0016](../../architecture/decisions/0016-sending-domain-states.md)
 - [M1 milestone](../../roadmap/m1-first-email.md)

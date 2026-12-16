@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 
 # M2: Reliable Delivery
@@ -24,7 +24,7 @@ Sending is safe to retry, survives SES errors, and learns from bounces and compl
 | Status machine | Message status only moves forward: `queued` → `sending` → `sent` → `delivered` / `bounced` / `complained`, or `failed`. | `mail` | in `send-email.md` |
 | Suppression list | Hard bounces and complaints block the address for that workspace; members can see why and clear an accidental bounce (never a complaint). Dashboard page. | `mail` | `features/mail/suppressions.md` |
 | Maintenance sweeps | Self-healing jobs for stuck messages, expired idempotency keys, and old data. Stuck API emails are re-queued after about a minute ([ADR-0006](../architecture/decisions/0006-background-jobs.md)). | `mail` | `features/mail/sweeps.md` |
-| Dashboard: Messages | Search messages and open one to see its event timeline. | frontend | in `send-email.md` |
+| Dashboard: Messages | Search messages and open one to see its event timeline. | `mail`, frontend | `features/mail/logs.md` |
 
 ## Out of scope
 
@@ -36,7 +36,7 @@ Sending is safe to retry, survives SES errors, and learns from bounces and compl
 
 ## Questions to decide first
 
-`EM-1`, `EM-5`, `EM-6`, `EM-7`, `EM-9`, `EM-10`, `EM-11`, `EM-12`, `EM-13`, `WK-2`, `WK-3`, `WK-4`, `WK-6`, `SC-8`.
+`EM-1`, `EM-5`, `EM-6`, `EM-7`, `EM-9`, `EM-10`, `EM-11`, `EM-12`, `EM-13`, `EM-14`, `WK-2`, `WK-3`, `WK-4`, `WK-6`, `WK-8`, `SC-8`.
 
 ## Concepts to understand
 
@@ -55,16 +55,16 @@ Sending to the SES bounce simulator suppresses the address, and a retried reques
 ## Checklist
 
 - [ ] Decide the questions above
-- [ ] Write the feature files listed above
+- [x] Write the feature files listed above
 - [x] Idempotency, with tests
-- [ ] Batch send, with tests
-- [ ] Attachments in object storage, with tests
-- [ ] Retry rules and shared SES rate limit, with tests
+- [x] Batch send, with tests
+- [x] Attachments in object storage, with tests
+- [x] Retry rules and shared SES rate limit, with tests
 - [x] SES feedback endpoint with signature verification, with tests
 - [x] Status machine rejects backward moves, with tests
 - [x] Suppression list, lookup, and safe override, with tests
-- [ ] Maintenance sweeps, with tests
-- [ ] Dashboard: Messages list and detail, Suppressions page
+- [x] Maintenance sweeps, with tests
+- [x] Dashboard: Messages list and detail, Suppressions page
 - [x] Stand-in demo works (sample bounce message suppresses the address): `test_stand_in_demo_sample_bounce_blocks_the_next_send`
 - [ ] Waiting on AWS: exit demo works with the real bounce simulator
 - [ ] Security checklist reviewed for webhook and mail changes
