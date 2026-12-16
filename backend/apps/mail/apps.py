@@ -15,3 +15,4 @@ class MailConfig(AppConfig):
         from apps.mail.features.domains import tasks as domain_tasks  # noqa: F401
         from apps.mail.features.sending import tasks  # noqa: F401
         from apps.mail.features.sns_feedback import tasks as feedback_tasks  # noqa: F401
+        from apps.mail.features.sweeps import tasks as sweep_tasks  # noqa: F401
