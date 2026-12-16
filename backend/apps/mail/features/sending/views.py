@@ -20,6 +20,8 @@ from apps.mail.features.sending.authentication import (
 )
 from apps.mail.features.sending.serializers import (
     MessageStatusSerializer,
+    SendBatchResponseSerializer,
+    SendBatchSerializer,
     SendEmailResponseSerializer,
     SendEmailSerializer,
 )
@@ -64,7 +66,7 @@ class EmailSendView(APIView):
             401: _UNAUTHORIZED,
             413: OpenApiResponse(
                 response=ErrorEnvelopeSerializer,
-                description="`REQUEST_TOO_LARGE`: over 3 MB, refused before reading.",
+                description="`REQUEST_TOO_LARGE`: over 18 MB, refused before reading.",
             ),
             403: OpenApiResponse(
                 response=ErrorEnvelopeSerializer,
@@ -86,6 +88,13 @@ class EmailSendView(APIView):
                     "`IDEMPOTENCY_KEY_MISMATCH`: the key was used for a different request."
                 ),
             ),
+            503: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description=(
+                    "`STORAGE_UNAVAILABLE`: attachments could not be stored; nothing was "
+                    "saved or sent. Retry."
+                ),
+            ),
         },
     )
     def post(self, request: Request) -> Response:
@@ -103,6 +112,97 @@ class EmailSendView(APIView):
                 dict(SendEmailResponseSerializer(message).data),
                 (message.id),
             )
+
+        if key is None:
+            status_code, body, _ = perform()
+            return Response(body, status=status_code)
+
+        outcome = idempotency.run_once(
+            workspace_id=principal.workspace_id,
+            key=key,
+            request_fingerprint=idempotency.fingerprint(
+                method=request.method or "POST", path=request.path, data=request.data
+            ),
+            perform=perform,
+        )
+        headers = {idempotency.REPLAYED_HEADER: "true"} if outcome.replayed else None
+        return Response(outcome.body, status=outcome.status_code, headers=headers)
+
+
+class EmailBatchView(APIView):
+    """Accept up to 100 emails in one request, all or nothing (EM-10)."""
+
+    authentication_classes = (V1ApiKeyAuthentication,)
+    permission_classes = (HasApiKey,)
+
+    @extend_schema(
+        tags=["Emails"],
+        summary="Send a batch of emails",
+        description=(
+            "Checks every email first, then saves all of them, or none: one problem in any "
+            "email refuses the whole batch, and the error names each problem by the email's "
+            "position (0-based). Each email follows the single-send rules; up to 100 emails "
+            "and 10 MB per request. `202` lists each email's id in the order sent. One "
+            "`Idempotency-Key` covers the whole batch."
+        ),
+        parameters=[
+            OpenApiParameter(
+                name=idempotency.HEADER,
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.HEADER,
+                required=False,
+                description="1-255 printable ASCII characters, unique per batch.",
+            )
+        ],
+        request=SendBatchSerializer,
+        responses={
+            202: SendBatchResponseSerializer,
+            400: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="Validation error; `details.emails` names each email by position.",
+            ),
+            401: _UNAUTHORIZED,
+            403: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description=(
+                    "`TEST_KEY_NOT_SUPPORTED_YET`, `INSUFFICIENT_SCOPE`, `WORKSPACE_DISABLED`, "
+                    "`WORKSPACE_NOT_ACTIVE`, or `DOMAIN_NOT_VERIFIED` (positions in "
+                    "`details.emails`)."
+                ),
+            ),
+            409: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="`IDEMPOTENCY_REQUEST_IN_PROGRESS`.",
+            ),
+            413: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description="`REQUEST_TOO_LARGE`: over 10 MB, refused before reading.",
+            ),
+            422: OpenApiResponse(
+                response=ErrorEnvelopeSerializer,
+                description=(
+                    "`RECIPIENT_SUPPRESSED` (each blocked address with its email's position) "
+                    "or `IDEMPOTENCY_KEY_MISMATCH`."
+                ),
+            ),
+        },
+    )
+    def post(self, request: Request) -> Response:
+        principal = get_principal(request)
+        services.ensure_may_send(principal)
+        services.ensure_request_size(
+            request.META.get("CONTENT_LENGTH"), limit=services.MAX_BATCH_REQUEST_BYTES
+        )
+        key = idempotency.read_key(request.headers)
+        serializer = SendBatchSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        def perform() -> tuple[int, dict[str, Any], uuid.UUID | None]:
+            messages = services.create_messages(
+                principal=principal, items=serializer.validated_data["emails"]
+            )
+            body = {"data": [dict(SendEmailResponseSerializer(m).data) for m in messages]}
+            return status.HTTP_202_ACCEPTED, body, None
 
         if key is None:
             status_code, body, _ = perform()
