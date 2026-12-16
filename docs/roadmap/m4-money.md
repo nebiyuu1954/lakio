@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 
 # M4: Money
@@ -41,7 +41,7 @@ A ledger (why balances are calculated from entries, never edited); locking a dat
 
 ## Risks
 
-R2 (USD vs ETB), R6 (fake receipts). Background: [pricing and margins](../research/market/pricing-and-margins.md) and [Ethiopian payments, VAT, and withholding](../research/market/ethiopia-economics-and-compliance.md).
+R2 (USD vs ETB), R6 (fake receipts). Background: [competitor pricing and margins](../research/market/pricing.md) and [Ethiopian payments, VAT, and withholding](../research/market/ethiopia-economics-and-compliance.md).
 
 ## Exit demo
 

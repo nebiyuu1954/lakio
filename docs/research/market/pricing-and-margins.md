@@ -1,7 +1,9 @@
-- **Status:** snapshot
-- **Last reviewed:** 2026-12-06
+- **Status:** superseded
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 - **Source:** "Local Email Gateway Blueprint" research report, November 2026 (Revision 2)
+
+> **Superseded on 2026-12-16** by [`pricing.md`](pricing.md), which re-checks every price, replaces the cost model below, and adds Postmark, Mailgun, SendGrid, Brevo, and useSend. Kept as history; do not build on it.
 
 > **Research, not decisions.** Prices, exchange rates, tax rules, and AWS terms here were true when researched (November 2026) and change often. Check them again before building on them. What Lakio decided lives in [`docs/architecture/decisions/`](../../architecture/decisions/README.md) and [`docs/roadmap/`](../../roadmap/README.md). Numbers in square brackets point to [`sources.md`](sources.md).
 
