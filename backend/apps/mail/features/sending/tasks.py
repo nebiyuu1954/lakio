@@ -11,13 +11,17 @@ from django.utils import timezone
 from apps.accounts.facade import get_workspace_state
 from apps.billing.facade import commit_send_quota, release_send_quota
 from apps.mail.features.domains.services import domain_may_send
-from apps.mail.features.sending import delivery, status
+from apps.mail.features.sending import delivery, rate_limit, status
+from apps.mail.features.sending.services import SEND_QUEUE
 from apps.mail.features.suppressions.services import suppressed_among
 from apps.mail.models import Message
 
 logger = logging.getLogger(__name__)
 
 SEND_MESSAGE_TASK = "mail.send_message"
+# Waits before the 2nd, 3rd, and 4th try when Amazon is busy (EM-7, ADR-0026): about
+# 2.5 minutes in all, so a login code still arrives while it is useful.
+RETRY_DELAYS_SECONDS = (5, 30, 120)
 
 
 def _fail(message: Message, *, code: str, reason: str) -> None:
@@ -39,16 +43,56 @@ def _fail(message: Message, *, code: str, reason: str) -> None:
     )
 
 
+def _claim(ws_id: uuid.UUID, msg_id: uuid.UUID, attempt: int) -> bool:
+    """Take this message for one try; only one job can win each try.
+
+    The first try moves it `queued` -> `sending` (ADR-0006). A retry finds it still in
+    `sending` and takes it only if `send_attempts` is the count it was scheduled after.
+    """
+    if attempt == 0:
+        return status.move(
+            workspace_id=ws_id, message_id=msg_id, to=Message.Status.SENDING, send_attempts=1
+        )
+    return bool(
+        Message.objects.for_workspace(ws_id)
+        .filter(pk=msg_id, status=Message.Status.SENDING, send_attempts=attempt)
+        .update(send_attempts=attempt + 1, updated_at=timezone.now())
+    )
+
+
+def _retry_or_fail(message: Message, error: delivery.DeliveryError) -> None:
+    """Schedule the next try after a wait, or give up after the last one."""
+    tries = message.send_attempts
+    if tries > len(RETRY_DELAYS_SECONDS):
+        _fail(
+            message,
+            code=error.code,
+            reason=f"Gave up after {tries} tries: {error.reason}",
+        )
+        return
+    send_message.apply_async(
+        args=[str(message.workspace_id), str(message.id)],
+        kwargs={"attempt": tries},
+        countdown=RETRY_DELAYS_SECONDS[tries - 1],
+        queue=SEND_QUEUE,
+    )
+    logger.warning(
+        "Send will be retried [workspace=%s message=%s try=%s code=%s]",
+        message.workspace_id,
+        message.id,
+        tries,
+        error.code,
+    )
+
+
 @shared_task(name=SEND_MESSAGE_TASK)  # type: ignore[untyped-decorator]
-def send_message(workspace_id: str, message_id: str) -> None:
-    """Claim one queued message, re-check that it may send, and send it."""
+def send_message(workspace_id: str, message_id: str, attempt: int = 0) -> None:
+    """Claim one message for one try, re-check that it may send, and send it."""
     ws_id = uuid.UUID(workspace_id)
     msg_id = uuid.UUID(message_id)
     scoped = Message.objects.for_workspace(ws_id)
 
-    # Claim: only one run can move it from `queued` to `sending` (ADR-0006).
-    claimed = status.move(workspace_id=ws_id, message_id=msg_id, to=Message.Status.SENDING)
-    if not claimed:
+    if not _claim(ws_id, msg_id, attempt):
         logger.info("Message not claimable, skipping [workspace=%s message=%s]", ws_id, msg_id)
         return
     message: Message = scoped.get(pk=msg_id)
@@ -80,10 +124,34 @@ def send_message(workspace_id: str, message_id: str) -> None:
         )
         return
 
+    # One speed limit for all workers, counted per recipient as Amazon counts (WK-2).
+    if not rate_limit.acquire(len(message.to)):
+        _retry_or_fail(
+            message,
+            delivery.DeliveryError(
+                "RATE_LIMITED",
+                "Lakio's shared sending speed limit stayed full.",
+                delivery.DeliveryError.RETRY,
+            ),
+        )
+        return
+
     try:
         result = delivery.deliver(message)
     except delivery.DeliveryError as exc:
-        _fail(message, code=exc.code, reason=exc.reason)
+        if exc.outcome == delivery.DeliveryError.RETRY:
+            _retry_or_fail(message, exc)
+        elif exc.outcome == delivery.DeliveryError.UNKNOWN:
+            _fail(
+                message,
+                code=delivery.SEND_OUTCOME_UNKNOWN,
+                reason=(
+                    "The connection dropped after the email may have reached Amazon. "
+                    "It was not sent again, so it cannot arrive twice."
+                ),
+            )
+        else:
+            _fail(message, code=exc.code, reason=exc.reason)
         return
 
     status.move(

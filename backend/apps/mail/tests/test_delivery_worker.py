@@ -191,20 +191,13 @@ def test_ses_rejection_fails_and_never_logs_the_body(
     [
         (
             ClientError(
-                {"Error": {"Code": "TooManyRequestsException", "Message": "Slow down"}},
-                "SendEmail",
-            ),
-            "TRANSPORT_ERROR",
-        ),
-        (
-            ClientError(
                 {"Error": {"Code": "MessageRejected", "Message": "Rejected"}},
                 "SendEmail",
             ),
             "SES_REJECTED",
         ),
     ],
-    ids=["throttled", "rejected"],
+    ids=["rejected"],
 )
 def test_ses_errors_are_recorded(
     queued: Callable[..., Message],
@@ -257,18 +250,27 @@ def test_mailpit_mode_delivers_to_the_local_inbox(
     assert to_addrs == ["abebe@example.com"]
 
 
-def test_mailpit_unreachable_is_a_transport_error(
+def test_mailpit_unreachable_is_retried_then_a_transport_error(
     queued: Callable[..., Message], settings: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings.MAIL_TRANSPORT = "mailpit"
+    attempts: list[int] = []
 
     def _refuse(*args: Any, **kwargs: Any) -> Any:
+        attempts.append(1)
         raise ConnectionRefusedError
 
     monkeypatch.setattr(smtplib, "SMTP", _refuse)
+    # Run each scheduled retry straight away instead of after its wait.
+    monkeypatch.setattr(
+        tasks.send_message,
+        "apply_async",
+        lambda args, kwargs, **options: tasks.send_message(*args, **kwargs),
+    )
 
     message = _run(queued())
 
+    assert len(attempts) == 4
     assert message.status == Message.Status.FAILED
     assert message.error_code == "TRANSPORT_ERROR"
 
