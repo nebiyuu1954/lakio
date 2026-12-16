@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 
 # Architecture Decision Records (ADRs)
@@ -36,3 +36,7 @@ This directory is the **single source of truth** for cross-cutting architectural
 | [0021](0021-message-status-machine.md) | Message Status Machine | `accepted` | 2026-12-11 |
 | [0022](0022-ses-feedback-through-signed-sns.md) | SES Feedback Through Signed SNS Messages | `accepted` | 2026-12-11 |
 | [0023](0023-per-workspace-suppression-list.md) | Per-Workspace Suppression List | `accepted` | 2026-12-11 |
+| [0024](0024-email-bodies-hidden-from-viewers.md) | Email Bodies Hidden from Viewers in the Dashboard Logs | `accepted` | 2026-12-11 |
+| [0025](0025-maintenance-sweeps-and-retention.md) | Maintenance Sweeps and Data Retention | `accepted` | 2026-12-14 |
+| [0026](0026-send-retries-and-shared-rate-limit.md) | Send Retries and One Shared Sending Speed Limit | `accepted` | 2026-12-14 |
+| [0027](0027-attachments-in-private-object-storage.md) | Attachments in Private Object Storage | `accepted` | 2026-12-14 |

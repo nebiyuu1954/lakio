@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-11
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -58,7 +58,7 @@ Plunk was checked at commit `7e18c17` (2026-11-26), mostly `apps/api/package.jso
 | Cache | Redis through Django's cache | Sessions, throttles, short-lived data | Redis (`ioredis`) | Built |
 | Sending email | Amazon SES v2 through the AWS SDK for Python (`boto3`) | Cheapest reliable sending at scale ([EM-4](../../product/open-questions-and-risks.md#m1-first-email)) | Amazon SES (`@aws-sdk/client-ses`) | Planned M1 |
 | Delivery events | SES → SNS → a signed HTTPS endpoint, applied on the `feedback` queue | Bounces and complaints arrive in seconds ([ADR-0022](../decisions/0022-ses-feedback-through-signed-sns.md)) | SNS webhook, applied in the request | Built (M2) |
-| File storage | S3-compatible storage (MinIO locally) with short-lived signed links | Files never sit in the database | S3 client plus `multer` uploads | Planned M2 |
+| File storage | Private S3-compatible storage (MinIO locally) through `boto3`; no public links | Files never sit in the database ([ADR-0027](../decisions/0027-attachments-in-private-object-storage.md)) | S3 client plus `multer` uploads | Built (M2: attachments) |
 | Outbound webhooks | "Standard Webhooks" signatures with retries | A public, documented format ([DX-2](../../product/open-questions-and-risks.md#m3-developer-experience)) | Signed webhooks from workflows | Planned M3 |
 | Staff tools | Django Admin | Free, secure staff screens for review, top-ups, and pausing | Not checked | Built (basic) |
 
@@ -70,5 +70,5 @@ Plunk was checked at commit `7e18c17` (2026-11-26), mostly `apps/api/package.jso
 | Logs | Python logging with the request id | Standard and simple | `signale` and `morgan` logs, plus every API request saved to the database | Built (basic) |
 | API request log | Saved per `/v1` call, written after the response | Customers can debug their own calls ([DX-4](../../product/open-questions-and-risks.md#m3-developer-experience)) | Saved for every request (`requestLogger.ts`) | Planned M3 |
 | Error tracking | Sentry | Alerts with full context | Not checked | Planned M5 |
-| Hosting | One server with Docker Compose | Simple and cheap for v1 ([IN-1](../../product/open-questions-and-risks.md#m5-ops--abuse)) | Docker image and Compose | Open |
+| Hosting | One Contabo server in Germany with Docker Compose | Simple and cheap for v1 ([IN-1](../../product/open-questions-and-risks.md#m5-ops--abuse)) | Docker image and Compose | Decided |
 | Tests and checks | `pytest` on real PostgreSQL; `ruff`, `mypy`, `import-linter` | See [`standards-and-testing.md`](../../development/standards-and-testing.md) | Vitest | Built |

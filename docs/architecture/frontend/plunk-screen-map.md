@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -20,12 +20,12 @@ Which Plunk screen or part each logged-in Lakio screen mirrors, and what changes
 | :--- | :--- | :--- | :--- |
 | Workspace layout and sidebar | `components/DashboardLayout.tsx` | Workspace switcher with role badge and status dot; Lakio's mail links; **Soon** rows for unshipped screens | Built (M0) |
 | Overview | `pages/index.tsx`: greeting, stat cards, quick start, recent activity | Status banner instead of `HomeNotice`; stat cards show status, role, members, keys until delivery stats arrive (M3); quick start is verify domain (Soon) → create API key → invite team → go live; recent activity shows audit events until sending ships | Built (M0); stats in M3 |
-| Logs (sent messages) | `pages/activity/index.tsx` with `ActivityFeed`, `ActivityItem` | Messages and their delivery events; filters by status, domain, and key; `ACCOUNTANT` never sees it | M2–M3 |
-| Message detail and preview | `components/EmailPreviewModal.tsx` | Event timeline (queued → sent → delivered/bounced) next to the preview; HTML shown in a locked-down frame | M2–M3 |
+| Logs (sent messages) | `pages/activity/index.tsx` with `ActivityFeed`, `ActivityItem` | Messages and their delivery events; filters by status, domain, and key; `ACCOUNTANT` never sees it | Built (M2: status filter and search); key and domain filters in M3 |
+| Message detail and preview | `components/EmailPreviewModal.tsx` | Event timeline (queued → sent → delivered/bounced) next to the preview; HTML shown in a locked-down frame; `VIEWER` sees the timeline only ([logs](../../features/mail/logs.md)) | Built (M2) |
 | Sandbox Inbox | No direct screen; built from the Activity list plus `EmailPreviewModal` | Shows emails sent with `lk_test_` keys; nothing reaches SES | M3 |
 | Delivery stats | `pages/analytics/index.tsx`, `components/analytics/` (overview and deliverability tabs) | Delivery, bounce, and complaint rates only; engagement tabs wait for v2 | M3 |
 | Domains | `components/DomainsSettings.tsx` (a Settings tab in Plunk) | DNS records to copy, verification status (`PENDING`, `VERIFIED`, `DEGRADED`, `FAILED`); a Settings tab like Plunk's ([UI-1](../../product/open-questions-and-risks.md#m1-first-email)) | Built (M1) |
-| Suppressions | Plunk's list pages (`components/data-table/`) | Per-workspace bounce, complaint, and manual blocks; remove or add an address | M2 |
+| Suppressions | Plunk's list pages (`components/data-table/`) | Per-workspace bounce, complaint, and manual blocks; remove or add an address ([suppressions](../../features/mail/suppressions.md)) | Built (M2) |
 | Webhooks | Plunk's list and settings card patterns | Endpoints, signing secret shown once, delivery attempts | M3 |
 | Settings page frame | `pages/settings/index.tsx`: title, tab list with icons, one card per section | Tabs filtered by role ([`auth-and-routing.md`](auth-and-routing.md#what-each-role-sees)) | Built (M0) |
 | Settings → General | Settings `general` tab | Rename, submit for review, transfer ownership, archive (danger zone card) | Built (M0) |

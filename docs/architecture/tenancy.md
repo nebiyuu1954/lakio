@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-08
+- **Last reviewed:** 2026-12-14
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -52,6 +52,7 @@ Roles live only on the membership: one role per member, exactly one `OWNER` per 
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | See workspace overview and usage totals | | | ✅ | ✅ | ✅ |
 | See message logs, API logs, Sandbox Inbox | ✅ | ✅ | | ✅ | ✅ |
+| Read email bodies and attachment names in the logs ([ADR-0024](decisions/0024-email-bodies-hidden-from-viewers.md)) | | ✅ | | ✅ | ✅ |
 | Send email (live or sandbox) | | ✅ | | ✅ | ✅ |
 | Add and verify domains; manage webhooks | | ✅ | | ✅ | ✅ |
 | Delete domains ([ADR-0018](decisions/0018-sending-domain-ownership-and-removal.md)) | | | | ✅ | ✅ |
@@ -64,7 +65,7 @@ Roles live only on the membership: one role per member, exactly one `OWNER` per 
 | Manage members; see the audit log | | | | ✅ | ✅ |
 | Transfer ownership; archive the workspace | | | | | ✅ |
 
-- `ACCOUNTANT` never sees message content, recipients, or keys. `VIEWER` and `DEVELOPER` see delivery logs but not billing.
+- `ACCOUNTANT` never sees message content, recipients, or keys. `VIEWER` and `DEVELOPER` see delivery logs but not billing; `VIEWER` never sees email bodies.
 - Every member sees the workspace name, member count, and key count in settings.
 - v2 adds a `MARKETER` role for templates, contacts, and campaigns ([ADR-0009](decisions/0009-p0-delivery-core-scope.md)).
 - API keys use scopes instead of roles; the rules are in [ADR-0013](decisions/0013-api-key-lifecycle-scope-and-expiry.md).

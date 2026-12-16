@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -39,7 +39,7 @@ frontend/src/
 └── modules/          one folder per backend app                         ← mirrors backend/apps/
     ├── public/       landing page
     ├── accounts/     auth, workspaces, invitations, members, audit, API keys
-    ├── mail/         domains (M1); logs, suppressions, webhooks later
+    ├── mail/         domains (M1); logs, suppressions (M2); webhooks later
     └── billing/      placeholder until M4
 ```
 
@@ -76,7 +76,7 @@ Create only the files a feature uses. `marketing` and `workflows` modules are ad
 
 ## Look and feel, tools, and forms
 
-Every tool choice and the UI rules (colors, font, text sizes, buttons, icons, toasts, forms, loading and empty states, small screens) are in [`technology-and-ui.md`](technology-and-ui.md).
+Every tool choice and the UI rules (colors, font, text sizes, buttons, icons, toasts, forms, loading and empty states, small screens) are in [`technology-and-ui.md`](technology-and-ui.md). The public website's rules (larger type, page hierarchy, header, footer, code samples) are in [`website-ui.md`](website-ui.md).
 
 ## Naming
 

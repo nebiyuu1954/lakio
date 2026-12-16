@@ -1,5 +1,5 @@
 - **Status:** accepted
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-11
 - **Owner:** Nebiyu
 - **Implementation:** partial
 
@@ -64,9 +64,11 @@ Every error is turned into one typed error object (status, code, message, detail
 | `/workspaces/new` | Logged in | Create a workspace |
 | `/account` | Logged in | Change password, delete account |
 | `/workspaces/$workspaceId` | Members | Overview (workspace layout with the sidebar) |
+| `/workspaces/$workspaceId/logs?status=…&search=…&email=…` | `OWNER`, `ADMIN`, `DEVELOPER`, `VIEWER` | Emails and their timelines ([logs](../../features/mail/logs.md)); `?email=` opens one |
+| `/workspaces/$workspaceId/suppressions?reason=…&search=…` | `OWNER`, `ADMIN`, `DEVELOPER` | Blocked addresses ([suppressions](../../features/mail/suppressions.md)) |
 | `/workspaces/$workspaceId/settings?tab=…` | Members, per role | Tabs: General, Team & Invites, Domains ([domains](../../features/mail/domains.md)), Audit Trail, API Keys, Billing (M4) |
 
-Planned with their milestones: `logs`, `sandbox` (M2–M3), `suppressions` (M2), `webhooks` (M3). They appear in the sidebar as **Soon** until then.
+Planned with their milestones: `sandbox` and `webhooks` (M3). They appear in the sidebar as **Soon** until then.
 
 ## Guards
 
