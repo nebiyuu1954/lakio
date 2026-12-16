@@ -37,6 +37,8 @@ class SesReport(models.Model):
                 condition=models.Q(processed_at__isnull=True),
                 name="idx_sesreport_unprocessed",
             ),
+            # Daily retention sweep deletes reports by age (ADR-0025).
+            models.Index(fields=["received_at"], name="idx_sesreport_received"),
         )
 
     def __str__(self) -> str:

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import environ
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -40,6 +41,7 @@ INSTALLED_APPS: list[str] = [
 
 MIDDLEWARE: list[str] = [
     "core.middleware.RequestIDMiddleware",
+    "core.middleware.RequestSizeLimitMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -237,6 +239,15 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     # Ask SES about domains still waiting for their DNS records (ADR-0018, DM-7).
     "check-pending-domains": {"task": "mail.check_pending_domains", "schedule": 600.0},
+    # Maintenance sweeps (ADR-0025): self-healing every minute, tidying hourly and daily.
+    "sweep-stuck-queued": {"task": "mail.sweep_stuck_queued", "schedule": 60.0},
+    "sweep-stuck-sending": {"task": "mail.sweep_stuck_sending", "schedule": 60.0},
+    "sweep-unprocessed-reports": {"task": "mail.sweep_unprocessed_reports", "schedule": 60.0},
+    "sweep-expired-idempotency-keys": {
+        "task": "mail.sweep_expired_idempotency_keys",
+        "schedule": 3600.0,
+    },
+    "sweep-retention": {"task": "mail.sweep_retention", "schedule": crontab(hour=2, minute=30)},
 }
 
 # Outgoing customer email (IN-8). "ses" sends through Amazon SES; "mailpit" sends to the
@@ -269,14 +280,35 @@ def read_mail_transport(default: str) -> str:
 MAIL_TRANSPORT: str = read_mail_transport(default="ses")
 MAILPIT_SMTP_HOST: str = env.str("MAILPIT_SMTP_HOST", default="localhost")
 MAILPIT_SMTP_PORT: int = env.int("MAILPIT_SMTP_PORT", default=1025)
-AWS_SES_REGION: str = env.str("AWS_SES_REGION", default="eu-west-1")
+AWS_SES_REGION: str = env.str("AWS_SES_REGION", default="us-east-2")
 # SES configuration set whose event destination publishes delivery reports to SNS
 # (docs/features/mail/ses-feedback.md). Empty: sends carry none and no reports arrive.
 AWS_SES_CONFIGURATION_SET: str = env.str("AWS_SES_CONFIGURATION_SET", default="")
+# Used only when Amazon cannot be asked for the account's send rate (WK-2, ADR-0026).
+# Amazon's starting limit is 1 recipient per second.
+AWS_SES_SEND_RATE_FALLBACK: float = env.float("AWS_SES_SEND_RATE_FALLBACK", default=1.0)
 # The only SNS topics whose reports Lakio believes (ADR-0022). Empty: every report is refused.
 AWS_SNS_TOPIC_ARNS: list[str] = env.list("AWS_SNS_TOPIC_ARNS", default=[])
+# Request size caps (ADR-0027). Django's cap is the largest request Lakio accepts: a
+# single send with 10 MB of attachments. Only the send endpoints may use it; everything
+# else keeps Django's usual 2.5 MB (core.middleware.RequestSizeLimitMiddleware).
+DATA_UPLOAD_MAX_MEMORY_SIZE = 18 * 1024 * 1024
+DEFAULT_REQUEST_MAX_BYTES = 2_621_440
+LARGE_REQUEST_PATHS: tuple[str, ...] = ("/v1/emails",)
+
+# Private file storage for attachments (ADR-0027): S3 in production, MinIO locally.
+# Empty keys use Amazon's normal credential chain (such as the server's IAM role).
+S3_ENDPOINT_URL: str = env.str("S3_ENDPOINT_URL", default="")
+S3_REGION: str = env.str("S3_REGION", default="eu-west-1")
+S3_ACCESS_KEY_ID: str = env.str("S3_ACCESS_KEY_ID", default="")
+S3_SECRET_ACCESS_KEY: str = env.str("S3_SECRET_ACCESS_KEY", default="")
+S3_BUCKET_NAME: str = env.str("S3_BUCKET_NAME", default="lakio-attachments")
+# Create the bucket on first use. Local development only; production buckets are made
+# by hand with public access blocked.
+S3_CREATE_BUCKET: bool = False
 # Names no workspace may add as a sending domain, nor any subdomain of them:
 # Lakio's own domain and Amazon's (docs/features/mail/domains.md).
 MAIL_RESERVED_DOMAINS: list[str] = env.list(
-    "MAIL_RESERVED_DOMAINS", default=["lakio.et", "amazonses.com", "amazonaws.com"]
+    "MAIL_RESERVED_DOMAINS",
+    default=["lakio.et", "lakio.pro.et", "amazonses.com", "amazonaws.com"],
 )

@@ -202,3 +202,19 @@ def test_exception_handler_unhandled_500_even_in_debug() -> None:
         "details": {},
         "request_id": header_id,
     }
+
+
+@pytest.mark.django_db
+def test_requests_over_2_5_mb_are_refused_outside_the_send_endpoints() -> None:
+    from rest_framework.test import APIClient
+
+    resp = APIClient().post(
+        "/api/auth/login",
+        data="{}",
+        content_type="application/json",
+        CONTENT_LENGTH=str(2_621_440 + 1),
+    )
+
+    assert resp.status_code == 413
+    assert resp.json()["code"] == "REQUEST_TOO_LARGE"
+    assert resp.json()["request_id"]

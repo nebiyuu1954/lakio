@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import Q
 
 from core.tenancy import WorkspaceScopedModel
+
+if TYPE_CHECKING:
+    from django.db.models.fields.related_descriptors import RelatedManager
+
+    from apps.mail.models.attachment import Attachment
 
 MAX_RECIPIENTS = 50
 MAX_SUBJECT_LENGTH = 998
@@ -15,6 +22,8 @@ class Message(WorkspaceScopedModel):
 
     Change `status` only through `features/sending/status.move()` (ADR-0021).
     """
+
+    attachments: RelatedManager[Attachment]
 
     class Stream(models.TextChoices):
         TRANSACTIONAL = "transactional", "Transactional"
@@ -59,6 +68,11 @@ class Message(WorkspaceScopedModel):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     sent_at = models.DateTimeField(null=True, blank=True, default=None)
+    # How many times the worker has tried to hand it to the transport (ADR-0026). A retry
+    # job only runs if this still matches, so two copies of one retry can never both send.
+    send_attempts = models.PositiveSmallIntegerField(default=0)
+    # Set when the maintenance sweep erased `html` and `text` (body retention, ADR-0025).
+    body_erased_at = models.DateTimeField(null=True, blank=True, default=None)
 
     class Meta:
         indexes = (
@@ -70,6 +84,11 @@ class Message(WorkspaceScopedModel):
                 fields=["status", "created_at"],
                 condition=Q(status__in=["queued", "sending"]),
                 name="idx_message_unfinished",
+            ),
+            models.Index(
+                fields=["created_at"],
+                condition=Q(body_erased_at__isnull=True),
+                name="idx_message_body_kept",
             ),
             models.Index(
                 fields=["ses_message_id"],
@@ -93,7 +112,7 @@ class Message(WorkspaceScopedModel):
                 name="message_status_valid",
             ),
             models.CheckConstraint(
-                condition=~Q(html="") | ~Q(text=""),
+                condition=~Q(html="") | ~Q(text="") | Q(body_erased_at__isnull=False),
                 name="message_has_body",
             ),
             models.CheckConstraint(

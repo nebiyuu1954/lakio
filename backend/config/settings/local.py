@@ -10,3 +10,6 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Customer email goes to the local catch-all inbox unless .env says otherwise (IN-8).
 MAIL_TRANSPORT = read_mail_transport(default="mailpit")
+
+# MinIO starts empty: make the attachments bucket on first use.
+S3_CREATE_BUCKET = True
