@@ -1,5 +1,5 @@
 - **Status:** snapshot
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-16
 - **Owner:** Nebiyu
 - **Source:** "Local Email Gateway Blueprint" research report, November 2026 (Revision 2)
 
@@ -14,16 +14,18 @@ The research behind Lakio: who else resells Amazon SES, what they charge, what s
 | File | What is in it | Read it when |
 | :--- | :--- | :--- |
 | [`competitors.md`](competitors.md) | What Resend, Plunk, Loops, EmailOctopus, and MailBluster offer; features they all share; 12 unusual features worth knowing; a coverage chart | Planning v2 or v3, or checking what customers will expect |
+| [`website-structure/`](website-structure/README.md) | How ten competitors' public websites are built: homepage sections, header and footer links, and every page (researched December 2026) | Planning Lakio's public website |
 | [`feature-difficulty.md`](feature-difficulty.md) | 20 features ranked by build difficulty and importance in Addis Ababa, and where each lands in Lakio's roadmap | Scoping a milestone or a scope question |
-| [`pricing-and-margins.md`](pricing-and-margins.md) | Competitor prices, the real cost of sending on SES (Essentials vs à la carte, attachments), and margin models | Setting birr prices in [M4](../../roadmap/m4-money.md), or `BZ-1` |
+| [`pricing.md`](pricing.md) | Every competitor's plans and price steps, what Amazon SES costs underneath, and each competitor's margin (researched December 2026) | Setting birr prices in [M4](../../roadmap/m4-money.md), or `BZ-1` |
 | [`ethiopia-economics-and-compliance.md`](ethiopia-economics-and-compliance.md) | Exchange rates, payment rails (Chapa, CBE, Telebirr), VAT, withholding, e-invoicing, protecting the AWS account, data protection law, sample birr tiers | [M4](../../roadmap/m4-money.md) (money and invoices) and [M5](../../roadmap/m5-ops-and-abuse.md) (abuse and reputation) |
 | [`sources.md`](sources.md) | The 180+ works cited; numbers match the `[n]` markers | Checking a fact before relying on it |
+| [`pricing-and-margins.md`](pricing-and-margins.md) | Superseded November 2026 pricing snapshot, kept as history | Only to see what changed |
 
 ## Main takeaways
 
 - **The model is proven.** Five companies run profitable businesses reselling SES. Locally, Lakio solves two problems foreign vendors do not: mail from shared local hosting lands in spam, and paying in dollars is hard for Ethiopian businesses.
-- **Sending costs more than $0.10 per 1,000.** Counting deliverability tools, data, events, and servers, mature cost is about $0.255 per 1,000, and much more at low volume, where fixed hosting dominates. Large PDF attachments can double the SES bill.
-- **Birr pricing still leaves room.** Sample tiers from 140 ETB per 1,000 down to 60 ETB per 1,000 at volume give modeled margins of 44% to 74%, priced at a buffered exchange rate to absorb birr depreciation.
+- **Sending costs Lakio about $0.11 per 1,000, and about $0.27 with a 1 MB PDF.** Amazon charges $0.10 per 1,000 plus a fee for data, so attachments, not volume, change the cost. Servers and staff are fixed monthly costs on top ([pricing](pricing.md)).
+- **Birr pricing still leaves room.** SES-based competitors keep 71% to 98% of their price after paying Amazon. The sample tiers from 140 ETB down to 60 ETB per 1,000 earn more than first modelled on plain mail, but much less if every email carries a PDF ([pricing](pricing.md)).
 - **The AWS account is the biggest risk.** AWS reviews an account at 5% bounces or 0.1% complaints and can pause it at 10% or 0.5%. One careless customer can stop sending for everyone, so per-customer limits and vetting are essential ([risk R4](../../product/open-questions-and-risks.md)).
 - **Tax and data rules need storing, not hard-coding.** 15% VAT, 3% withholding above ETB 10,000, e-invoicing for large taxpayers, and cross-border data transfer rules. Confirm each with a local accountant or lawyer.
 
