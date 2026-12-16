@@ -9,8 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './layouts/RootLayout'
-import { Route as modulesPublicPagesLandingPageRouteImport } from './../modules/public/pages/LandingPage'
 import { Route as appLayoutsAuthLayoutRouteImport } from './layouts/AuthLayout'
+import { Route as modulesPublicComponentsSiteLayoutRouteImport } from './../modules/public/components/SiteLayout'
 import { Route as modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRouteImport } from './../modules/accounts/features/invitations/pages/AcceptInvitePage'
 import { Route as modulesAccountsFeaturesAuthPagesLoginPageRouteImport } from './../modules/accounts/features/auth/pages/LoginPage'
 import { Route as modulesAccountsFeaturesAuthPagesRegisterPageRouteImport } from './../modules/accounts/features/auth/pages/RegisterPage'
@@ -18,21 +18,37 @@ import { Route as modulesAccountsFeaturesAuthPagesResetPasswordPageRouteImport }
 import { Route as modulesAccountsFeaturesAuthPagesVerifyEmailPageRouteImport } from './../modules/accounts/features/auth/pages/VerifyEmailPage'
 import { Route as modulesAccountsFeaturesAuthPagesAccountPageRouteImport } from './../modules/accounts/features/auth/pages/AccountPage'
 import { Route as modulesAccountsFeaturesWorkspacesPagesWorkspaceRedirectPageRouteImport } from './../modules/accounts/features/workspaces/pages/WorkspaceRedirectPage'
+import { Route as modulesPublicPagesLandingPageRouteImport } from './../modules/public/pages/LandingPage'
+import { Route as modulesPublicPagesAboutPageRouteImport } from './../modules/public/pages/AboutPage'
+import { Route as modulesPublicPagesChangelogPageRouteImport } from './../modules/public/pages/ChangelogPage'
+import { Route as modulesPublicPagesContactPageRouteImport } from './../modules/public/pages/ContactPage'
+import { Route as modulesPublicPagesPricingPageRouteImport } from './../modules/public/pages/PricingPage'
+import { Route as modulesPublicPagesSecurityPageRouteImport } from './../modules/public/pages/SecurityPage'
+import { Route as modulesPublicPagesWhyLakioPageRouteImport } from './../modules/public/pages/WhyLakioPage'
 import { Route as modulesAccountsComponentsWorkspaceLayoutRouteImport } from './../modules/accounts/components/WorkspaceLayout'
 import { Route as modulesAccountsFeaturesWorkspacesPagesCreateWorkspacePageRouteImport } from './../modules/accounts/features/workspaces/pages/CreateWorkspacePage'
+import { Route as modulesPublicPagesDomainsPageRouteImport } from './../modules/public/pages/DomainsPage'
+import { Route as modulesPublicPagesEmailApiPageRouteImport } from './../modules/public/pages/EmailApiPage'
+import { Route as modulesPublicPagesSandboxInboxPageRouteImport } from './../modules/public/pages/SandboxInboxPage'
+import { Route as modulesPublicPagesWebhooksAndLogsPageRouteImport } from './../modules/public/pages/WebhooksAndLogsPage'
+import { Route as modulesPublicPagesAcceptableUsePageRouteImport } from './../modules/public/pages/AcceptableUsePage'
+import { Route as modulesPublicPagesPrivacyPageRouteImport } from './../modules/public/pages/PrivacyPage'
+import { Route as modulesPublicPagesReportAbusePageRouteImport } from './../modules/public/pages/ReportAbusePage'
+import { Route as modulesPublicPagesTermsPageRouteImport } from './../modules/public/pages/TermsPage'
 import { Route as modulesAccountsFeaturesWorkspacesPagesOverviewPageRouteImport } from './../modules/accounts/features/workspaces/pages/OverviewPage'
+import { Route as modulesMailFeaturesLogsPagesLogsPageRouteImport } from './../modules/mail/features/logs/pages/LogsPage'
 import { Route as modulesAccountsFeaturesWorkspacesPagesSettingsPageRouteImport } from './../modules/accounts/features/workspaces/pages/SettingsPage'
+import { Route as modulesMailFeaturesSuppressionsPagesSuppressionsPageRouteImport } from './../modules/mail/features/suppressions/pages/SuppressionsPage'
 
-const modulesPublicPagesLandingPageRoute =
-  modulesPublicPagesLandingPageRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const appLayoutsAuthLayoutRoute = appLayoutsAuthLayoutRouteImport.update({
   id: '/_auth-guard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const modulesPublicComponentsSiteLayoutRoute =
+  modulesPublicComponentsSiteLayoutRouteImport.update({
+    id: '/_public-site',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRoute =
   modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRouteImport.update({
     id: '/accept-invite',
@@ -77,6 +93,48 @@ const modulesAccountsFeaturesWorkspacesPagesWorkspaceRedirectPageRoute =
       getParentRoute: () => appLayoutsAuthLayoutRoute,
     } as any,
   )
+const modulesPublicPagesLandingPageRoute =
+  modulesPublicPagesLandingPageRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesAboutPageRoute =
+  modulesPublicPagesAboutPageRouteImport.update({
+    id: '/about',
+    path: '/about',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesChangelogPageRoute =
+  modulesPublicPagesChangelogPageRouteImport.update({
+    id: '/changelog',
+    path: '/changelog',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesContactPageRoute =
+  modulesPublicPagesContactPageRouteImport.update({
+    id: '/contact',
+    path: '/contact',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesPricingPageRoute =
+  modulesPublicPagesPricingPageRouteImport.update({
+    id: '/pricing',
+    path: '/pricing',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesSecurityPageRoute =
+  modulesPublicPagesSecurityPageRouteImport.update({
+    id: '/security',
+    path: '/security',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesWhyLakioPageRoute =
+  modulesPublicPagesWhyLakioPageRouteImport.update({
+    id: '/why-lakio',
+    path: '/why-lakio',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
 const modulesAccountsComponentsWorkspaceLayoutRoute =
   modulesAccountsComponentsWorkspaceLayoutRouteImport.update({
     id: '/workspaces/$workspaceId',
@@ -89,16 +147,76 @@ const modulesAccountsFeaturesWorkspacesPagesCreateWorkspacePageRoute =
     path: '/workspaces/new',
     getParentRoute: () => appLayoutsAuthLayoutRoute,
   } as any)
+const modulesPublicPagesDomainsPageRoute =
+  modulesPublicPagesDomainsPageRouteImport.update({
+    id: '/features/domains',
+    path: '/features/domains',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesEmailApiPageRoute =
+  modulesPublicPagesEmailApiPageRouteImport.update({
+    id: '/features/email-api',
+    path: '/features/email-api',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesSandboxInboxPageRoute =
+  modulesPublicPagesSandboxInboxPageRouteImport.update({
+    id: '/features/sandbox-inbox',
+    path: '/features/sandbox-inbox',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesWebhooksAndLogsPageRoute =
+  modulesPublicPagesWebhooksAndLogsPageRouteImport.update({
+    id: '/features/webhooks-and-logs',
+    path: '/features/webhooks-and-logs',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesAcceptableUsePageRoute =
+  modulesPublicPagesAcceptableUsePageRouteImport.update({
+    id: '/legal/acceptable-use',
+    path: '/legal/acceptable-use',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesPrivacyPageRoute =
+  modulesPublicPagesPrivacyPageRouteImport.update({
+    id: '/legal/privacy',
+    path: '/legal/privacy',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesReportAbusePageRoute =
+  modulesPublicPagesReportAbusePageRouteImport.update({
+    id: '/legal/report-abuse',
+    path: '/legal/report-abuse',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
+const modulesPublicPagesTermsPageRoute =
+  modulesPublicPagesTermsPageRouteImport.update({
+    id: '/legal/terms',
+    path: '/legal/terms',
+    getParentRoute: () => modulesPublicComponentsSiteLayoutRoute,
+  } as any)
 const modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute =
   modulesAccountsFeaturesWorkspacesPagesOverviewPageRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => modulesAccountsComponentsWorkspaceLayoutRoute,
   } as any)
+const modulesMailFeaturesLogsPagesLogsPageRoute =
+  modulesMailFeaturesLogsPagesLogsPageRouteImport.update({
+    id: '/logs',
+    path: '/logs',
+    getParentRoute: () => modulesAccountsComponentsWorkspaceLayoutRoute,
+  } as any)
 const modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute =
   modulesAccountsFeaturesWorkspacesPagesSettingsPageRouteImport.update({
     id: '/settings',
     path: '/settings',
+    getParentRoute: () => modulesAccountsComponentsWorkspaceLayoutRoute,
+  } as any)
+const modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute =
+  modulesMailFeaturesSuppressionsPagesSuppressionsPageRouteImport.update({
+    id: '/suppressions',
+    path: '/suppressions',
     getParentRoute: () => modulesAccountsComponentsWorkspaceLayoutRoute,
   } as any)
 
@@ -111,10 +229,26 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof modulesAccountsFeaturesAuthPagesVerifyEmailPageRoute
   '/account': typeof modulesAccountsFeaturesAuthPagesAccountPageRoute
   '/workspaces': typeof modulesAccountsFeaturesWorkspacesPagesWorkspaceRedirectPageRoute
+  '/about': typeof modulesPublicPagesAboutPageRoute
+  '/changelog': typeof modulesPublicPagesChangelogPageRoute
+  '/contact': typeof modulesPublicPagesContactPageRoute
+  '/pricing': typeof modulesPublicPagesPricingPageRoute
+  '/security': typeof modulesPublicPagesSecurityPageRoute
+  '/why-lakio': typeof modulesPublicPagesWhyLakioPageRoute
   '/workspaces/$workspaceId': typeof modulesAccountsComponentsWorkspaceLayoutRouteWithChildren
   '/workspaces/new': typeof modulesAccountsFeaturesWorkspacesPagesCreateWorkspacePageRoute
+  '/features/domains': typeof modulesPublicPagesDomainsPageRoute
+  '/features/email-api': typeof modulesPublicPagesEmailApiPageRoute
+  '/features/sandbox-inbox': typeof modulesPublicPagesSandboxInboxPageRoute
+  '/features/webhooks-and-logs': typeof modulesPublicPagesWebhooksAndLogsPageRoute
+  '/legal/acceptable-use': typeof modulesPublicPagesAcceptableUsePageRoute
+  '/legal/privacy': typeof modulesPublicPagesPrivacyPageRoute
+  '/legal/report-abuse': typeof modulesPublicPagesReportAbusePageRoute
+  '/legal/terms': typeof modulesPublicPagesTermsPageRoute
   '/workspaces/$workspaceId/': typeof modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute
+  '/workspaces/$workspaceId/logs': typeof modulesMailFeaturesLogsPagesLogsPageRoute
   '/workspaces/$workspaceId/settings': typeof modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute
+  '/workspaces/$workspaceId/suppressions': typeof modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof modulesPublicPagesLandingPageRoute
@@ -125,25 +259,58 @@ export interface FileRoutesByTo {
   '/verify-email': typeof modulesAccountsFeaturesAuthPagesVerifyEmailPageRoute
   '/account': typeof modulesAccountsFeaturesAuthPagesAccountPageRoute
   '/workspaces': typeof modulesAccountsFeaturesWorkspacesPagesWorkspaceRedirectPageRoute
+  '/about': typeof modulesPublicPagesAboutPageRoute
+  '/changelog': typeof modulesPublicPagesChangelogPageRoute
+  '/contact': typeof modulesPublicPagesContactPageRoute
+  '/pricing': typeof modulesPublicPagesPricingPageRoute
+  '/security': typeof modulesPublicPagesSecurityPageRoute
+  '/why-lakio': typeof modulesPublicPagesWhyLakioPageRoute
   '/workspaces/new': typeof modulesAccountsFeaturesWorkspacesPagesCreateWorkspacePageRoute
+  '/features/domains': typeof modulesPublicPagesDomainsPageRoute
+  '/features/email-api': typeof modulesPublicPagesEmailApiPageRoute
+  '/features/sandbox-inbox': typeof modulesPublicPagesSandboxInboxPageRoute
+  '/features/webhooks-and-logs': typeof modulesPublicPagesWebhooksAndLogsPageRoute
+  '/legal/acceptable-use': typeof modulesPublicPagesAcceptableUsePageRoute
+  '/legal/privacy': typeof modulesPublicPagesPrivacyPageRoute
+  '/legal/report-abuse': typeof modulesPublicPagesReportAbusePageRoute
+  '/legal/terms': typeof modulesPublicPagesTermsPageRoute
   '/workspaces/$workspaceId': typeof modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute
+  '/workspaces/$workspaceId/logs': typeof modulesMailFeaturesLogsPagesLogsPageRoute
   '/workspaces/$workspaceId/settings': typeof modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute
+  '/workspaces/$workspaceId/suppressions': typeof modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof modulesPublicPagesLandingPageRoute
   '/_auth-guard': typeof appLayoutsAuthLayoutRouteWithChildren
+  '/_public-site': typeof modulesPublicComponentsSiteLayoutRouteWithChildren
   '/accept-invite': typeof modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRoute
   '/login': typeof modulesAccountsFeaturesAuthPagesLoginPageRoute
   '/register': typeof modulesAccountsFeaturesAuthPagesRegisterPageRoute
   '/reset-password': typeof modulesAccountsFeaturesAuthPagesResetPasswordPageRoute
   '/verify-email': typeof modulesAccountsFeaturesAuthPagesVerifyEmailPageRoute
+  '/_public-site/': typeof modulesPublicPagesLandingPageRoute
   '/_auth-guard/account': typeof modulesAccountsFeaturesAuthPagesAccountPageRoute
   '/_auth-guard/workspaces': typeof modulesAccountsFeaturesWorkspacesPagesWorkspaceRedirectPageRoute
+  '/_public-site/about': typeof modulesPublicPagesAboutPageRoute
+  '/_public-site/changelog': typeof modulesPublicPagesChangelogPageRoute
+  '/_public-site/contact': typeof modulesPublicPagesContactPageRoute
+  '/_public-site/pricing': typeof modulesPublicPagesPricingPageRoute
+  '/_public-site/security': typeof modulesPublicPagesSecurityPageRoute
+  '/_public-site/why-lakio': typeof modulesPublicPagesWhyLakioPageRoute
   '/_auth-guard/workspaces/$workspaceId': typeof modulesAccountsComponentsWorkspaceLayoutRouteWithChildren
   '/_auth-guard/workspaces/new': typeof modulesAccountsFeaturesWorkspacesPagesCreateWorkspacePageRoute
+  '/_public-site/features/domains': typeof modulesPublicPagesDomainsPageRoute
+  '/_public-site/features/email-api': typeof modulesPublicPagesEmailApiPageRoute
+  '/_public-site/features/sandbox-inbox': typeof modulesPublicPagesSandboxInboxPageRoute
+  '/_public-site/features/webhooks-and-logs': typeof modulesPublicPagesWebhooksAndLogsPageRoute
+  '/_public-site/legal/acceptable-use': typeof modulesPublicPagesAcceptableUsePageRoute
+  '/_public-site/legal/privacy': typeof modulesPublicPagesPrivacyPageRoute
+  '/_public-site/legal/report-abuse': typeof modulesPublicPagesReportAbusePageRoute
+  '/_public-site/legal/terms': typeof modulesPublicPagesTermsPageRoute
   '/_auth-guard/workspaces/$workspaceId/': typeof modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute
+  '/_auth-guard/workspaces/$workspaceId/logs': typeof modulesMailFeaturesLogsPagesLogsPageRoute
   '/_auth-guard/workspaces/$workspaceId/settings': typeof modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute
+  '/_auth-guard/workspaces/$workspaceId/suppressions': typeof modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -156,10 +323,26 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/account'
     | '/workspaces'
+    | '/about'
+    | '/changelog'
+    | '/contact'
+    | '/pricing'
+    | '/security'
+    | '/why-lakio'
     | '/workspaces/$workspaceId'
     | '/workspaces/new'
+    | '/features/domains'
+    | '/features/email-api'
+    | '/features/sandbox-inbox'
+    | '/features/webhooks-and-logs'
+    | '/legal/acceptable-use'
+    | '/legal/privacy'
+    | '/legal/report-abuse'
+    | '/legal/terms'
     | '/workspaces/$workspaceId/'
+    | '/workspaces/$workspaceId/logs'
     | '/workspaces/$workspaceId/settings'
+    | '/workspaces/$workspaceId/suppressions'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -170,29 +353,62 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/account'
     | '/workspaces'
+    | '/about'
+    | '/changelog'
+    | '/contact'
+    | '/pricing'
+    | '/security'
+    | '/why-lakio'
     | '/workspaces/new'
+    | '/features/domains'
+    | '/features/email-api'
+    | '/features/sandbox-inbox'
+    | '/features/webhooks-and-logs'
+    | '/legal/acceptable-use'
+    | '/legal/privacy'
+    | '/legal/report-abuse'
+    | '/legal/terms'
     | '/workspaces/$workspaceId'
+    | '/workspaces/$workspaceId/logs'
     | '/workspaces/$workspaceId/settings'
+    | '/workspaces/$workspaceId/suppressions'
   id:
     | '__root__'
-    | '/'
     | '/_auth-guard'
+    | '/_public-site'
     | '/accept-invite'
     | '/login'
     | '/register'
     | '/reset-password'
     | '/verify-email'
+    | '/_public-site/'
     | '/_auth-guard/account'
     | '/_auth-guard/workspaces'
+    | '/_public-site/about'
+    | '/_public-site/changelog'
+    | '/_public-site/contact'
+    | '/_public-site/pricing'
+    | '/_public-site/security'
+    | '/_public-site/why-lakio'
     | '/_auth-guard/workspaces/$workspaceId'
     | '/_auth-guard/workspaces/new'
+    | '/_public-site/features/domains'
+    | '/_public-site/features/email-api'
+    | '/_public-site/features/sandbox-inbox'
+    | '/_public-site/features/webhooks-and-logs'
+    | '/_public-site/legal/acceptable-use'
+    | '/_public-site/legal/privacy'
+    | '/_public-site/legal/report-abuse'
+    | '/_public-site/legal/terms'
     | '/_auth-guard/workspaces/$workspaceId/'
+    | '/_auth-guard/workspaces/$workspaceId/logs'
     | '/_auth-guard/workspaces/$workspaceId/settings'
+    | '/_auth-guard/workspaces/$workspaceId/suppressions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  modulesPublicPagesLandingPageRoute: typeof modulesPublicPagesLandingPageRoute
   appLayoutsAuthLayoutRoute: typeof appLayoutsAuthLayoutRouteWithChildren
+  modulesPublicComponentsSiteLayoutRoute: typeof modulesPublicComponentsSiteLayoutRouteWithChildren
   modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRoute: typeof modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRoute
   modulesAccountsFeaturesAuthPagesLoginPageRoute: typeof modulesAccountsFeaturesAuthPagesLoginPageRoute
   modulesAccountsFeaturesAuthPagesRegisterPageRoute: typeof modulesAccountsFeaturesAuthPagesRegisterPageRoute
@@ -202,18 +418,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof modulesPublicPagesLandingPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_auth-guard': {
       id: '/_auth-guard'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof appLayoutsAuthLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public-site': {
+      id: '/_public-site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof modulesPublicComponentsSiteLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accept-invite': {
@@ -265,6 +481,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof modulesAccountsFeaturesWorkspacesPagesWorkspaceRedirectPageRouteImport
       parentRoute: typeof appLayoutsAuthLayoutRoute
     }
+    '/_public-site/': {
+      id: '/_public-site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof modulesPublicPagesLandingPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/about': {
+      id: '/_public-site/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof modulesPublicPagesAboutPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/changelog': {
+      id: '/_public-site/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof modulesPublicPagesChangelogPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/contact': {
+      id: '/_public-site/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof modulesPublicPagesContactPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/pricing': {
+      id: '/_public-site/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof modulesPublicPagesPricingPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/security': {
+      id: '/_public-site/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof modulesPublicPagesSecurityPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/why-lakio': {
+      id: '/_public-site/why-lakio'
+      path: '/why-lakio'
+      fullPath: '/why-lakio'
+      preLoaderRoute: typeof modulesPublicPagesWhyLakioPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
     '/_auth-guard/workspaces/$workspaceId': {
       id: '/_auth-guard/workspaces/$workspaceId'
       path: '/workspaces/$workspaceId'
@@ -279,11 +544,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof modulesAccountsFeaturesWorkspacesPagesCreateWorkspacePageRouteImport
       parentRoute: typeof appLayoutsAuthLayoutRoute
     }
+    '/_public-site/features/domains': {
+      id: '/_public-site/features/domains'
+      path: '/features/domains'
+      fullPath: '/features/domains'
+      preLoaderRoute: typeof modulesPublicPagesDomainsPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/features/email-api': {
+      id: '/_public-site/features/email-api'
+      path: '/features/email-api'
+      fullPath: '/features/email-api'
+      preLoaderRoute: typeof modulesPublicPagesEmailApiPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/features/sandbox-inbox': {
+      id: '/_public-site/features/sandbox-inbox'
+      path: '/features/sandbox-inbox'
+      fullPath: '/features/sandbox-inbox'
+      preLoaderRoute: typeof modulesPublicPagesSandboxInboxPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/features/webhooks-and-logs': {
+      id: '/_public-site/features/webhooks-and-logs'
+      path: '/features/webhooks-and-logs'
+      fullPath: '/features/webhooks-and-logs'
+      preLoaderRoute: typeof modulesPublicPagesWebhooksAndLogsPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/legal/acceptable-use': {
+      id: '/_public-site/legal/acceptable-use'
+      path: '/legal/acceptable-use'
+      fullPath: '/legal/acceptable-use'
+      preLoaderRoute: typeof modulesPublicPagesAcceptableUsePageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/legal/privacy': {
+      id: '/_public-site/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof modulesPublicPagesPrivacyPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/legal/report-abuse': {
+      id: '/_public-site/legal/report-abuse'
+      path: '/legal/report-abuse'
+      fullPath: '/legal/report-abuse'
+      preLoaderRoute: typeof modulesPublicPagesReportAbusePageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
+    '/_public-site/legal/terms': {
+      id: '/_public-site/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof modulesPublicPagesTermsPageRouteImport
+      parentRoute: typeof modulesPublicComponentsSiteLayoutRoute
+    }
     '/_auth-guard/workspaces/$workspaceId/': {
       id: '/_auth-guard/workspaces/$workspaceId/'
       path: '/'
       fullPath: '/workspaces/$workspaceId/'
       preLoaderRoute: typeof modulesAccountsFeaturesWorkspacesPagesOverviewPageRouteImport
+      parentRoute: typeof modulesAccountsComponentsWorkspaceLayoutRoute
+    }
+    '/_auth-guard/workspaces/$workspaceId/logs': {
+      id: '/_auth-guard/workspaces/$workspaceId/logs'
+      path: '/logs'
+      fullPath: '/workspaces/$workspaceId/logs'
+      preLoaderRoute: typeof modulesMailFeaturesLogsPagesLogsPageRouteImport
       parentRoute: typeof modulesAccountsComponentsWorkspaceLayoutRoute
     }
     '/_auth-guard/workspaces/$workspaceId/settings': {
@@ -293,20 +621,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof modulesAccountsFeaturesWorkspacesPagesSettingsPageRouteImport
       parentRoute: typeof modulesAccountsComponentsWorkspaceLayoutRoute
     }
+    '/_auth-guard/workspaces/$workspaceId/suppressions': {
+      id: '/_auth-guard/workspaces/$workspaceId/suppressions'
+      path: '/suppressions'
+      fullPath: '/workspaces/$workspaceId/suppressions'
+      preLoaderRoute: typeof modulesMailFeaturesSuppressionsPagesSuppressionsPageRouteImport
+      parentRoute: typeof modulesAccountsComponentsWorkspaceLayoutRoute
+    }
   }
 }
 
 interface modulesAccountsComponentsWorkspaceLayoutRouteChildren {
   modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute: typeof modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute
+  modulesMailFeaturesLogsPagesLogsPageRoute: typeof modulesMailFeaturesLogsPagesLogsPageRoute
   modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute: typeof modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute
+  modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute: typeof modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute
 }
 
 const modulesAccountsComponentsWorkspaceLayoutRouteChildren: modulesAccountsComponentsWorkspaceLayoutRouteChildren =
   {
     modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute:
       modulesAccountsFeaturesWorkspacesPagesOverviewPageRoute,
+    modulesMailFeaturesLogsPagesLogsPageRoute:
+      modulesMailFeaturesLogsPagesLogsPageRoute,
     modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute:
       modulesAccountsFeaturesWorkspacesPagesSettingsPageRoute,
+    modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute:
+      modulesMailFeaturesSuppressionsPagesSuppressionsPageRoute,
   }
 
 const modulesAccountsComponentsWorkspaceLayoutRouteWithChildren =
@@ -335,9 +676,56 @@ const appLayoutsAuthLayoutRouteChildren: appLayoutsAuthLayoutRouteChildren = {
 const appLayoutsAuthLayoutRouteWithChildren =
   appLayoutsAuthLayoutRoute._addFileChildren(appLayoutsAuthLayoutRouteChildren)
 
+interface modulesPublicComponentsSiteLayoutRouteChildren {
+  modulesPublicPagesLandingPageRoute: typeof modulesPublicPagesLandingPageRoute
+  modulesPublicPagesAboutPageRoute: typeof modulesPublicPagesAboutPageRoute
+  modulesPublicPagesChangelogPageRoute: typeof modulesPublicPagesChangelogPageRoute
+  modulesPublicPagesContactPageRoute: typeof modulesPublicPagesContactPageRoute
+  modulesPublicPagesPricingPageRoute: typeof modulesPublicPagesPricingPageRoute
+  modulesPublicPagesSecurityPageRoute: typeof modulesPublicPagesSecurityPageRoute
+  modulesPublicPagesWhyLakioPageRoute: typeof modulesPublicPagesWhyLakioPageRoute
+  modulesPublicPagesDomainsPageRoute: typeof modulesPublicPagesDomainsPageRoute
+  modulesPublicPagesEmailApiPageRoute: typeof modulesPublicPagesEmailApiPageRoute
+  modulesPublicPagesSandboxInboxPageRoute: typeof modulesPublicPagesSandboxInboxPageRoute
+  modulesPublicPagesWebhooksAndLogsPageRoute: typeof modulesPublicPagesWebhooksAndLogsPageRoute
+  modulesPublicPagesAcceptableUsePageRoute: typeof modulesPublicPagesAcceptableUsePageRoute
+  modulesPublicPagesPrivacyPageRoute: typeof modulesPublicPagesPrivacyPageRoute
+  modulesPublicPagesReportAbusePageRoute: typeof modulesPublicPagesReportAbusePageRoute
+  modulesPublicPagesTermsPageRoute: typeof modulesPublicPagesTermsPageRoute
+}
+
+const modulesPublicComponentsSiteLayoutRouteChildren: modulesPublicComponentsSiteLayoutRouteChildren =
+  {
+    modulesPublicPagesLandingPageRoute: modulesPublicPagesLandingPageRoute,
+    modulesPublicPagesAboutPageRoute: modulesPublicPagesAboutPageRoute,
+    modulesPublicPagesChangelogPageRoute: modulesPublicPagesChangelogPageRoute,
+    modulesPublicPagesContactPageRoute: modulesPublicPagesContactPageRoute,
+    modulesPublicPagesPricingPageRoute: modulesPublicPagesPricingPageRoute,
+    modulesPublicPagesSecurityPageRoute: modulesPublicPagesSecurityPageRoute,
+    modulesPublicPagesWhyLakioPageRoute: modulesPublicPagesWhyLakioPageRoute,
+    modulesPublicPagesDomainsPageRoute: modulesPublicPagesDomainsPageRoute,
+    modulesPublicPagesEmailApiPageRoute: modulesPublicPagesEmailApiPageRoute,
+    modulesPublicPagesSandboxInboxPageRoute:
+      modulesPublicPagesSandboxInboxPageRoute,
+    modulesPublicPagesWebhooksAndLogsPageRoute:
+      modulesPublicPagesWebhooksAndLogsPageRoute,
+    modulesPublicPagesAcceptableUsePageRoute:
+      modulesPublicPagesAcceptableUsePageRoute,
+    modulesPublicPagesPrivacyPageRoute: modulesPublicPagesPrivacyPageRoute,
+    modulesPublicPagesReportAbusePageRoute:
+      modulesPublicPagesReportAbusePageRoute,
+    modulesPublicPagesTermsPageRoute: modulesPublicPagesTermsPageRoute,
+  }
+
+const modulesPublicComponentsSiteLayoutRouteWithChildren =
+  modulesPublicComponentsSiteLayoutRoute._addFileChildren(
+    modulesPublicComponentsSiteLayoutRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
-  modulesPublicPagesLandingPageRoute: modulesPublicPagesLandingPageRoute,
   appLayoutsAuthLayoutRoute: appLayoutsAuthLayoutRouteWithChildren,
+  modulesPublicComponentsSiteLayoutRoute:
+    modulesPublicComponentsSiteLayoutRouteWithChildren,
   modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRoute:
     modulesAccountsFeaturesInvitationsPagesAcceptInvitePageRoute,
   modulesAccountsFeaturesAuthPagesLoginPageRoute:
